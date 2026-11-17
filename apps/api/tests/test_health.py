@@ -1,23 +1,21 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
 
-client = TestClient(app)
-
-
-def test_health_returns_ok() -> None:
+def test_health_returns_ok(client: TestClient) -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_health_db_reports_connected() -> None:
+def test_health_db_reports_connected(client: TestClient) -> None:
     response = client.get("/api/v1/health/db")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "connected"}
 
 
-def test_health_db_reports_unavailable_when_db_is_down(monkeypatch) -> None:
+def test_health_db_reports_unavailable_when_db_is_down(
+    client: TestClient, monkeypatch
+) -> None:
     async def fake_check() -> bool:
         return False
 

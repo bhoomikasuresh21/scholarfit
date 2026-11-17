@@ -20,6 +20,12 @@
 - [x] Database integration: SQLAlchemy async engine/session, `get_db()`,
       Alembic baseline migration applied, `/api/v1/health/db` readiness check
       (15 tests passing, ruff clean, live uvicorn verified).
+- [x] Student profile (first DB-backed feature): `StudentProfile` model,
+      Pydantic create/read schemas, `POST /api/v1/profiles` and
+      `GET /api/v1/profiles/{id}`, 409 on duplicate email, Alembic migration,
+      dedicated `scholarfit_test` database (20 tests passing).
+      Note: tests share one long-lived `TestClient` portal because an async
+      SQLAlchemy pool cannot be reused across separate event loops.
 
 ## Blocked (needs user action)
 
