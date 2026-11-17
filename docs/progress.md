@@ -10,6 +10,8 @@
 - [x] Git repository initialized
 - [x] Next.js web skeleton + landing page (`npm run build` verified)
 - [x] Pure eligibility rule engine + 7 unit tests (TDD: red then green)
+- [x] Application readiness engine + 5 unit tests (documents counted as
+      verified / claimed-only; 13 tests total passing)
 
 ## Blocked (needs user action)
 
