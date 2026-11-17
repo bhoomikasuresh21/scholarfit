@@ -40,3 +40,22 @@
 - [ ] Scholarship database + verified seed record
 - [ ] Wire rule engine into a matching API endpoint
 - [ ] Readiness score, document checklist, deadlines, saved scholarships
+
+## Session checkpoint (2026-11-18)
+
+- Last commit: `68208b0` — student profile form on web with same-origin API proxy.
+- Working tree was clean when we paused.
+- Servers running at pause time:
+  - Web: `cd apps/web; npm run dev` → http://localhost:3000
+  - API: `cd apps/api; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000`
+  - Docker containers: `db` (Postgres+pgvector) and `redis`, started with
+    `docker compose -f infra/docker/docker-compose.yml up -d`.
+- Note: background dev servers may stop when the session ends. Restart with the
+  commands above if a link does not open. Do NOT pass `--host` to `npm run dev`
+  (Next.js rejects it).
+- Useful links: website http://localhost:3000/profile, API docs
+  http://localhost:8000/docs, DB health http://localhost:8000/api/v1/health/db.
+- Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
+  `python`. Tests require the long-lived session-scoped `TestClient` fixture.
+- Suggested next slice: verified scholarship/scheme records with official URLs,
+  then the "Find Matches" API that feeds profile data to the pure rule engine.
