@@ -12,11 +12,15 @@
 - [x] Pure eligibility rule engine + 7 unit tests (TDD: red then green)
 - [x] Application readiness engine + 5 unit tests (documents counted as
       verified / claimed-only; 13 tests total passing)
+- [x] Docker Desktop working: WSL 2 repaired (`wsl --update`), daemon running
+      (`docker info` OK), Postgres+pgvector and Redis containers up and healthy.
+- [x] Deferred MinIO: the public `minio/minio` Docker Hub repo returns 404;
+      object storage will be added with a verified image when document upload
+      is implemented (no code depends on it yet).
 
 ## Blocked (needs user action)
 
-- [ ] **Install Docker Desktop** — requires administrator rights; must be done by
-      the user. Confirmed missing on 2026-11-18.
+- Nothing currently.
 
 ## Next
 
