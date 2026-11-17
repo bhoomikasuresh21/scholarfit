@@ -8,6 +8,7 @@ class Settings(BaseSettings):
 
     app_name: str = "ScholarFit API"
     environment: str = "development"
+    database_url: str = "postgresql+asyncpg://scholarfit:scholarfit_dev_password@localhost:5432/scholarfit"
 
 
 settings = Settings()

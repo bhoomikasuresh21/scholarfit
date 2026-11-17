@@ -17,6 +17,9 @@
 - [x] Deferred MinIO: the public `minio/minio` Docker Hub repo returns 404;
       object storage will be added with a verified image when document upload
       is implemented (no code depends on it yet).
+- [x] Database integration: SQLAlchemy async engine/session, `get_db()`,
+      Alembic baseline migration applied, `/api/v1/health/db` readiness check
+      (15 tests passing, ruff clean, live uvicorn verified).
 
 ## Blocked (needs user action)
 
