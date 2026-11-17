@@ -3,19 +3,24 @@
 ## Done
 
 - [x] Repository foundation: `.gitignore`, `.env.example`, `README.md`
-- [x] Documentation: architecture, setup, progress
-- [x] Implementation plan recorded
+- [x] Documentation: architecture, setup, progress, implementation plan
 - [x] FastAPI backend skeleton with `/api/v1/health`
 - [x] Health endpoint test (pytest)
 - [x] Docker Compose definition (Postgres+pgvector, Redis, MinIO)
 - [x] Git repository initialized
+- [x] Next.js web skeleton + landing page (`npm run build` verified)
+- [x] Pure eligibility rule engine + 7 unit tests (TDD: red then green)
+
+## Blocked (needs user action)
+
+- [ ] **Install Docker Desktop** — requires administrator rights; must be done by
+      the user. Confirmed missing on 2026-11-18.
 
 ## Next
 
-- [ ] User installs Docker Desktop (requires admin)
-- [ ] Add SQLAlchemy async DB session + config
+- [ ] PostgreSQL + pgvector integration (after Docker is installed)
 - [ ] Alembic initial migration; health endpoint reports DB connectivity
-- [ ] Next.js web skeleton + landing page
-- [ ] Student profile model + API (first product feature)
+- [ ] Student profile model + API (first product feature backed by the DB)
 - [ ] Scholarship database + verified seed record
-- [ ] Rule engine + explainable eligibility (MVP core)
+- [ ] Wire rule engine into a matching API endpoint
+- [ ] Readiness score, document checklist, deadlines, saved scholarships

@@ -70,8 +70,28 @@
 - [ ] **Step 5: Update + run health test; verify DB connectivity**
 - [ ] **Step 6: Commit**
 
-### Task 3: Next.js web skeleton (after Task 2)
+### Task 3: Next.js web skeleton
 
-- [ ] Create `apps/web` with Next.js + TypeScript + Tailwind
-- [ ] Landing page and a status page that calls the API health endpoint
-- [ ] Verify in browser, then commit
+- [x] Create `apps/web` with Next.js 15 + TypeScript + Tailwind v4
+- [x] Landing page with tagline and API health link
+- [x] Verify with `npm run build` (compiled successfully), then commit
+
+### Task 4: Pure eligibility rule engine (done ahead of DB work)
+
+**Files:**
+- Create: `apps/api/app/domain/__init__.py`
+- Create: `apps/api/app/domain/eligibility/__init__.py`
+- Create: `apps/api/app/domain/eligibility/models.py`
+- Create: `apps/api/app/domain/eligibility/engine.py`
+- Test: `apps/api/tests/test_eligibility_engine.py`
+
+**Interfaces:**
+- Produces: `evaluate(rules: Iterable[EligibilityRule], profile: Mapping[str, Any]) -> EligibilityResult` with explainable per-criterion reasons; statuses `ELIGIBLE`, `POSSIBLY_ELIGIBLE`, `NOT_ELIGIBLE`, `MISSING_INFORMATION`.
+
+- [x] Write 7 failing tests (red)
+- [x] Implement models + engine
+- [x] Run full suite: 8 passed
+- [x] Commit
+
+> Note: This pure module has no DB/HTTP dependency, so it was completed while
+> Task 2 waits on the user-owned Docker Desktop installation.
