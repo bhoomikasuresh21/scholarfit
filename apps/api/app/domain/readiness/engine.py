@@ -75,9 +75,7 @@ def compute_readiness(data: ReadinessInput) -> ReadinessResult:
         "application_prepared": 100.0 if data.application_prepared else 0.0,
     }
 
-    components = tuple(
-        _component(name, component_scores[name]) for name in WEIGHTS
-    )
+    components = tuple(_component(name, component_scores[name]) for name in WEIGHTS)
 
     blockers: list[str] = []
     if data.profile_completion < 100:

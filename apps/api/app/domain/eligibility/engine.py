@@ -47,7 +47,9 @@ def _equal(a: Any, b: Any) -> bool:
     return a == b
 
 
-def _reason(rule: EligibilityRule, student_value: Any, passed: bool, detail: str = "") -> str:
+def _reason(
+    rule: EligibilityRule, student_value: Any, passed: bool, detail: str = ""
+) -> str:
     verb = "matches" if passed else "does not match"
     text = (
         f"'{rule.field}': your value {student_value!r} {verb} the requirement "
@@ -86,7 +88,11 @@ def _evaluate_rule(
     elif operator is RuleOperator.NOT_EQUALS:
         passed = not _equal(student_value, expected)
     elif operator in (RuleOperator.IN, RuleOperator.NOT_IN):
-        members = expected if isinstance(expected, (list, tuple, set, frozenset)) else [expected]
+        members = (
+            expected
+            if isinstance(expected, (list, tuple, set, frozenset))
+            else [expected]
+        )
         contained = any(_equal(student_value, member) for member in members)
         passed = contained if operator is RuleOperator.IN else not contained
     elif operator is RuleOperator.CONTAINS:

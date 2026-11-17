@@ -11,7 +11,9 @@ def _fully_ready() -> ReadinessInput:
         profile_completion=100,
         required_documents=(DocumentRequirement(doc_type="income_certificate"),),
         student_documents=(
-            StudentDocument(doc_type="income_certificate", available=True, verified=True),
+            StudentDocument(
+                doc_type="income_certificate", available=True, verified=True
+            ),
         ),
         deadline_acknowledged=True,
         information_complete=True,
@@ -86,7 +88,9 @@ def test_optional_document_missing_does_not_reduce_readiness() -> None:
             DocumentRequirement(doc_type="disability_certificate", required=False),
         ),
         student_documents=(
-            StudentDocument(doc_type="income_certificate", available=True, verified=True),
+            StudentDocument(
+                doc_type="income_certificate", available=True, verified=True
+            ),
         ),
         deadline_acknowledged=True,
         information_complete=True,

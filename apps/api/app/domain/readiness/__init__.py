@@ -10,10 +10,10 @@ from .models import (
 )
 
 __all__ = [
-    "compute_readiness",
     "DocumentRequirement",
     "ReadinessComponent",
     "ReadinessInput",
     "ReadinessResult",
     "StudentDocument",
+    "compute_readiness",
 ]

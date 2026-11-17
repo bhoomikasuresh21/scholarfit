@@ -11,11 +11,11 @@ from .models import (
 )
 
 __all__ = [
-    "evaluate",
     "CriterionEvaluation",
     "CriterionResult",
     "EligibilityResult",
     "EligibilityRule",
     "EligibilityStatus",
     "RuleOperator",
+    "evaluate",
 ]
