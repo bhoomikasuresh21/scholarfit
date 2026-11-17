@@ -26,6 +26,10 @@
       dedicated `scholarfit_test` database (20 tests passing).
       Note: tests share one long-lived `TestClient` portal because an async
       SQLAlchemy pool cannot be reused across separate event loops.
+- [x] Student profile form on the website (`/profile`): create and reload a
+      profile through a same-origin Next.js rewrite to FastAPI (no CORS), with
+      friendly validation/error messages. Verified with `tsc --noEmit`, live
+      page checks, and a POST+GET round trip through the proxy.
 
 ## Blocked (needs user action)
 
@@ -33,9 +37,6 @@
 
 ## Next
 
-- [ ] PostgreSQL + pgvector integration (after Docker is installed)
-- [ ] Alembic initial migration; health endpoint reports DB connectivity
-- [ ] Student profile model + API (first product feature backed by the DB)
 - [ ] Scholarship database + verified seed record
 - [ ] Wire rule engine into a matching API endpoint
 - [ ] Readiness score, document checklist, deadlines, saved scholarships
