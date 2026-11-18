@@ -46,13 +46,13 @@ For each line above, the owning task's tests pin the behavior as noted.
 - Consumes: `app.db.base.Base`, existing `StudentProfile` patterns.
 - Produces: `ClassificationCategory`, `ScholarshipClassification`, `Scholarship`, `ScholarshipRule` ORM classes; `seed_taxonomy()` callable.
 
-- [ ] **Step 1: Write failing tests** for table names, unique constraints, and that `Base.metadata` contains the four new tables plus `student_profiles`. Run pytest, confirm failure.
-- [ ] **Step 2: Add the four ORM classes** to `app/db/models.py` exactly as specified in the design (UUID PKs, FK cascades, composite PK on the link table, unique on `(dimension, code)` and `slug`, verification fields on `Scholarship`).
-- [ ] **Step 3: Add `seed_taxonomy()`** that inserts the six dimensions' categories idempotently (`INSERT ... ON CONFLICT DO NOTHING` via `select`/`exists` check in async session). Taxonomy values only — no scholarship rows.
-- [ ] **Step 4: Run tests; confirm pass and all 20 existing tests still pass.**
-- [ ] **Step 5: Generate and apply the Alembic revision** with `alembic revision --autogenerate -m "add classification and scholarships"` then `alembic upgrade head`. Verify `alembic current` is at new head. Hand-edit the revision to modern typing if needed (match existing revisions).
-- [ ] **Step 6: Run seed script against dev DB; verify 47 categories inserted and none duplicated on a second run.**
-- [ ] **Step 7: Commit.**
+- [x] **Step 1: Write failing tests** for table names, unique constraints, and that `Base.metadata` contains the four new tables plus `student_profiles`. Run pytest, confirm failure.
+- [x] **Step 2: Add the four ORM classes** to `app/db/models.py` exactly as specified in the design (UUID PKs, FK cascades, composite PK on the link table, unique on `(dimension, code)` and `slug`, verification fields on `Scholarship`).
+- [x] **Step 3: Add `seed_taxonomy()`** that inserts the six dimensions' categories idempotently (`INSERT ... ON CONFLICT DO NOTHING` via `select`/`exists` check in async session). Taxonomy values only — no scholarship rows.
+- [x] **Step 4: Run tests; confirm pass and all 20 existing tests still pass.**
+- [x] **Step 5: Generate and apply the Alembic revision** with `alembic revision --autogenerate -m "add classification and scholarships"` then `alembic upgrade head`. Verify `alembic current` is at new head. Hand-edit the revision to modern typing if needed (match existing revisions).
+- [x] **Step 6: Run seed script against dev DB; verify 47 categories inserted and none duplicated on a second run.**
+- [x] **Step 7: Commit.**
 
 ---
 

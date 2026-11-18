@@ -1,7 +1,19 @@
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Date, DateTime, Integer, String, Uuid, func
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -32,4 +44,103 @@ class StudentProfile(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class ClassificationCategory(Base):
+    """A taxonomy value for one of the six classification dimensions.
+
+    This is navigational metadata only. It never participates in an
+    eligibility decision: rules live in ``ScholarshipRule``.
+    """
+
+    __tablename__ = "classification_categories"
+    __table_args__ = (
+        UniqueConstraint("dimension", "code", name="uq_category_dimension_code"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    dimension: Mapped[str] = mapped_column(String(50))
+    code: Mapped[str] = mapped_column(String(80))
+    label: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class Scholarship(Base):
+    """A scholarship record anchored to an official, human-checkable source.
+
+    Records default to ``unverified``. No record is seeded by the application;
+    the admin must supply an official URL before a record can be trusted.
+    """
+
+    __tablename__ = "scholarships"
+    __table_args__ = (UniqueConstraint("slug", name="uq_scholarship_slug"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    title: Mapped[str] = mapped_column(String(300))
+    slug: Mapped[str] = mapped_column(String(300), index=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    official_url: Mapped[str] = mapped_column(Text)
+    source_name: Mapped[str] = mapped_column(String(200))
+    source_reference: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    verification_status: Mapped[str] = mapped_column(String(30), default="unverified")
+    verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    verified_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    verification_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class ScholarshipClassification(Base):
+    """Many-to-many link between scholarships and taxonomy categories."""
+
+    __tablename__ = "scholarship_classifications"
+
+    scholarship_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("scholarships.id", ondelete="CASCADE"), primary_key=True
+    )
+    category_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("classification_categories.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ScholarshipRule(Base):
+    """A published eligibility criterion, stored as an engine-ready rule.
+
+    Classification categories describe a scholarship; these rules are the
+    only data allowed to decide eligibility.
+    """
+
+    __tablename__ = "scholarship_rules"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    scholarship_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("scholarships.id", ondelete="CASCADE"), index=True
+    )
+    field: Mapped[str] = mapped_column(String(100))
+    operator: Mapped[str] = mapped_column(String(40))
+    value_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    required: Mapped[bool] = mapped_column(Boolean, default=True)
+    source: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
     )

@@ -31,6 +31,12 @@
       friendly validation/error messages. Verified with `tsc --noEmit`, live
       page checks, and a POST+GET round trip through the proxy.
 
+- [x] Classification/scholarship database layer: `classification_categories`
+      (47 seeded taxonomy values), `scholarships` (verified metadata + official
+      URL), `scholarship_classifications` link table, `scholarship_rules`;
+      Alembic head `a95a460dcae4`, idempotent `python -m app.db.seed` (25 tests
+      passing, ruff clean).
+
 ## Blocked (needs user action)
 
 - Nothing currently.
