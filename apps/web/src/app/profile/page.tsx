@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApiError, api } from "@/lib/api";
+import {
+  forgetProfileId,
+  rememberedProfileId,
+  rememberProfileId,
+} from "@/lib/profile-storage";
 
 type FormState = {
   full_name: string;
@@ -174,6 +179,55 @@ export default function ProfilePage() {
   );
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [lookupId, setLookupId] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("profile")?.trim();
+    const remembered = rememberedProfileId();
+    const profileId = requested || remembered;
+
+    if (!profileId) {
+      setLoadingProfile(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadSavedProfile() {
+      try {
+        const data = await api.get<SavedProfile>(
+          `/api/v1/profiles/${profileId}`,
+        );
+        if (cancelled) return;
+        setSaved(data);
+        hydrate(data);
+        setStatus("success");
+        rememberProfileId(data.id);
+      } catch (problem) {
+        if (cancelled) return;
+        if (problem instanceof ApiError && problem.status === 404) {
+          forgetProfileId();
+        } else {
+          setError(
+            problem instanceof ApiError
+              ? problem.message
+              : "Could not reach the server. Check that the API is running.",
+          );
+          setStatus("error");
+        }
+      } finally {
+        if (!cancelled) setLoadingProfile(false);
+      }
+    }
+
+    void loadSavedProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function update(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -274,6 +328,7 @@ export default function ProfilePage() {
         : await api.post<SavedProfile>("/api/v1/profiles", body);
       setSaved(data);
       hydrate(data);
+      rememberProfileId(data.id);
       setStatus("success");
     } catch (problem) {
       setError(
@@ -292,6 +347,7 @@ export default function ProfilePage() {
       const data = await api.get<SavedProfile>(`/api/v1/profiles/${saved.id}`);
       setSaved(data);
       hydrate(data);
+      rememberProfileId(data.id);
       setStatus("success");
     } catch (problem) {
       setError(
@@ -301,6 +357,38 @@ export default function ProfilePage() {
       );
       setStatus("error");
     }
+  }
+
+  async function openProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const profileId = lookupId.trim();
+    if (!profileId) return;
+    setError(null);
+    setStatus("saving");
+    try {
+      const data = await api.get<SavedProfile>(`/api/v1/profiles/${profileId}`);
+      setSaved(data);
+      hydrate(data);
+      rememberProfileId(data.id);
+      setLookupId("");
+      setStatus("success");
+    } catch (problem) {
+      setError(
+        problem instanceof ApiError
+          ? problem.message
+          : "Could not reach the server. Check that the API is running.",
+      );
+      setStatus("error");
+    }
+  }
+
+  function startNewProfile() {
+    forgetProfileId();
+    setSaved(null);
+    setForm(emptyForm);
+    setStatus("idle");
+    setError(null);
+    setLookupId("");
   }
 
   const answeredSections = [
@@ -327,7 +415,7 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="text-sm text-emerald-700 hover:underline">
-          ← Back to home
+          â† Back to home
         </Link>
 
         <div className="mt-6">
@@ -338,7 +426,7 @@ export default function ProfilePage() {
             Student profile
           </h1>
           <p className="mt-2 max-w-2xl text-slate-600">
-            Tell ScholarFit a little about yourself. These are your own claims —
+            Tell ScholarFit a little about yourself. These are your own claims â€”
             they are used to explain eligibility, not as proof of anything. Every
             extra question is optional, and we never ask for Aadhaar, bank
             details, or certificate files.
@@ -357,8 +445,13 @@ export default function ProfilePage() {
             </div>
             <p className="mt-1 text-xs text-slate-500">
               Completeness is not eligibility. More answers simply let ScholarFit
-              evaluate more criteria instead of saying “missing information”.
+              evaluate more criteria instead of saying â€œmissing informationâ€.
             </p>
+            {loadingProfile ? (
+              <p className="mt-2 text-xs font-medium text-emerald-700">
+                Loading your saved profileâ€¦
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -366,7 +459,7 @@ export default function ProfilePage() {
           <form onSubmit={saveProfile} className="space-y-5">
             <Section
               title="Basic details"
-              step="1 · Basic"
+              step="1 Â· Basic"
               why="Used to identify your profile and your home state. Your email is never shown publicly."
             >
               <div className="sm:col-span-2">
@@ -440,7 +533,7 @@ export default function ProfilePage() {
 
             <Section
               title="Education"
-              step="2 · Education"
+              step="2 Â· Education"
               why="Many schemes are limited by education level, course, and institution type."
             >
               <div>
@@ -540,12 +633,12 @@ export default function ProfilePage() {
 
             <Section
               title="Financial"
-              step="3 · Financial"
-              why="Most schemes publish an income ceiling. An income certificate is a claim here — it is not proof."
+              step="3 Â· Financial"
+              why="Most schemes publish an income ceiling. An income certificate is a claim here â€” it is not proof."
             >
               <div>
                 <label className={labelClass} htmlFor="annual_family_income">
-                  Annual family income (₹)
+                  Annual family income (â‚¹)
                 </label>
                 <input
                   id="annual_family_income"
@@ -588,7 +681,7 @@ export default function ProfilePage() {
 
             <Section
               title="Social category"
-              step="4 · Social"
+              step="4 Â· Social"
               why="Reservation and welfare schemes use published category definitions. You can leave any answer blank."
             >
               <div>
@@ -601,7 +694,7 @@ export default function ProfilePage() {
                   value={form.category}
                   onChange={(event) => update("category", event.target.value)}
                 >
-                  <option value="">Select…</option>
+                  <option value="">Selectâ€¦</option>
                   <option value="General">General</option>
                   <option value="OBC">OBC</option>
                   <option value="SC">SC</option>
@@ -619,7 +712,7 @@ export default function ProfilePage() {
                   value={form.gender}
                   onChange={(event) => update("gender", event.target.value)}
                 >
-                  <option value="">Select…</option>
+                  <option value="">Selectâ€¦</option>
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
                   <option value="Other">Other</option>
@@ -641,7 +734,7 @@ export default function ProfilePage() {
 
             <Section
               title="Disability"
-              step="5 · Disability"
+              step="5 Â· Disability"
               why="Only asked so schemes with disability criteria can be checked. No medical documents are stored."
             >
               <TriState
@@ -692,7 +785,7 @@ export default function ProfilePage() {
 
             <Section
               title="Family circumstances"
-              step="6 · Family"
+              step="6 Â· Family"
               why="These are separate questions on purpose. Single child, only girl child, and single parent are different criteria in published schemes."
             >
               <TriState
@@ -723,7 +816,7 @@ export default function ProfilePage() {
                       update("single_parent_situation", event.target.value)
                     }
                   >
-                    <option value="">Select…</option>
+                    <option value="">Selectâ€¦</option>
                     <option value="parent_widowed">Parent widowed</option>
                     <option value="parent_divorced_separated">
                       Parent divorced or separated
@@ -768,7 +861,7 @@ export default function ProfilePage() {
 
             <Section
               title="Additional context"
-              step="7 · Additional"
+              step="7 Â· Additional"
               why="Free text for circumstances that published rules may mention. Scheme-specific wording is checked against the official source."
             >
               <div className="sm:col-span-2">
@@ -811,7 +904,7 @@ export default function ProfilePage() {
               className="w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
             >
               {status === "saving"
-                ? "Saving…"
+                ? "Savingâ€¦"
                 : saved
                   ? "Update profile"
                   : "Save profile"}
@@ -822,25 +915,25 @@ export default function ProfilePage() {
             {status === "success" && saved ? (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
                 <h2 className="text-lg font-semibold text-emerald-900">
-                  Profile saved ✓
+                  Profile saved âœ“
                 </h2>
                 <p className="mt-2 break-all text-sm text-emerald-800">
                   ID: {saved.id}
                 </p>
                 <p className="mt-1 text-sm text-emerald-800">
-                  {saved.full_name} — {saved.email}
+                  {saved.full_name} â€” {saved.email}
                 </p>
                 <Link
                   href={`/scholarships?profile=${saved.id}`}
                   className="mt-4 block rounded-lg bg-emerald-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-800"
                 >
-                  Find my matches →
+                  Find my matches â†’
                 </Link>
                 <Link
                   href={`/readiness?profile=${saved.id}`}
                   className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
                 >
-                  Check my readiness →
+                  Check my readiness â†’
                 </Link>
                 <button
                   type="button"
@@ -848,6 +941,13 @@ export default function ProfilePage() {
                   className="mt-3 w-full rounded-lg border border-emerald-700 px-3 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
                 >
                   Load it again from the database
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewProfile}
+                  className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-emerald-800 underline hover:bg-emerald-100"
+                >
+                  Start a new profile instead
                 </button>
               </div>
             ) : (
@@ -867,6 +967,37 @@ export default function ProfilePage() {
                 <pre className="mt-2 whitespace-pre-wrap font-sans">{error}</pre>
               </div>
             ) : null}
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Open a saved profile
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                ScholarFit remembers your profile in this browser. On another
+                device, or after clearing browser data, paste your profile ID
+                here.
+              </p>
+              <form onSubmit={openProfile} className="mt-3">
+                <label className={labelClass} htmlFor="profile_lookup">
+                  Profile ID
+                </label>
+                <input
+                  id="profile_lookup"
+                  className={fieldClass}
+                  value={lookupId}
+                  onChange={(event) => setLookupId(event.target.value)}
+                  placeholder="e.g. 3e02dbba-3b25-42bf-bba1-1029da63569c"
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={status === "saving"}
+                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                >
+                  {status === "saving" ? "Openingâ€¦" : "Open profile"}
+                </button>
+              </form>
+            </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 text-xs text-slate-500 shadow-sm">
               Developer check:{" "}

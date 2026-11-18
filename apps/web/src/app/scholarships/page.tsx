@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
+import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
 import {
   DEADLINE_STYLES,
   formatDeadline,
@@ -55,8 +56,11 @@ export default function ScholarshipsPage() {
         ),
       );
 
-    const fromLink = new URLSearchParams(window.location.search).get("profile");
-    if (fromLink) setProfileId(fromLink);
+    const fromLink = new URLSearchParams(window.location.search)
+      .get("profile")
+      ?.trim();
+    const saved = fromLink || rememberedProfileId();
+    if (saved) setProfileId(saved);
   }, []);
 
   useEffect(() => {
@@ -127,6 +131,7 @@ export default function ScholarshipsPage() {
           data.results.map((result) => [result.scholarship_id, result]),
         ),
       );
+      rememberProfileId(profileId.trim());
     } catch (problem) {
       setMatchError(
         problem instanceof ApiError ? problem.message : "Could not check matches.",

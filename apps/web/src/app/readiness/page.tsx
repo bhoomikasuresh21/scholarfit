@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
 import {
+  rememberedProfileId,
+  rememberProfileId,
+} from "@/lib/profile-storage";
+import {
   DEADLINE_LABELS,
   DEADLINE_STYLES,
   formatDeadline,
@@ -69,6 +73,7 @@ export default function ReadinessPage() {
       ]);
       setChecklist(data);
       setDeadlines(deadlineData);
+      rememberProfileId(id);
     } catch (caught) {
       setChecklist(null);
       setDeadlines(null);
@@ -80,12 +85,15 @@ export default function ReadinessPage() {
   }
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get("profile");
-    if (param) {
-      setProfileId(param);
-      void loadChecklist(param);
+    const param = new URLSearchParams(window.location.search)
+      .get("profile")
+      ?.trim();
+    const saved = param || rememberedProfileId();
+    if (saved) {
+      setProfileId(saved);
+      void loadChecklist(saved);
     }
-    // The profile id is read once from the URL on first load.
+    // The profile id is read once on first load, from the link or this browser.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -99,6 +107,7 @@ export default function ReadinessPage() {
         application_prepared: applicationPrepared,
       });
       setReadiness(data);
+      rememberProfileId(id);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
