@@ -68,11 +68,11 @@ For each line above, the owning task's tests pin the behavior as noted.
 - Consumes: Task 1 ORM models, `get_db`, `DbSession` pattern from `profiles.py`.
 - Produces: `GET /api/v1/classifications`, `GET /api/v1/scholarships`, `GET /api/v1/scholarships/{slug}`, `POST /api/v1/admin/classifications`, `POST /api/v1/admin/scholarships`, and deactivate endpoint.
 
-- [ ] **Step 1: Write failing tests** (taxonomy list, filter semantics AND-across-dimensions / OR-within-dimension, duplicate 409s, detail response shape, no profile data in responses). Confirm failures.
-- [ ] **Step 2: Add Pydantic schemas** with `ConfigDict(from_attributes=True)` for reads and validation mirroring `student.py`.
-- [ ] **Step 3: Implement routes.** List endpoints accept query params for six dimensions by code; `q` searches title/description case-insensitively. Admin create endpoints enforce uniqueness via `IntegrityError` → 409 and require `official_url` + `source_name`.
-- [ ] **Step 4: Include routers in `main.py`; run tests until green, including the existing 20.**
-- [ ] **Step 5: ruff check + format check; commit.**
+- [x] **Step 1: Write failing tests** (taxonomy list, filter semantics AND-across-dimensions / OR-within-dimension, duplicate 409s, detail response shape, no profile data in responses). Confirm failures.
+- [x] **Step 2: Add Pydantic schemas** with `ConfigDict(from_attributes=True)` for reads and validation mirroring `student.py`.
+- [x] **Step 3: Implement routes.** List endpoints accept query params for six dimensions by code; `q` searches title/description case-insensitively. Admin create endpoints enforce uniqueness via `IntegrityError` → 409 and require `official_url` + `source_name`.
+- [x] **Step 4: Include routers in `main.py`; run tests until green, including the existing 20.**
+- [x] **Step 5: ruff check + format check; commit.**
 
 ---
 

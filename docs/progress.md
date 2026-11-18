@@ -36,6 +36,12 @@
       URL), `scholarship_classifications` link table, `scholarship_rules`;
       Alembic head `a95a460dcae4`, idempotent `python -m app.db.seed` (25 tests
       passing, ruff clean).
+- [x] Classification + scholarship API: taxonomy listing/filtering and admin
+      create/deactivate, scholarship create with categories and published rules
+      (duplicate slug/URL → 409, official URL required), discovery filters
+      (AND across dimensions, OR within a dimension, text search), detail by
+      slug. 32 tests passing, ruff clean. Admin endpoints are unauthenticated
+      for now and must be protected before public deployment.
 
 ## Blocked (needs user action)
 

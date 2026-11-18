@@ -1,7 +1,13 @@
 from fastapi import FastAPI
 
+from app.api.v1.routes.classifications import (
+    admin_router as admin_classifications_router,
+)
+from app.api.v1.routes.classifications import router as classifications_router
 from app.api.v1.routes.health import router as health_router
 from app.api.v1.routes.profiles import router as profiles_router
+from app.api.v1.routes.scholarships import admin_router as admin_scholarships_router
+from app.api.v1.routes.scholarships import router as scholarships_router
 
 app = FastAPI(
     title="ScholarFit API",
@@ -14,3 +20,7 @@ app = FastAPI(
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
+app.include_router(classifications_router, prefix="/api/v1")
+app.include_router(scholarships_router, prefix="/api/v1")
+app.include_router(admin_classifications_router, prefix="/api/v1")
+app.include_router(admin_scholarships_router, prefix="/api/v1")

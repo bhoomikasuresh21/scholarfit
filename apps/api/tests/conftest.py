@@ -10,9 +10,10 @@ os.environ["DATABASE_URL"] = (
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.db.base import Base
+from app.db.seed_taxonomy import seed_taxonomy
 from app.main import app
 
 TEST_DATABASE_URL = os.environ["DATABASE_URL"]
@@ -27,6 +28,8 @@ def prepare_test_database() -> None:
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.drop_all)
             await connection.run_sync(Base.metadata.create_all)
+            async with AsyncSession(bind=connection) as session:
+                await seed_taxonomy(session)
         await engine.dispose()
 
     asyncio.run(_reset())

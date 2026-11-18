@@ -1,0 +1,80 @@
+"""Schemas for scholarships, their classifications and published rules."""
+
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.domain.eligibility.models import RuleOperator
+from app.schemas.classification import ClassificationCategoryRead
+
+
+class CategoryRef(BaseModel):
+    """A taxonomy value referenced by dimension and stable code."""
+
+    dimension: str = Field(min_length=1, max_length=50)
+    code: str = Field(min_length=1, max_length=80)
+
+
+class RuleRef(BaseModel):
+    """A published rule as stored for the deterministic eligibility engine."""
+
+    field: str = Field(min_length=1, max_length=100)
+    operator: RuleOperator
+    value: Any = None
+    required: bool = True
+    source: str | None = Field(default=None, max_length=2000)
+
+
+class ScholarshipCreate(BaseModel):
+    """Admin input. Every record must name a checkable official source."""
+
+    title: str = Field(min_length=3, max_length=300)
+    slug: str = Field(
+        min_length=3, max_length=300, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    )
+    description: str | None = Field(default=None, max_length=4000)
+    official_url: str = Field(min_length=8)
+    source_name: str = Field(min_length=1, max_length=200)
+    source_reference: str | None = Field(default=None, max_length=200)
+    categories: list[CategoryRef] = Field(default_factory=list)
+    rules: list[RuleRef] = Field(default_factory=list)
+
+    @field_validator("official_url")
+    @classmethod
+    def check_url_scheme(cls, value: str) -> str:
+        if not value.startswith(("http://", "https://")):
+            raise ValueError("official_url must be an http(s) URL")
+        return value
+
+
+class ScholarshipRuleRead(BaseModel):
+    """Rule metadata returned to students as part of an explanation."""
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+    field: str
+    operator: str
+    value: Any = Field(default=None, alias="value_json")
+    required: bool
+    source: str | None
+
+
+class ScholarshipRead(BaseModel):
+    """Public scholarship view. Contains no student data."""
+
+    id: UUID
+    title: str
+    slug: str
+    description: str | None
+    official_url: str
+    source_name: str
+    source_reference: str | None
+    verification_status: str
+    verified_at: datetime | None
+    verified_by: str | None
+    verification_notes: str | None
+    categories: list[ClassificationCategoryRead]
+    rules: list[ScholarshipRuleRead]
+    created_at: datetime
