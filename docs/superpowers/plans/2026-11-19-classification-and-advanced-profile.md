@@ -88,12 +88,12 @@ For each line above, the owning task's tests pin the behavior as noted.
 - Consumes: existing profile model/route; every new field name identical in ORM, Create, Read, Update.
 - Produces: `PATCH /api/v1/profiles/{id}` returning extended `StudentProfileRead`; extended POST/GET.
 
-- [ ] **Step 1: Write failing tests**: create with original payload only; create with advanced fields; PATCH subset leaves other fields intact; PATCH unknown id → 404; validation (disability percentage 0-100); no public list endpoint exists. Confirm failures.
-- [ ] **Step 2: Add nullable columns** to `StudentProfile` (names from spec section 3). Do not touch existing columns.
-- [ ] **Step 3: Extend schemas** with optional fields and a partial update model (`model_dump(exclude_unset=True)`), keeping all original fields/defaults.
-- [ ] **Step 4: Add PATCH route** using `setattr` for supplied fields, `IntegrityError` → 409, 404 when missing.
-- [ ] **Step 5: Generate/apply Alembic revision** with one `op.add_column` per new field; verify upgrade + downgrade on test DB.
-- [ ] **Step 6: Run full suite (existing tests must be untouched and passing), ruff, commit.**
+- [x] **Step 1: Write failing tests**: create with original payload only; create with advanced fields; PATCH subset leaves other fields intact; PATCH unknown id → 404; validation (disability percentage 0-100); no public list endpoint exists. Confirm failures.
+- [x] **Step 2: Add nullable columns** to `StudentProfile` (names from spec section 3). Do not touch existing columns.
+- [x] **Step 3: Extend schemas** with optional fields and a partial update model (`model_dump(exclude_unset=True)`), keeping all original fields/defaults.
+- [x] **Step 4: Add PATCH route** using `setattr` for supplied fields, `IntegrityError` → 409, 404 when missing.
+- [x] **Step 5: Generate/apply Alembic revision** with one `op.add_column` per new field; verify upgrade + downgrade on test DB.
+- [x] **Step 6: Run full suite (existing tests must be untouched and passing), ruff, commit.**
 
 ---
 

@@ -46,6 +46,42 @@ class StudentProfile(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
+    # Advanced eligibility profile: additive, nullable, optional self-declarations.
+    # None means "not answered". No certificates or medical documents are stored.
+    domicile_state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    course: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    branch: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    academic_year: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    institution: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    marks_cgpa: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    income_certificate_available: Mapped[bool | None] = mapped_column(
+        Boolean, nullable=True
+    )
+    parent_guardian_occupation: Mapped[str | None] = mapped_column(
+        String(200), nullable=True
+    )
+    minority_status: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    ews_status: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    pwd_status: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    disability_category: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    disability_percentage: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_orphan: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    is_single_parent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    single_parent_situation: Mapped[str | None] = mapped_column(
+        String(100), nullable=True
+    )
+    is_single_child: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    is_only_girl_child: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    parent_widowed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    parent_divorced_separated: Mapped[bool | None] = mapped_column(
+        Boolean, nullable=True
+    )
+    ex_servicemen_family: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    parent_occupation_eligibility: Mapped[str | None] = mapped_column(
+        String(200), nullable=True
+    )
+    special_circumstances: Mapped[str | None] = mapped_column(Text, nullable=True)
+
 
 class ClassificationCategory(Base):
     """A taxonomy value for one of the six classification dimensions.

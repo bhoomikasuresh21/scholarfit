@@ -42,6 +42,13 @@
       (AND across dimensions, OR within a dimension, text search), detail by
       slug. 32 tests passing, ruff clean. Admin endpoints are unauthenticated
       for now and must be protected before public deployment.
+- [x] Advanced Student Eligibility Profile (additive): 22 optional columns on
+      `StudentProfile` (including distinct `is_single_child`,
+      `is_only_girl_child`, `is_single_parent` fields), extended create/read
+      schemas with 0-100 disability percentage validation, `PATCH
+      /api/v1/profiles/{id}` for partial updates, Alembic head
+      `9054cbe93405` (upgrade and downgrade verified). 38 tests passing, ruff
+      clean. No public list endpoint; no certificate storage; no Aadhaar/bank.
 
 ## Blocked (needs user action)
 
@@ -49,13 +56,14 @@
 
 ## Next
 
-- [ ] Scholarship database + verified seed record
-- [ ] Wire rule engine into a matching API endpoint
+- [ ] Task 4: engine bridge + `POST /api/v1/matches` (seven scenario tests)
+- [ ] Task 5: web UI — discovery filters, advanced profile sections, admin
+- [ ] Verified scholarship records with official URLs (none seeded yet)
 - [ ] Readiness score, document checklist, deadlines, saved scholarships
 
 ## Session checkpoint (2026-11-18)
 
-- Last commit: `68208b0` — student profile form on web with same-origin API proxy.
+- Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
 - Working tree was clean when we paused.
 - Servers running at pause time:
   - Web: `cd apps/web; npm run dev` → http://localhost:3000
