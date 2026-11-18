@@ -1,6 +1,6 @@
 # Documents and Readiness Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Let a student see the documents a typical application needs, record what they have as a claim, have an admin verify it, and get an explainable ScholarFit Readiness Score.
 
@@ -39,9 +39,9 @@
 **Interfaces:**
 - Produces: `StudentDocument` ORM model with `id`, `profile_id`, `doc_type`, `claimed_available`, `verified`, `verified_at`, `verified_by`, `notes`, timestamps; unique `(profile_id, doc_type)`.
 
-- [ ] Add `StudentDocument` model with FK `student_profiles.id` `ondelete="CASCADE"` and unique constraint `uq_student_document_profile_type`.
-- [ ] Generate and apply the Alembic revision; verify downgrade and upgrade.
-- [ ] Commit.
+- [x] Add `StudentDocument` model with FK `student_profiles.id` `ondelete="CASCADE"` and unique constraint `uq_student_document_profile_type`.
+- [x] Generate and apply the Alembic revision; verify downgrade and upgrade.
+- [x] Commit.
 
 ### Task 2: Document catalog and requirements
 
@@ -53,9 +53,9 @@
 **Interfaces:**
 - Produces: `DocumentDefinition(code, label, description)`, `DOCUMENTS` mapping, `requirements_for_profile(profile: Mapping[str, Any]) -> tuple[DocumentRequirement, ...]`, `document_label(code) -> str`, `DOCUMENT_DISCLAIMER`.
 
-- [ ] Write failing tests: base checklist always present; caste certificate for SC/ST/OBC; EWS, minority, disability, orphan, single-parent and ex-servicemen documents only when the profile says so.
-- [ ] Implement the catalog and conditional requirement function.
-- [ ] Run tests and commit.
+- [x] Write failing tests: base checklist always present; caste certificate for SC/ST/OBC; EWS, minority, disability, orphan, single-parent and ex-servicemen documents only when the profile says so.
+- [x] Implement the catalog and conditional requirement function.
+- [x] Run tests and commit.
 
 ### Task 3: Documents and readiness API
 
@@ -72,9 +72,9 @@
 - Produces: `GET /api/v1/profiles/{profile_id}/documents`, `PUT /api/v1/profiles/{profile_id}/documents/{doc_type}`, `POST /api/v1/admin/profiles/{profile_id}/documents/{doc_type}/verify`, `POST /api/v1/readiness`.
 - Consumes: `requirements_for_profile`, `compute_readiness`, `StudentDocument`.
 
-- [ ] Write failing API tests for checklist, claims, verification, unknown ids/types, and readiness.
-- [ ] Implement schemas, service and routes.
-- [ ] Run the full suite and ruff, then commit.
+- [x] Write failing API tests for checklist, claims, verification, unknown ids/types, and readiness.
+- [x] Implement schemas, service and routes.
+- [x] Run the full suite and ruff, then commit.
 
 ### Task 4: Readiness UI
 
@@ -89,6 +89,6 @@
 - Consumes: the four API endpoints above.
 - Produces: `/readiness?profile=<uuid>` with score, components, blockers, and checklist toggles.
 
-- [ ] Build the page with claim toggles and a calculate-readiness action.
-- [ ] Run `npx tsc --noEmit` and `npm run build`.
-- [ ] Commit and update `docs/progress.md`.
+- [x] Build the page with claim toggles and a calculate-readiness action.
+- [x] Run `npx tsc --noEmit` and `npm run build`.
+- [x] Commit and update `docs/progress.md`.

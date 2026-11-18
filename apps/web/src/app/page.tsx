@@ -15,7 +15,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+      <div className="grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/profile"
           className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
@@ -41,6 +41,22 @@ export default function Home() {
           </h2>
           <p className="mt-1 text-sm text-slate-600">
             Filter by six dimensions and see the reason behind every result.
+          </p>
+        </Link>
+
+        <Link
+          href="/readiness"
+          className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            Step 3
+          </p>
+          <h2 className="mt-2 font-semibold text-slate-900">
+            Documents & readiness
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Build the checklist, separate claims from proof, and see what is
+            missing.
           </p>
         </Link>
 

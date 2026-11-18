@@ -63,6 +63,17 @@
       sourced scholarship creation, and deactivation. Shared `src/lib/api.ts`
       and typed scholarship/profile models. `tsc --noEmit` and `next build`
       pass. Admin pages remain unauthenticated — do not deploy publicly yet.
+- [x] Documents & readiness slice: `student_documents` table separates a
+      student claim from admin verification; profile-aware document catalog
+      (income, caste, EWS, minority, disability, orphan, single-parent,
+      ex-servicemen and base documents); `GET/PUT
+      /api/v1/profiles/{id}/documents`, admin verify endpoint, and
+      `POST /api/v1/readiness` returning an explainable 0-100 score with
+      components and blockers. `/readiness` page loads the checklist, records
+      claims, and shows the score. Verification is never self-granted; no
+      document files or account numbers are stored. Alembic head
+      `86e429005d5b`. 64 tests passing, ruff clean, `tsc` and `next build`
+      pass.
 
 ## Blocked (needs user action)
 
@@ -74,7 +85,8 @@
 - [x] Task 5: web UI — discovery filters, advanced profile sections, admin
 - [ ] Verified scholarship records with official URLs (none seeded yet; add
       through admin with verification metadata, or import a verified dataset)
-- [ ] Readiness score, document checklist, deadlines, saved scholarships
+- [ ] Deadlines, reminders, and saved scholarships
+- [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
 - [ ] Admin authentication before any public deployment
 
 ## Session checkpoint (2026-11-18)

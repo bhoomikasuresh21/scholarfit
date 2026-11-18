@@ -61,4 +61,11 @@ export const api = {
       body: JSON.stringify(body),
     });
   },
+  put<T>(path: string, body: unknown): Promise<T> {
+    return request<T>(path, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  },
 };

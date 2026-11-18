@@ -836,6 +836,12 @@ export default function ProfilePage() {
                 >
                   Find my matches →
                 </Link>
+                <Link
+                  href={`/readiness?profile=${saved.id}`}
+                  className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                >
+                  Check my readiness →
+                </Link>
                 <button
                   type="button"
                   onClick={reloadProfile}

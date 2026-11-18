@@ -1,0 +1,415 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ApiError, api } from "@/lib/api";
+import {
+  type ChecklistItem,
+  COMPONENT_LABELS,
+  type DocumentChecklist,
+  type ReadinessResponse,
+  STATUS_LABELS,
+  STATUS_STYLES,
+} from "@/types/readiness";
+
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError
+    ? error.message
+    : "Something went wrong. Please try again.";
+}
+
+function scoreTone(score: number): string {
+  if (score >= 75) return "text-emerald-700";
+  if (score >= 40) return "text-amber-600";
+  return "text-red-600";
+}
+
+function humanizeBlockers(
+  blockers: string[],
+  items: ChecklistItem[] | undefined,
+): string[] {
+  if (!items) return blockers;
+  return blockers.map((blocker) => {
+    let text = blocker;
+    for (const item of items) {
+      text = text.split(item.doc_type).join(item.label);
+    }
+    return text;
+  });
+}
+
+export default function ReadinessPage() {
+  const [profileId, setProfileId] = useState("");
+  const [checklist, setChecklist] = useState<DocumentChecklist | null>(null);
+  const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
+  const [deadlineAcknowledged, setDeadlineAcknowledged] = useState(false);
+  const [applicationPrepared, setApplicationPrepared] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [calculating, setCalculating] = useState(false);
+  const [busyDoc, setBusyDoc] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function loadChecklist(id: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.get<DocumentChecklist>(
+        `/api/v1/profiles/${id}/documents`,
+      );
+      setChecklist(data);
+    } catch (caught) {
+      setChecklist(null);
+      setReadiness(null);
+      setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("profile");
+    if (param) {
+      setProfileId(param);
+      void loadChecklist(param);
+    }
+    // The profile id is read once from the URL on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function calculate(id: string) {
+    setCalculating(true);
+    setError(null);
+    try {
+      const data = await api.post<ReadinessResponse>("/api/v1/readiness", {
+        profile_id: id,
+        deadline_acknowledged: deadlineAcknowledged,
+        application_prepared: applicationPrepared,
+      });
+      setReadiness(data);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setCalculating(false);
+    }
+  }
+
+  async function toggleClaim(item: ChecklistItem) {
+    const id = profileId.trim();
+    setBusyDoc(item.doc_type);
+    setError(null);
+    try {
+      await api.put<ChecklistItem>(
+        `/api/v1/profiles/${id}/documents/${item.doc_type}`,
+        { claimed_available: !item.claimed_available },
+      );
+      await loadChecklist(id);
+      if (readiness) {
+        const fresh = await api.post<ReadinessResponse>("/api/v1/readiness", {
+          profile_id: id,
+          deadline_acknowledged: deadlineAcknowledged,
+          application_prepared: applicationPrepared,
+        });
+        setReadiness(fresh);
+      }
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusyDoc(null);
+    }
+  }
+
+  const blockers = humanizeBlockers(
+    readiness?.blockers ?? [],
+    checklist?.checklist,
+  );
+
+  return (
+    <main className="min-h-screen bg-slate-50 px-6 py-12 text-slate-900">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              Stage 3
+            </p>
+            <h1 className="mt-1 text-4xl font-bold tracking-tight">
+              Documents & readiness
+            </h1>
+            <p className="mt-2 max-w-2xl text-slate-600">
+              A claim is not proof. Mark what you have, and ScholarFit keeps
+              claimed documents separate from verified ones while calculating
+              your readiness.
+            </p>
+          </div>
+          <Link
+            href="/profile"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300"
+          >
+            ← Student profile
+          </Link>
+        </div>
+
+        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <label
+            htmlFor="profile-id"
+            className="text-sm font-medium text-slate-700"
+          >
+            Student profile ID
+          </label>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <input
+              id="profile-id"
+              value={profileId}
+              onChange={(event) => setProfileId(event.target.value)}
+              placeholder="Paste the profile ID shown after saving your profile"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+            <button
+              type="button"
+              disabled={!profileId.trim() || loading}
+              onClick={() => void loadChecklist(profileId.trim())}
+              className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? "Loading…" : "Load checklist"}
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Open it from your saved profile, or paste the UUID you received.
+            Profiles are never listed publicly.
+          </p>
+        </section>
+
+        {error ? (
+          <div className="mt-4 whitespace-pre-line rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            {error}
+          </div>
+        ) : null}
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Document checklist</h2>
+              {checklist ? (
+                <p className="text-xs text-slate-500">
+                  {checklist.checklist.length} documents for your profile
+                </p>
+              ) : null}
+            </div>
+
+            {!checklist ? (
+              <p className="mt-4 text-sm text-slate-500">
+                Load a profile to see which documents your situation usually
+                needs. The list changes with your category, disability, orphan,
+                single-parent and other answers.
+              </p>
+            ) : (
+              <>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                  <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">
+                    {checklist.missing.length} missing
+                  </span>
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
+                    {checklist.unverified.length} claimed
+                  </span>
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
+                    {checklist.verified.length} verified
+                  </span>
+                </div>
+
+                <ul className="mt-4 divide-y divide-slate-100">
+                  {checklist.checklist.map((item) => (
+                    <li
+                      key={item.doc_type}
+                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium text-slate-900">
+                            {item.label}
+                          </p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[item.status]}`}
+                          >
+                            {STATUS_LABELS[item.status]}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {item.description}
+                        </p>
+                        {item.verified ? (
+                          <p className="mt-1 text-xs text-emerald-700">
+                            Verified
+                            {item.verified_by
+                              ? ` by ${item.verified_by}`
+                              : ""}
+                            {item.verified_at
+                              ? ` on ${new Date(item.verified_at).toLocaleDateString()}`
+                              : ""}
+                            .
+                          </p>
+                        ) : null}
+                        {item.notes ? (
+                          <p className="mt-1 text-xs text-slate-500">
+                            Note: {item.notes}
+                          </p>
+                        ) : null}
+                      </div>
+                      <div className="shrink-0">
+                        {item.verified ? (
+                          <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                            Proof recorded
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyDoc === item.doc_type}
+                            onClick={() => void toggleClaim(item)}
+                            className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
+                              item.claimed_available
+                                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
+                                : "border-emerald-600 text-emerald-700 hover:bg-emerald-50"
+                            }`}
+                          >
+                            {busyDoc === item.doc_type
+                              ? "Saving…"
+                              : item.claimed_available
+                                ? "Withdraw claim"
+                                : "I have this"}
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="mt-4 rounded-xl bg-slate-50 p-4 text-xs text-slate-500">
+                  {checklist.disclaimer} Marking a document only records your
+                  claim; verification is a separate admin step and is never
+                  granted automatically.
+                </p>
+              </>
+            )}
+          </section>
+
+          <aside className="space-y-4">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                ScholarFit Readiness Score
+              </p>
+              <p
+                className={`mt-2 text-5xl font-bold tracking-tight ${
+                  readiness ? scoreTone(readiness.score) : "text-slate-400"
+                }`}
+              >
+                {readiness ? readiness.score : "—"}
+                <span className="text-xl font-medium text-slate-400"> / 100</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Guidance only — never an official assessment.
+              </p>
+
+              <div className="mt-5 space-y-3">
+                {(readiness?.components ?? []).map((component) => (
+                  <div key={component.name}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-700">
+                        {COMPONENT_LABELS[component.name] ?? component.name}
+                      </span>
+                      <span className="text-slate-500">
+                        {Math.round(component.score)}%
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-slate-100">
+                      <div
+                        className="h-2 rounded-full bg-emerald-600"
+                        style={{ width: `${Math.min(100, component.score)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {readiness ? (
+                <div className="mt-5 rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
+                  <p>
+                    Profile completion:{" "}
+                    <strong>{readiness.profile_completion}%</strong>
+                  </p>
+                  <p className="mt-1">
+                    Eligibility information:{" "}
+                    <strong>
+                      {readiness.information_complete
+                        ? "complete"
+                        : "some answers missing"}
+                    </strong>
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="mt-5 space-y-3 text-sm">
+                <label className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={deadlineAcknowledged}
+                    onChange={(event) =>
+                      setDeadlineAcknowledged(event.target.checked)
+                    }
+                    className="mt-1 h-4 w-4 accent-emerald-700"
+                  />
+                  <span>
+                    I know the application deadline and have noted it.
+                  </span>
+                </label>
+                <label className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={applicationPrepared}
+                    onChange={(event) =>
+                      setApplicationPrepared(event.target.checked)
+                    }
+                    className="mt-1 h-4 w-4 accent-emerald-700"
+                  />
+                  <span>My application details are prepared.</span>
+                </label>
+              </div>
+
+              <button
+                type="button"
+                disabled={!checklist || calculating}
+                onClick={() => void calculate(profileId.trim())}
+                className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {calculating ? "Calculating…" : "Calculate readiness"}
+              </button>
+            </section>
+
+            {readiness ? (
+              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="font-semibold text-slate-900">
+                  What is holding you back
+                </h2>
+                {blockers.length === 0 ? (
+                  <p className="mt-2 text-sm text-emerald-700">
+                    No blockers found for the answers you provided.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                    {blockers.map((blocker) => (
+                      <li key={blocker} className="flex gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                        <span>{blocker}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-4 text-xs text-slate-500">
+                  {readiness.disclaimer}
+                </p>
+              </section>
+            ) : null}
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
