@@ -71,6 +71,8 @@ export default function AdminClassificationsPage() {
   const [sourceName, setSourceName] = useState("");
   const [sourceReference, setSourceReference] = useState("");
   const [scholarshipDescription, setScholarshipDescription] = useState("");
+  const [applicationDeadline, setApplicationDeadline] = useState("");
+  const [deadlineNotes, setDeadlineNotes] = useState("");
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [rules, setRules] = useState<RuleRow[]>([{ ...emptyRule }]);
   const [saving, setSaving] = useState(false);
@@ -162,6 +164,8 @@ export default function AdminClassificationsPage() {
         official_url: officialUrl.trim(),
         source_name: sourceName.trim(),
         source_reference: sourceReference.trim() || null,
+        application_deadline: applicationDeadline.trim() || null,
+        deadline_notes: deadlineNotes.trim() || null,
         categories: [...chosen].map((key) => {
           const [dimensionKey, codeValue] = key.split(":");
           return { dimension: dimensionKey, code: codeValue };
@@ -182,6 +186,8 @@ export default function AdminClassificationsPage() {
       setSourceName("");
       setSourceReference("");
       setScholarshipDescription("");
+      setApplicationDeadline("");
+      setDeadlineNotes("");
       setChosen(new Set());
       setRules([{ ...emptyRule }]);
     } catch (problem) {
@@ -402,6 +408,38 @@ export default function AdminClassificationsPage() {
                   onChange={(event) => setSourceReference(event.target.value)}
                   placeholder="Government order / notification number"
                 />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass} htmlFor="application_deadline">
+                    Application deadline (optional)
+                  </label>
+                  <input
+                    id="application_deadline"
+                    type="date"
+                    className={fieldClass}
+                    value={applicationDeadline}
+                    onChange={(event) =>
+                      setApplicationDeadline(event.target.value)
+                    }
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Use only a date published on the official source. Leave
+                    blank when the portal has not announced one.
+                  </p>
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="deadline_notes">
+                    Deadline note (optional)
+                  </label>
+                  <input
+                    id="deadline_notes"
+                    className={fieldClass}
+                    value={deadlineNotes}
+                    onChange={(event) => setDeadlineNotes(event.target.value)}
+                    placeholder="e.g. portal closes at 11:59 pm"
+                  />
+                </div>
               </div>
               <div>
                 <label className={labelClass} htmlFor="scholarship_description">

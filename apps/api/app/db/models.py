@@ -164,6 +164,8 @@ class Scholarship(Base):
     official_url: Mapped[str] = mapped_column(Text)
     source_name: Mapped[str] = mapped_column(String(200))
     source_reference: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    application_deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
+    deadline_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     verification_status: Mapped[str] = mapped_column(String(30), default="unverified")
     verified_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

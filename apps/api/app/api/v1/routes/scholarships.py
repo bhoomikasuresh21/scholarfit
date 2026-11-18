@@ -15,6 +15,7 @@ from app.db.models import (
     ScholarshipRule,
 )
 from app.db.session import get_db
+from app.domain.deadlines import evaluate_deadline
 from app.schemas.scholarship import ScholarshipCreate, ScholarshipRead
 from app.services.matching import apply_filters
 
@@ -50,6 +51,7 @@ async def build_read(db: AsyncSession, scholarship: Scholarship) -> ScholarshipR
         .where(ScholarshipRule.scholarship_id == scholarship.id)
         .order_by(ScholarshipRule.created_at)
     )
+    deadline = evaluate_deadline(scholarship.application_deadline)
     return ScholarshipRead.model_validate(
         {
             "id": scholarship.id,
@@ -59,6 +61,11 @@ async def build_read(db: AsyncSession, scholarship: Scholarship) -> ScholarshipR
             "official_url": scholarship.official_url,
             "source_name": scholarship.source_name,
             "source_reference": scholarship.source_reference,
+            "application_deadline": scholarship.application_deadline,
+            "deadline_notes": scholarship.deadline_notes,
+            "deadline_status": deadline.status,
+            "days_remaining": deadline.days_remaining,
+            "deadline_label": deadline.label,
             "verification_status": scholarship.verification_status,
             "verified_at": scholarship.verified_at,
             "verified_by": scholarship.verified_by,

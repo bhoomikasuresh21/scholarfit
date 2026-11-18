@@ -40,6 +40,11 @@ export type Scholarship = {
   official_url: string;
   source_name: string;
   source_reference: string | null;
+  application_deadline: string | null;
+  deadline_notes: string | null;
+  deadline_status: "open" | "due_soon" | "expired" | "unknown";
+  days_remaining: number | null;
+  deadline_label: string;
   verification_status: "unverified" | "verified" | string;
   verified_at: string | null;
   verified_by: string | null;

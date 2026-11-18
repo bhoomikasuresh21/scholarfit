@@ -1,11 +1,12 @@
 """Schemas for scholarships, their classifications and published rules."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.domain.deadlines import DeadlineStatus
 from app.domain.eligibility.models import RuleOperator
 from app.schemas.classification import ClassificationCategoryRead
 
@@ -38,6 +39,8 @@ class ScholarshipCreate(BaseModel):
     official_url: str = Field(min_length=8)
     source_name: str = Field(min_length=1, max_length=200)
     source_reference: str | None = Field(default=None, max_length=200)
+    application_deadline: date | None = None
+    deadline_notes: str | None = Field(default=None, max_length=1000)
     categories: list[CategoryRef] = Field(default_factory=list)
     rules: list[RuleRef] = Field(default_factory=list)
 
@@ -71,6 +74,11 @@ class ScholarshipRead(BaseModel):
     official_url: str
     source_name: str
     source_reference: str | None
+    application_deadline: date | None
+    deadline_notes: str | None
+    deadline_status: DeadlineStatus
+    days_remaining: int | None
+    deadline_label: str
     verification_status: str
     verified_at: datetime | None
     verified_by: str | None

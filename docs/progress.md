@@ -74,6 +74,17 @@
       document files or account numbers are stored. Alembic head
       `86e429005d5b`. 64 tests passing, ruff clean, `tsc` and `next build`
       pass.
+- [x] Deadline intelligence slice: scholarships store an optional
+      `application_deadline` and `deadline_notes`; a pure deadline evaluator
+      returns open / due soon / expired / unknown, days remaining and a human
+      label (today is still actionable, 14 days is the due-soon boundary).
+      `GET /api/v1/profiles/{id}/deadlines` reuses matching and returns dated
+      scholarships sorted by date with eligibility status; undated records are
+      excluded and expired ones stay visible. Discovery cards show deadline
+      badges, the admin form accepts a published date, and `/readiness` shows
+      an upcoming-deadlines panel with official links. Alembic head
+      `203e09b0c1c5`. 75 tests passing, ruff clean, `tsc` and `next build`
+      pass.
 
 ## Blocked (needs user action)
 
@@ -85,7 +96,8 @@
 - [x] Task 5: web UI — discovery filters, advanced profile sections, admin
 - [ ] Verified scholarship records with official URLs (none seeded yet; add
       through admin with verification metadata, or import a verified dataset)
-- [ ] Deadlines, reminders, and saved scholarships
+- [x] Deadline intelligence: published dates, due-soon states, profile deadline list
+- [ ] Reminders and saved scholarships
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
 - [ ] Admin authentication before any public deployment
 

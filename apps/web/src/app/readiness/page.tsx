@@ -5,6 +5,12 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
 import {
+  DEADLINE_LABELS,
+  DEADLINE_STYLES,
+  formatDeadline,
+  type DeadlineResponse,
+} from "@/types/deadline";
+import {
   type ChecklistItem,
   COMPONENT_LABELS,
   type DocumentChecklist,
@@ -42,6 +48,7 @@ function humanizeBlockers(
 export default function ReadinessPage() {
   const [profileId, setProfileId] = useState("");
   const [checklist, setChecklist] = useState<DocumentChecklist | null>(null);
+  const [deadlines, setDeadlines] = useState<DeadlineResponse | null>(null);
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
   const [deadlineAcknowledged, setDeadlineAcknowledged] = useState(false);
   const [applicationPrepared, setApplicationPrepared] = useState(false);
@@ -54,12 +61,17 @@ export default function ReadinessPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.get<DocumentChecklist>(
-        `/api/v1/profiles/${id}/documents`,
-      );
+      const [data, deadlineData] = await Promise.all([
+        api.get<DocumentChecklist>(`/api/v1/profiles/${id}/documents`),
+        api
+          .get<DeadlineResponse>(`/api/v1/profiles/${id}/deadlines`)
+          .catch(() => null),
+      ]);
       setChecklist(data);
+      setDeadlines(deadlineData);
     } catch (caught) {
       setChecklist(null);
+      setDeadlines(null);
       setReadiness(null);
       setError(errorMessage(caught));
     } finally {
@@ -404,6 +416,59 @@ export default function ReadinessPage() {
                 )}
                 <p className="mt-4 text-xs text-slate-500">
                   {readiness.disclaimer}
+                </p>
+              </section>
+            ) : null}
+
+            {deadlines ? (
+              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="font-semibold text-slate-900">
+                  Upcoming deadlines
+                </h2>
+                {deadlines.entries.length === 0 ? (
+                  <p className="mt-2 text-sm text-slate-600">
+                    No published application deadlines are recorded for your
+                    matched scholarships yet. Check each official portal before
+                    planning.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-3">
+                    {deadlines.entries.map((entry) => (
+                      <li
+                        key={entry.scholarship_id}
+                        className="rounded-xl border border-slate-100 p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DEADLINE_STYLES[entry.status]}`}
+                          >
+                            {DEADLINE_LABELS[entry.status]}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            {formatDeadline(entry.deadline)}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-sm font-medium text-slate-900">
+                          {entry.title}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600">
+                          {entry.label} · ScholarFit match:{" "}
+                          {entry.eligibility_status.replace("_", " ")}
+                        </p>
+                        <a
+                          href={entry.official_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-block text-xs font-medium text-emerald-700 hover:underline"
+                        >
+                          Confirm on the official portal ↗
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-4 text-xs text-slate-500">
+                  {deadlines.disclaimer}
                 </p>
               </section>
             ) : null}

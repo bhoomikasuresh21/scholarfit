@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
 import {
+  DEADLINE_STYLES,
+  formatDeadline,
+} from "@/types/deadline";
+import {
   DIMENSIONS,
   STATUS_LABELS,
   STATUS_STYLES,
@@ -311,6 +315,27 @@ export default function ScholarshipsPage() {
                         : "Not verified yet"}
                     </span>
                   </div>
+
+                  {scholarship.application_deadline ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${DEADLINE_STYLES[scholarship.deadline_status]}`}
+                      >
+                        {scholarship.deadline_label}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        Closes {formatDeadline(scholarship.application_deadline)}
+                        {scholarship.deadline_notes
+                          ? ` · ${scholarship.deadline_notes}`
+                          : ""}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-slate-500">
+                      No application deadline recorded — confirm dates on the
+                      official portal.
+                    </p>
+                  )}
 
                   {scholarship.description ? (
                     <p className="mt-3 text-sm text-slate-600">
