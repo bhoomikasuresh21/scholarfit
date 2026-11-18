@@ -55,6 +55,14 @@
       clear explanation when a scholarship has no published rules. Category
       filters only narrow candidates and never change results. 48 tests
       passing, ruff clean.
+- [x] Web UI slice: `/scholarships` with six-dimension filters, search,
+      verification badges, official links, and per-scholarship match
+      explanations; `/profile` extended to seven sections with conditional
+      disability/single-parent questions, completeness indicator, POST/PATCH
+      save, and a link into discovery; `/admin/classifications` for taxonomy,
+      sourced scholarship creation, and deactivation. Shared `src/lib/api.ts`
+      and typed scholarship/profile models. `tsc --noEmit` and `next build`
+      pass. Admin pages remain unauthenticated — do not deploy publicly yet.
 
 ## Blocked (needs user action)
 
@@ -63,9 +71,11 @@
 ## Next
 
 - [x] Task 4: engine bridge + `POST /api/v1/matches` (seven scenario tests)
-- [ ] Task 5: web UI — discovery filters, advanced profile sections, admin
-- [ ] Verified scholarship records with official URLs (none seeded yet)
+- [x] Task 5: web UI — discovery filters, advanced profile sections, admin
+- [ ] Verified scholarship records with official URLs (none seeded yet; add
+      through admin with verification metadata, or import a verified dataset)
 - [ ] Readiness score, document checklist, deadlines, saved scholarships
+- [ ] Admin authentication before any public deployment
 
 ## Session checkpoint (2026-11-18)
 

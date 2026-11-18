@@ -130,12 +130,12 @@ For each line above, the owning task's tests pin the behavior as noted.
 - Consumes: Task 2/3/4 endpoints via existing `/api/v1` rewrite.
 - Produces: filterable discovery page, sectioned advanced profile form, basic admin page.
 
-- [ ] **Step 1: Read the relevant Next.js 16 docs** in `node_modules/next/dist/docs/` (client components, client-side fetching, forms) before writing code.
-- [ ] **Step 2: Add shared types + typed fetch helpers**; do not rewrite the existing profile page wholesale.
-- [ ] **Step 3: Build `/scholarships`** with six-dimension multi-select filters, search, result cards, verification badge, official link, and match status when a profile ID is supplied.
-- [ ] **Step 4: Extend `/profile`** into seven sections with progress indicator and conditional questions (PwD→disability fields; orphan→orphan details; single-parent→situation; single-child and only-girl-child as separate questions). Save via existing POST, update via PATCH; all new fields optional with "why we ask" copy.
-- [ ] **Step 5: Build `/admin/classifications`** list/add/deactivate + scholarship add form. Document that auth is required before public deployment.
-- [ ] **Step 6: Link new pages from home; run `tsc --noEmit`; verify each route and API proxy returns 200; commit.**
+- [x] **Step 1: Read the relevant Next.js 16 docs** in `node_modules/next/dist/docs/` (client components, client-side fetching, forms) before writing code.
+- [x] **Step 2: Add shared types + typed fetch helpers**; do not rewrite the existing profile page wholesale.
+- [x] **Step 3: Build `/scholarships`** with six-dimension multi-select filters, search, result cards, verification badge, official link, and match status when a profile ID is supplied.
+- [x] **Step 4: Extend `/profile`** into seven sections with progress indicator and conditional questions (PwD→disability fields; orphan→orphan details; single-parent→situation; single-child and only-girl-child as separate questions). Save via existing POST, update via PATCH; all new fields optional with "why we ask" copy.
+- [x] **Step 5: Build `/admin/classifications`** list/add/deactivate + scholarship add form. Document that auth is required before public deployment.
+- [x] **Step 6: Link new pages from home; run `tsc --noEmit`; verify each route and API proxy returns 200; commit.**
 
 ## Execution order and checkpoints
 
