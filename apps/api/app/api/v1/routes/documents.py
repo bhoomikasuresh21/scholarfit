@@ -1,0 +1,131 @@
+from datetime import UTC, datetime
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import StudentDocument as StudentDocumentRecord
+from app.db.models import StudentProfile
+from app.db.session import get_db
+from app.domain.documents import DOCUMENTS
+from app.schemas.document import (
+    ChecklistItem,
+    DocumentChecklist,
+    DocumentClaim,
+    DocumentVerification,
+)
+from app.services.readiness import documents_for_profile
+
+router = APIRouter(prefix="/profiles", tags=["documents"])
+admin_router = APIRouter(prefix="/admin/profiles", tags=["admin"])
+
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+
+
+async def _profile_or_404(db: AsyncSession, profile_id: UUID) -> StudentProfile:
+    profile = await db.get(StudentProfile, profile_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    return profile
+
+
+def _document_type_or_422(doc_type: str) -> None:
+    if doc_type not in DOCUMENTS:
+        raise HTTPException(status_code=422, detail="Unknown document type")
+
+
+async def _checklist_item(
+    db: AsyncSession, profile: StudentProfile, doc_type: str
+) -> ChecklistItem:
+    checklist = await documents_for_profile(db, profile)
+    for item in checklist.checklist:
+        if item.doc_type == doc_type:
+            return item
+    raise HTTPException(
+        status_code=422,
+        detail="Document is not part of this profile's checklist",
+    )
+
+
+@router.get("/{profile_id}/documents", response_model=DocumentChecklist)
+async def get_documents(profile_id: UUID, db: DbSession) -> DocumentChecklist:
+    profile = await _profile_or_404(db, profile_id)
+    return await documents_for_profile(db, profile)
+
+
+@router.put("/{profile_id}/documents/{doc_type}", response_model=ChecklistItem)
+async def update_document(
+    profile_id: UUID,
+    doc_type: str,
+    payload: DocumentClaim,
+    db: DbSession,
+) -> ChecklistItem:
+    _document_type_or_422(doc_type)
+    profile = await _profile_or_404(db, profile_id)
+    await _checklist_item(db, profile, doc_type)
+
+    row = await db.scalar(
+        select(StudentDocumentRecord).where(
+            StudentDocumentRecord.profile_id == profile_id,
+            StudentDocumentRecord.doc_type == doc_type,
+        )
+    )
+    if row is None:
+        row = StudentDocumentRecord(
+            profile_id=profile_id,
+            doc_type=doc_type,
+            claimed_available=payload.claimed_available,
+        )
+        db.add(row)
+    else:
+        row.claimed_available = payload.claimed_available
+
+    if "notes" in payload.model_fields_set:
+        row.notes = payload.notes
+    if not payload.claimed_available:
+        # A withdrawn claim cannot leave an earlier verification standing.
+        row.verified = False
+        row.verified_at = None
+        row.verified_by = None
+
+    await db.commit()
+    await db.refresh(row)
+    return await _checklist_item(db, profile, doc_type)
+
+
+@admin_router.post(
+    "/{profile_id}/documents/{doc_type}/verify",
+    response_model=ChecklistItem,
+    status_code=status.HTTP_200_OK,
+)
+async def verify_document(
+    profile_id: UUID,
+    doc_type: str,
+    payload: DocumentVerification,
+    db: DbSession,
+) -> ChecklistItem:
+    """Admin-only verification of a document the student already claims."""
+    _document_type_or_422(doc_type)
+    profile = await _profile_or_404(db, profile_id)
+    await _checklist_item(db, profile, doc_type)
+
+    row = await db.scalar(
+        select(StudentDocumentRecord).where(
+            StudentDocumentRecord.profile_id == profile_id,
+            StudentDocumentRecord.doc_type == doc_type,
+        )
+    )
+    if row is None or not row.claimed_available:
+        raise HTTPException(
+            status_code=409,
+            detail="Document is not claimed by the student",
+        )
+
+    row.verified = True
+    row.verified_at = datetime.now(UTC)
+    row.verified_by = payload.verified_by
+    await db.commit()
+    await db.refresh(row)
+    return await _checklist_item(db, profile, doc_type)

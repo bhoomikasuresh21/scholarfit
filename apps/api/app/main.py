@@ -4,9 +4,12 @@ from app.api.v1.routes.classifications import (
     admin_router as admin_classifications_router,
 )
 from app.api.v1.routes.classifications import router as classifications_router
+from app.api.v1.routes.documents import admin_router as admin_documents_router
+from app.api.v1.routes.documents import router as documents_router
 from app.api.v1.routes.health import router as health_router
 from app.api.v1.routes.matches import router as matches_router
 from app.api.v1.routes.profiles import router as profiles_router
+from app.api.v1.routes.readiness import router as readiness_router
 from app.api.v1.routes.scholarships import admin_router as admin_scholarships_router
 from app.api.v1.routes.scholarships import router as scholarships_router
 
@@ -21,8 +24,11 @@ app = FastAPI(
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
+app.include_router(documents_router, prefix="/api/v1")
+app.include_router(readiness_router, prefix="/api/v1")
 app.include_router(classifications_router, prefix="/api/v1")
 app.include_router(scholarships_router, prefix="/api/v1")
 app.include_router(matches_router, prefix="/api/v1")
 app.include_router(admin_classifications_router, prefix="/api/v1")
 app.include_router(admin_scholarships_router, prefix="/api/v1")
+app.include_router(admin_documents_router, prefix="/api/v1")

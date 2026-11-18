@@ -83,6 +83,43 @@ class StudentProfile(Base):
     special_circumstances: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class StudentDocument(Base):
+    """A student's claim about one document, plus any independent verification.
+
+    ``claimed_available`` is only a self-declaration. ``verified`` is set by an
+    explicit admin review. ScholarFit never stores the document file itself and
+    never treats a claim as proof.
+    """
+
+    __tablename__ = "student_documents"
+    __table_args__ = (
+        UniqueConstraint(
+            "profile_id", "doc_type", name="uq_student_document_profile_type"
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    profile_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        index=True,
+    )
+    doc_type: Mapped[str] = mapped_column(String(80))
+    claimed_available: Mapped[bool] = mapped_column(Boolean, default=False)
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    verified_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
 class ClassificationCategory(Base):
     """A taxonomy value for one of the six classification dimensions.
 
