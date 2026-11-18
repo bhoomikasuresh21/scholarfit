@@ -110,10 +110,10 @@ For each line above, the owning task's tests pin the behavior as noted.
 - Consumes: `evaluate`, `EligibilityRule` from `app.domain.eligibility`; ORM models from Task 1/3.
 - Produces: `profile_to_mapping(profile) -> dict[str, Any]`, `rules_from_records(rows) -> tuple[EligibilityRule, ...]`, `POST /api/v1/matches`.
 
-- [ ] **Step 1: Write the seven failing scenario tests** (no circumstances; PwD; orphan; single-parent; only-girl-child; multiple circumstances; missing info) asserting exact statuses from the engine. Also a filter-neutrality test and a no-rules test. Confirm failures.
-- [ ] **Step 2: Implement the bridge** in `services/matching.py`; use `StudentProfileRead.model_validate(profile).model_dump(mode="json")`; decode `value_json`; map `operator` string to `RuleOperator`.
-- [ ] **Step 3: Implement route**: load profile (404), build mapping, load candidate scholarships (filtered by category codes only), evaluate each, return `status` + criteria reasons + matched/missing/not-matched field names.
-- [ ] **Step 4: Run tests until green; full suite; ruff; commit.**
+- [x] **Step 1: Write the seven failing scenario tests** (no circumstances; PwD; orphan; single-parent; only-girl-child; multiple circumstances; missing info) asserting exact statuses from the engine. Also a filter-neutrality test and a no-rules test. Confirm failures.
+- [x] **Step 2: Implement the bridge** in `services/matching.py`; use `StudentProfileRead.model_validate(profile).model_dump(mode="json")`; decode `value_json`; map `operator` string to `RuleOperator`.
+- [x] **Step 3: Implement route**: load profile (404), build mapping, load candidate scholarships (filtered by category codes only), evaluate each, return `status` + criteria reasons + matched/missing/not-matched field names.
+- [x] **Step 4: Run tests until green; full suite; ruff; commit.**
 
 ---
 

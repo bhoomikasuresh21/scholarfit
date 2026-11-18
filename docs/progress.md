@@ -49,6 +49,12 @@
       /api/v1/profiles/{id}` for partial updates, Alembic head
       `9054cbe93405` (upgrade and downgrade verified). 38 tests passing, ruff
       clean. No public list endpoint; no certificate storage; no Aadhaar/bank.
+- [x] Explainable matching API: `POST /api/v1/matches` bridges saved profiles
+      and stored `scholarship_rules` into the pure eligibility engine. Returns
+      status, per-criterion reasons, matched/missing/not-matched fields, and a
+      clear explanation when a scholarship has no published rules. Category
+      filters only narrow candidates and never change results. 48 tests
+      passing, ruff clean.
 
 ## Blocked (needs user action)
 
@@ -56,7 +62,7 @@
 
 ## Next
 
-- [ ] Task 4: engine bridge + `POST /api/v1/matches` (seven scenario tests)
+- [x] Task 4: engine bridge + `POST /api/v1/matches` (seven scenario tests)
 - [ ] Task 5: web UI — discovery filters, advanced profile sections, admin
 - [ ] Verified scholarship records with official URLs (none seeded yet)
 - [ ] Readiness score, document checklist, deadlines, saved scholarships

@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import exists, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,7 @@ from app.db.models import (
 )
 from app.db.session import get_db
 from app.schemas.scholarship import ScholarshipCreate, ScholarshipRead
+from app.services.matching import apply_filters
 
 router = APIRouter(prefix="/scholarships", tags=["scholarships"])
 admin_router = APIRouter(prefix="/admin/scholarships", tags=["admin"])
@@ -90,35 +91,9 @@ async def list_scholarships(
         "provider": provider,
         "course_field": course_field,
     }
-    statement = select(Scholarship)
-    for dimension, values in filters.items():
-        if not values:
-            continue
-        codes = {
-            code.strip()
-            for value in values
-            for code in value.split(",")
-            if code.strip()
-        }
-        if not codes:
-            continue
-        statement = statement.where(
-            exists().where(
-                ScholarshipClassification.scholarship_id == Scholarship.id,
-                ScholarshipClassification.category_id == ClassificationCategory.id,
-                ClassificationCategory.dimension == dimension,
-                ClassificationCategory.code.in_(codes),
-            )
-        )
-    if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        statement = statement.where(
-            or_(
-                Scholarship.title.ilike(pattern),
-                Scholarship.description.ilike(pattern),
-            )
-        )
-    statement = statement.order_by(Scholarship.created_at.desc(), Scholarship.title)
+    statement = apply_filters(select(Scholarship), filters, q).order_by(
+        Scholarship.created_at.desc(), Scholarship.title
+    )
     scholarships = await db.scalars(statement)
     return [await build_read(db, scholarship) for scholarship in scholarships]
 
