@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
+from app.domain.assistant.retrieval import SourceRecord, SourceRule
 from app.services import assistant
 
 
@@ -183,3 +184,26 @@ def test_assistant_respects_profile_ownership(
         "/api/v1/assistant/ask", json={"question": "What schemes are verified?"}
     )
     assert general.status_code == 200, general.text
+
+
+def test_extractive_answer_reads_like_an_answer() -> None:
+    source = SourceRecord(
+        id=uuid4(),
+        slug="income-scheme",
+        title="Income Scheme",
+        official_url="https://ssp.karnataka.gov.in/income",
+        source_name="Karnataka SSP",
+        description=None,
+        rules=(
+            SourceRule(
+                field="annual_family_income",
+                operator="less_than_or_equal",
+                value_json={"amount": 250000},
+                source="Published rule",
+            ),
+        ),
+    )
+    answer = assistant.extractive_answer("What is the income limit?", (source,))
+    assert answer.startswith("Here is what the verified records say")
+    assert "Income Scheme" in answer
+    assert "annual_family_income" in answer

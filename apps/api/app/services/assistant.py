@@ -94,12 +94,7 @@ def extractive_answer(question: str, sources: tuple[SourceRecord, ...]) -> str:
             "rules with links to the official portals."
         )
 
-    lines = [
-        (
-            "I can only describe rules published in verified records. "
-            "I cannot decide your eligibility."
-        )
-    ]
+    lines = ["Here is what the verified records say. I cannot decide your eligibility."]
     for source in sources[:3]:
         lines.append(f"- {source.title}:")
         if source.rules:

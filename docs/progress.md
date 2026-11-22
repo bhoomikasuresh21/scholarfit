@@ -249,6 +249,12 @@ Environment settings (see `.env.example`): `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
 `OLLAMA_TIMEOUT_SECONDS`, `ASSISTANT_CONTEXT_LIMIT`. A verified record is required
 before the assistant can say anything about a specific scheme.
 
+The assistant page now checks the signed-in user before showing the question form.
+Visitors who are not signed in see a clear sign-in link instead of being silently
+redirected when they press **Ask**. The offline answer text was also rewritten to
+read as a direct answer ("Here is what the verified records say…") while keeping
+the rule that ScholarFit never decides eligibility.
+
 ## Admin document review (2026-11-22)
 
 Admins can now find profiles and verify claimed documents at
