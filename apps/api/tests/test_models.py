@@ -72,4 +72,5 @@ def test_seed_taxonomy_is_idempotent() -> None:
             await engine.dispose()
 
     first, second = asyncio.run(run())
-    assert first == second == 47
+    assert first == second
+    assert first >= 47

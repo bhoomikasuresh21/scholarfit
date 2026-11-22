@@ -210,7 +210,7 @@ export default function AdminClassificationsPage() {
 
         <header className="mt-6">
           <span className="rounded-full bg-amber-100 px-4 py-1 text-sm font-medium text-amber-800">
-            Admin only — no authentication yet
+            Admin only — sign in with an administrator account
           </span>
           <h1 className="mt-3 text-3xl font-bold text-slate-900">
             Classifications and sourced records
@@ -218,7 +218,7 @@ export default function AdminClassificationsPage() {
           <p className="mt-2 max-w-3xl text-slate-600">
             Categories describe a scholarship; they never decide eligibility.
             Every scholarship needs a checkable official URL and starts as
-            unverified. Do not deploy these endpoints publicly without auth.
+            unverified. Admin endpoints now require an administrator session.
           </p>
         </header>
 

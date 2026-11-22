@@ -38,6 +38,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      !path.startsWith("/api/v1/auth/")
+    ) {
+      const next = `${window.location.pathname}${window.location.search}`;
+      window.location.href = `/login?next=${encodeURIComponent(next)}`;
+    }
     throw new ApiError(readDetail(data), response.status);
   }
   return data as T;

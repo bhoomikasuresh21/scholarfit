@@ -13,7 +13,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Scholarship, StudentApplication, StudentProfile
+from app.core.auth import get_current_user, get_profile_for_user, record_audit
+from app.db.models import Scholarship, StudentApplication, StudentProfile, User
 from app.db.session import get_db
 from app.domain.applications import (
     ApplicationStatus,
@@ -29,6 +30,7 @@ from app.schemas.application import (
 router = APIRouter(prefix="/profiles", tags=["applications"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 SUBMITTED_STATUSES = {
     ApplicationStatus.APPLIED,
@@ -44,11 +46,10 @@ DECIDED_STATUSES = {
 }
 
 
-async def _profile_or_404(db: AsyncSession, profile_id: UUID) -> StudentProfile:
-    profile = await db.get(StudentProfile, profile_id)
-    if profile is None:
-        raise HTTPException(status_code=404, detail="Profile not found")
-    return profile
+async def _profile_or_404(
+    db: AsyncSession, profile_id: UUID, user: User
+) -> StudentProfile:
+    return await get_profile_for_user(db, profile_id, user)
 
 
 async def _scholarship_or_404(db: AsyncSession, scholarship_id: UUID) -> Scholarship:
@@ -91,9 +92,9 @@ def _to_read(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_application(
-    profile_id: UUID, payload: ApplicationCreate, db: DbSession
+    profile_id: UUID, payload: ApplicationCreate, db: DbSession, user: CurrentUser
 ) -> ApplicationRead:
-    await _profile_or_404(db, profile_id)
+    await _profile_or_404(db, profile_id, user)
     scholarship = await _scholarship_or_404(db, payload.scholarship_id)
 
     application = StudentApplication(
@@ -104,6 +105,15 @@ async def create_application(
     )
     db.add(application)
     try:
+        await db.flush()
+        record_audit(
+            db,
+            actor=user,
+            action="application.create",
+            entity_type="student_application",
+            entity_id=application.id,
+            detail={"scholarship_id": str(payload.scholarship_id)},
+        )
         await db.commit()
     except IntegrityError as exc:
         await db.rollback()
@@ -116,8 +126,10 @@ async def create_application(
 
 
 @router.get("/{profile_id}/applications", response_model=list[ApplicationRead])
-async def list_applications(profile_id: UUID, db: DbSession) -> list[ApplicationRead]:
-    await _profile_or_404(db, profile_id)
+async def list_applications(
+    profile_id: UUID, db: DbSession, user: CurrentUser
+) -> list[ApplicationRead]:
+    await _profile_or_404(db, profile_id, user)
 
     applications = list(
         await db.scalars(
@@ -150,7 +162,9 @@ async def update_application(
     application_id: UUID,
     payload: ApplicationUpdate,
     db: DbSession,
+    user: CurrentUser,
 ) -> ApplicationRead:
+    await _profile_or_404(db, profile_id, user)
     application = await db.scalar(
         select(StudentApplication).where(
             StudentApplication.id == application_id,
@@ -172,6 +186,14 @@ async def update_application(
     if "notes" in changes:
         application.notes = changes["notes"]
 
+    record_audit(
+        db,
+        actor=user,
+        action="application.update",
+        entity_type="student_application",
+        entity_id=application.id,
+        detail={"status": application.status},
+    )
     await db.commit()
     await db.refresh(application)
     scholarship = await _scholarship_or_404(db, application.scholarship_id)
@@ -183,8 +205,9 @@ async def update_application(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_application(
-    profile_id: UUID, application_id: UUID, db: DbSession
+    profile_id: UUID, application_id: UUID, db: DbSession, user: CurrentUser
 ) -> None:
+    await _profile_or_404(db, profile_id, user)
     application = await db.scalar(
         select(StudentApplication).where(
             StudentApplication.id == application_id,
@@ -193,5 +216,12 @@ async def delete_application(
     )
     if application is None:
         raise HTTPException(status_code=404, detail="Application not found")
+    record_audit(
+        db,
+        actor=user,
+        action="application.delete",
+        entity_type="student_application",
+        entity_id=application.id,
+    )
     await db.delete(application)
     await db.commit()

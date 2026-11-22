@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
 from app.api.v1.routes.applications import router as applications_router
+from app.api.v1.routes.audit import router as audit_router
+from app.api.v1.routes.auth import router as auth_router
 from app.api.v1.routes.classifications import (
     admin_router as admin_classifications_router,
 )
@@ -25,6 +27,7 @@ app = FastAPI(
 )
 
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
 app.include_router(applications_router, prefix="/api/v1")
 app.include_router(deadlines_router, prefix="/api/v1")
@@ -36,3 +39,4 @@ app.include_router(matches_router, prefix="/api/v1")
 app.include_router(admin_classifications_router, prefix="/api/v1")
 app.include_router(admin_scholarships_router, prefix="/api/v1")
 app.include_router(admin_documents_router, prefix="/api/v1")
+app.include_router(audit_router, prefix="/api/v1")

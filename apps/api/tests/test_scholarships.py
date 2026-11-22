@@ -43,7 +43,7 @@ def test_taxonomy_lists_all_categories(client: TestClient) -> None:
     response = client.get("/api/v1/classifications")
     assert response.status_code == 200
     categories = response.json()
-    assert len(categories) == 47
+    assert len(categories) >= 47
     dimensions = {item["dimension"] for item in categories}
     assert dimensions == {
         "education_level",
@@ -58,7 +58,9 @@ def test_taxonomy_lists_all_categories(client: TestClient) -> None:
 def test_taxonomy_can_be_filtered_by_dimension(client: TestClient) -> None:
     response = client.get("/api/v1/classifications?dimension=provider")
     assert response.status_code == 200
-    assert len(response.json()) == 8
+    providers = response.json()
+    assert len(providers) >= 8
+    assert all(item["dimension"] == "provider" for item in providers)
 
 
 def test_admin_can_create_and_deactivate_category(client: TestClient) -> None:

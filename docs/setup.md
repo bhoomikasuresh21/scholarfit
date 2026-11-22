@@ -51,3 +51,34 @@ Then `http://localhost:8000/api/v1/health/db` should return
 `{"status":"ok","database":"connected"}`. If PostgreSQL is down it returns
 HTTP 503 with `{"status":"error","database":"unavailable"}`, while the plain
 liveness endpoint still returns `{"status":"ok"}`.
+
+## Accounts and admin (development)
+
+Create or promote the first administrator from `apps/api`:
+
+```powershell
+$env:ADMIN_EMAIL="you@example.com"
+$env:ADMIN_PASSWORD="choose-a-strong-password"
+$env:ADMIN_NAME="Your Name"
+.\.venv\Scripts\python.exe -m app.db.seed_users
+```
+
+The command is safe to run again: it creates the account if missing, promotes it
+to `admin`, and never prints or stores the password in the repository. Sign in
+at `http://localhost:3000/login`; registration creates a `student` account.
+
+Rules enforced by the API:
+
+- `POST /api/v1/profiles` needs a signed-in user; a profile is linked to that
+  user through `student_profiles.user_id`.
+- Profile, document, readiness, match, deadline and application endpoints check
+  ownership. Another student receives 404, which avoids confirming that a
+  profile exists.
+- All `/admin/*` write endpoints require the `admin` role; students get 403.
+- Sessions are HttpOnly cookies valid for seven days and can be revoked with
+  logout. API clients may send `Authorization: Bearer <token>` instead.
+- Admin actions are written to `audit_events` and can be reviewed at
+  `GET /api/v1/admin/audit/events`.
+
+Never commit real passwords, API keys, Aadhaar numbers or bank details. Use
+environment variables for secrets.

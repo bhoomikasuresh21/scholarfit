@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+import { SessionBar } from "@/components/SessionBar";
+
 export const metadata: Metadata = {
   title: "ScholarFit",
   description: "Find what you qualify for. Understand why. Get ready to apply.",
@@ -11,7 +13,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <SessionBar />
+        {children}
+      </body>
     </html>
   );
 }

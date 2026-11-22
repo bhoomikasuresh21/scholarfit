@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import StudentProfile
+from app.core.auth import get_current_user, get_profile_for_user
+from app.db.models import User
 from app.db.session import get_db
 from app.schemas.readiness import (
     ReadinessComponentRead,
@@ -15,15 +16,14 @@ from app.services.readiness import READINESS_DISCLAIMER, readiness_for_profile
 router = APIRouter(prefix="/readiness", tags=["readiness"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @router.post("", response_model=ReadinessResponse)
 async def calculate_readiness(
-    payload: ReadinessRequest, db: DbSession
+    payload: ReadinessRequest, db: DbSession, user: CurrentUser
 ) -> ReadinessResponse:
-    profile = await db.get(StudentProfile, payload.profile_id)
-    if profile is None:
-        raise HTTPException(status_code=404, detail="Profile not found")
+    profile = await get_profile_for_user(db, payload.profile_id, user)
 
     overview = await readiness_for_profile(
         db,

@@ -94,10 +94,27 @@
       notes and official link; discovery cards have "Save to tracker". States
       are student-reported, never an official outcome. Alembic head
       `129f0a76edbe`. 82 tests passing, ruff clean, `tsc` clean.
+- [x] Accounts, ownership, admin protection and audit: email/password
+      registration and sign-in with scrypt hashing and revocable HttpOnly
+      sessions (Bearer accepted for API clients), `/auth/me`, logout, and a
+      `/login` page with register/sign-in tabs. Every profile-scoped endpoint
+      verifies the signed-in owner; another student gets 404 rather than
+      confirming a profile exists. All `/admin/*` writes require an admin role.
+      `student_profiles.user_id` links a profile to its account. Audit events
+      record registrations, sign-ins, profile/document/application changes and
+      admin actions, visible at `GET /api/v1/admin/audit/events`. Migration
+      `898d8914b4e7`. 92 tests passing, ruff clean, `tsc` and `next build` pass.
+      Admin pages still need real records and a verification workflow before
+      launch.
 
-## Blocked (needs user action)
+## Blocked (needs user action before public launch)
 
-- Nothing currently.
+- Hosting/budget choice and a domain name.
+- First 5-10 real Karnataka/Central scholarship records with official URLs.
+- Email provider for reminders (API key + sender address).
+- Legal/contact pages and a document-upload decision (uploads intentionally
+  deferred; no certificate files are stored).
+- Public deployment is deliberately not done until these are ready.
 
 ## Next
 
@@ -107,25 +124,31 @@
       through admin with verification metadata, or import a verified dataset)
 - [x] Application tracker: self-reported stages, private notes, official links
 - [x] Deadline intelligence: published dates, due-soon states, profile deadline list
-- [ ] Reminders and saved scholarships
+- [x] Accounts, ownership and admin authentication
+- [ ] Reminders and saved scholarships (needs email provider)
+- [ ] Notification schedule and delivery log
+- [ ] Admin verification workflow for scholarship records and documents
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
-- [ ] Admin authentication before any public deployment
 
-## Session checkpoint (2026-11-18)
+## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
 - Working tree was clean when we paused.
 - Servers running at pause time:
   - Web: `cd apps/web; npm run dev` → http://localhost:3000
-  - API: `cd apps/api; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000`
+  - API: `cd apps/api; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`
   - Docker containers: `db` (Postgres+pgvector) and `redis`, started with
     `docker compose -f infra/docker/docker-compose.yml up -d`.
 - Note: background dev servers may stop when the session ends. Restart with the
   commands above if a link does not open. Do NOT pass `--host` to `npm run dev`
   (Next.js rejects it).
-- Useful links: website http://localhost:3000/profile, API docs
-  http://localhost:8000/docs, DB health http://localhost:8000/api/v1/health/db.
+- Accounts are live: sign in at http://localhost:3000/login. The dev admin is
+  `admin@scholarfit.dev`; its password is supplied through `ADMIN_PASSWORD`
+  when running `python -m app.db.seed_users` and is never stored in docs.
+- Useful links: website http://localhost:3000, sign-in
+  http://localhost:3000/login, API docs http://localhost:8000/docs, DB health
+  http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: verified scholarship/scheme records with official URLs,
-  then the "Find Matches" API that feeds profile data to the pure rule engine.
+- Suggested next slice: saved scholarships and reminders, then the admin
+  verification workflow and the first real sourced records.

@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import ClassificationCategory
+from app.core.auth import record_audit, require_admin
+from app.db.models import ClassificationCategory, User
 from app.db.session import get_db
 from app.schemas.classification import (
     ClassificationCategoryCreate,
@@ -19,6 +20,7 @@ router = APIRouter(prefix="/classifications", tags=["classifications"])
 admin_router = APIRouter(prefix="/admin/classifications", tags=["admin"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+AdminUser = Annotated[User, Depends(require_admin)]
 
 
 @router.get("", response_model=list[ClassificationCategoryRead])
@@ -42,13 +44,22 @@ async def list_classifications(
     "", response_model=ClassificationCategoryRead, status_code=status.HTTP_201_CREATED
 )
 async def create_classification(
-    payload: ClassificationCategoryCreate, db: DbSession
+    payload: ClassificationCategoryCreate, db: DbSession, admin: AdminUser
 ) -> ClassificationCategory:
     """Add a taxonomy value. Duplicate dimension+code pairs are rejected."""
 
     category = ClassificationCategory(**payload.model_dump())
     db.add(category)
     try:
+        await db.flush()
+        record_audit(
+            db,
+            actor=admin,
+            action="classification.create",
+            entity_type="classification_category",
+            entity_id=category.id,
+            detail={"dimension": category.dimension, "code": category.code},
+        )
         await db.commit()
     except IntegrityError as error:
         await db.rollback()
@@ -63,7 +74,7 @@ async def create_classification(
     "/{category_id}/deactivate", response_model=ClassificationCategoryRead
 )
 async def deactivate_classification(
-    category_id: UUID, db: DbSession
+    category_id: UUID, db: DbSession, admin: AdminUser
 ) -> ClassificationCategory:
     """Hide a category from discovery without deleting historical links."""
 
@@ -73,6 +84,13 @@ async def deactivate_classification(
             status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
         )
     category.is_active = False
+    record_audit(
+        db,
+        actor=admin,
+        action="classification.deactivate",
+        entity_type="classification_category",
+        entity_id=category.id,
+    )
     await db.commit()
     await db.refresh(category)
     return category

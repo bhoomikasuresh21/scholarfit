@@ -8,11 +8,13 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.auth import record_audit, require_admin
 from app.db.models import (
     ClassificationCategory,
     Scholarship,
     ScholarshipClassification,
     ScholarshipRule,
+    User,
 )
 from app.db.session import get_db
 from app.domain.deadlines import evaluate_deadline
@@ -23,6 +25,7 @@ router = APIRouter(prefix="/scholarships", tags=["scholarships"])
 admin_router = APIRouter(prefix="/admin/scholarships", tags=["admin"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+AdminUser = Annotated[User, Depends(require_admin)]
 
 DIMENSIONS = (
     "education_level",
@@ -119,7 +122,7 @@ async def get_scholarship(slug: str, db: DbSession) -> ScholarshipRead:
     "", response_model=ScholarshipRead, status_code=status.HTTP_201_CREATED
 )
 async def create_scholarship(
-    payload: ScholarshipCreate, db: DbSession
+    payload: ScholarshipCreate, db: DbSession, admin: AdminUser
 ) -> ScholarshipRead:
     """Create a sourced record. Never seeds fabricated scholarship data."""
 
@@ -177,6 +180,15 @@ async def create_scholarship(
             )
         )
     try:
+        await db.flush()
+        record_audit(
+            db,
+            actor=admin,
+            action="scholarship.create",
+            entity_type="scholarship",
+            entity_id=scholarship.id,
+            detail={"slug": scholarship.slug},
+        )
         await db.commit()
     except IntegrityError as error:
         await db.rollback()

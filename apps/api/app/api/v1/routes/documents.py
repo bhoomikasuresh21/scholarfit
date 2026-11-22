@@ -6,8 +6,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.auth import (
+    get_current_user,
+    get_profile_for_user,
+    record_audit,
+    require_admin,
+)
 from app.db.models import StudentDocument as StudentDocumentRecord
-from app.db.models import StudentProfile
+from app.db.models import StudentProfile, User
 from app.db.session import get_db
 from app.domain.documents import DOCUMENTS
 from app.schemas.document import (
@@ -22,13 +28,8 @@ router = APIRouter(prefix="/profiles", tags=["documents"])
 admin_router = APIRouter(prefix="/admin/profiles", tags=["admin"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
-
-
-async def _profile_or_404(db: AsyncSession, profile_id: UUID) -> StudentProfile:
-    profile = await db.get(StudentProfile, profile_id)
-    if profile is None:
-        raise HTTPException(status_code=404, detail="Profile not found")
-    return profile
+CurrentUser = Annotated[User, Depends(get_current_user)]
+AdminUser = Annotated[User, Depends(require_admin)]
 
 
 def _document_type_or_422(doc_type: str) -> None:
@@ -50,8 +51,10 @@ async def _checklist_item(
 
 
 @router.get("/{profile_id}/documents", response_model=DocumentChecklist)
-async def get_documents(profile_id: UUID, db: DbSession) -> DocumentChecklist:
-    profile = await _profile_or_404(db, profile_id)
+async def get_documents(
+    profile_id: UUID, db: DbSession, user: CurrentUser
+) -> DocumentChecklist:
+    profile = await get_profile_for_user(db, profile_id, user)
     return await documents_for_profile(db, profile)
 
 
@@ -61,9 +64,10 @@ async def update_document(
     doc_type: str,
     payload: DocumentClaim,
     db: DbSession,
+    user: CurrentUser,
 ) -> ChecklistItem:
     _document_type_or_422(doc_type)
-    profile = await _profile_or_404(db, profile_id)
+    profile = await get_profile_for_user(db, profile_id, user)
     await _checklist_item(db, profile, doc_type)
 
     row = await db.scalar(
@@ -90,6 +94,14 @@ async def update_document(
         row.verified_at = None
         row.verified_by = None
 
+    record_audit(
+        db,
+        actor=user,
+        action="document.claim",
+        entity_type="student_document",
+        entity_id=row.id,
+        detail={"doc_type": doc_type, "claimed": payload.claimed_available},
+    )
     await db.commit()
     await db.refresh(row)
     return await _checklist_item(db, profile, doc_type)
@@ -105,10 +117,11 @@ async def verify_document(
     doc_type: str,
     payload: DocumentVerification,
     db: DbSession,
+    admin: AdminUser,
 ) -> ChecklistItem:
     """Admin-only verification of a document the student already claims."""
     _document_type_or_422(doc_type)
-    profile = await _profile_or_404(db, profile_id)
+    profile = await get_profile_for_user(db, profile_id, admin)
     await _checklist_item(db, profile, doc_type)
 
     row = await db.scalar(
@@ -126,6 +139,14 @@ async def verify_document(
     row.verified = True
     row.verified_at = datetime.now(UTC)
     row.verified_by = payload.verified_by
+    record_audit(
+        db,
+        actor=admin,
+        action="document.verify",
+        entity_type="student_document",
+        entity_id=row.id,
+        detail={"doc_type": doc_type, "verified_by": payload.verified_by},
+    )
     await db.commit()
     await db.refresh(row)
     return await _checklist_item(db, profile, doc_type)

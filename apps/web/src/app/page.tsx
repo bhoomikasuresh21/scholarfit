@@ -5,7 +5,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-slate-50 px-6 py-16 text-center">
       <div>
         <span className="rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium text-emerald-800">
-          Working prototype
+          Private beta · accounts enabled
         </span>
         <h1 className="mt-4 text-5xl font-bold tracking-tight text-slate-900">
           ScholarFit
@@ -87,7 +87,8 @@ export default function Home() {
             Sources & taxonomy
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Add categories and sourced records. No fabricated schemes.
+            Staff sign-in required. Add categories and sourced records — never
+            fabricated schemes.
           </p>
         </Link>
       </div>

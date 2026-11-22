@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Scholarship
+from app.core.auth import get_current_user, get_profile_for_user
+from app.db.models import Scholarship, User
 from app.db.session import get_db
 from app.domain.deadlines import evaluate_deadline
 from app.schemas.deadline import DeadlineEntry, DeadlineResponse
@@ -21,6 +22,7 @@ from app.services.matching import ProfileNotFoundError, match_scholarships
 router = APIRouter(prefix="/profiles", tags=["deadlines"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 DEADLINE_DISCLAIMER = (
     "ScholarFit deadline reminder, not an official notice. "
@@ -29,9 +31,12 @@ DEADLINE_DISCLAIMER = (
 
 
 @router.get("/{profile_id}/deadlines", response_model=DeadlineResponse)
-async def list_deadlines(profile_id: UUID, db: DbSession) -> DeadlineResponse:
+async def list_deadlines(
+    profile_id: UUID, db: DbSession, user: CurrentUser
+) -> DeadlineResponse:
     """Return every matched scholarship that has a published deadline."""
 
+    await get_profile_for_user(db, profile_id, user)
     try:
         matches = await match_scholarships(db, profile_id, MatchFilters())
     except ProfileNotFoundError as error:
