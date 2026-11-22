@@ -427,9 +427,10 @@ export default function ProfilePage() {
           </h1>
           <p className="mt-2 max-w-2xl text-slate-600">
             Tell ScholarFit a little about yourself. These are your own claims —
-            they are used to explain eligibility, not as proof of anything. Every
-            extra question is optional, and we never ask for Aadhaar, bank
-            details, or certificate files.
+            they are used to explain eligibility, not as proof of anything. Only
+            name, email and date of birth are required; every other question is
+            optional, and we never ask for Aadhaar, bank details, or certificate
+            files.
           </p>
 
           <div className="mt-5 max-w-xl">
@@ -735,7 +736,7 @@ export default function ProfilePage() {
             <Section
               title="Disability"
               step="5 · Disability"
-              why="Only asked so schemes with disability criteria can be checked. No medical documents are stored."
+              why="Optional. Only asked so schemes with disability criteria can be checked. No medical documents are stored."
             >
               <TriState
                 id="pwd_status"
@@ -786,7 +787,7 @@ export default function ProfilePage() {
             <Section
               title="Family circumstances"
               step="6 · Family"
-              why="These are separate questions on purpose. Single child, only girl child, and single parent are different criteria in published schemes."
+              why="All optional. These are separate questions on purpose: single child, only girl child, and single parent are different criteria in published schemes. Leave blank if you prefer — blank only means a scheme that requires that condition will show “missing information”."
             >
               <TriState
                 id="is_orphan"

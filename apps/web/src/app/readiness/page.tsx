@@ -217,6 +217,17 @@ export default function ReadinessPage() {
               ) : null}
             </div>
 
+            <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+              <p className="font-semibold">No document uploads — on purpose</p>
+              <p className="mt-1">
+                ScholarFit records only <em>your claim</em> that you have a
+                document. It does not ask for certificate photos or files, and
+                there is no upload box. “Verified” means a reviewer checked the
+                original document later; it does not mean you uploaded it here.
+                Please do not photograph or upload certificates for this demo.
+              </p>
+            </div>
+
             {!checklist ? (
               <p className="mt-4 text-sm text-slate-500">
                 Load a profile to see which documents your situation usually
