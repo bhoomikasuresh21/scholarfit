@@ -119,9 +119,9 @@
 ## Stack decisions (2026-11-22)
 
 - Web hosting: Vercel, on the free deployment URL for now. No custom domain yet.
-- Database: Neon or Supabase PostgreSQL (choose when creating the deployment).
-- API hosting still needs a non-VPS home (Render, Fly.io or similar) before the
-  public link; the current API runs locally.
+- Database: Supabase PostgreSQL (region `ap-northeast-1`), connected through the
+  transaction pooler.
+- API hosting: Vercel Python Function, deployed at https://scholarfit-api.vercel.app.
 - Email: optional until Resend is configured for reminders and password reset.
 - AI: local Ollama during development; no paid GPU host at this stage. The
   assistant is grounded only in verified records, cites official URLs and never
@@ -231,13 +231,19 @@ configured.
 
 ## Grounded AI assistant (2026-11-22)
 
-Available at http://localhost:3000/assistant. It retrieves only scholarships
-that an administrator has verified, builds a context from their published rules,
-and asks a locally running Ollama model to explain them with official citations.
-If Ollama is not running, the API returns a deterministic extractive answer from
-the same verified records. The system prompt forbids an eligibility verdict, and
-the response always includes a "not an official decision" disclaimer. Unverified
-and rejected records are never used as context.
+Available at https://scholarfit-beige.vercel.app/assistant. It retrieves only
+scholarships that an administrator has verified, builds a context from their
+published rules, and asks a locally running Ollama model to explain them with
+official citations. If Ollama is not running, the API returns a deterministic
+extractive answer from the same verified records (`offline-extractive`). The
+system prompt forbids an eligibility verdict, and the response always includes
+a "not an official decision" disclaimer. Unverified and rejected records are
+never used as context.
+
+On 2026-11-22 all six sourced records were reviewed against their official
+source links and marked `verified` by the project admin. Live test: asking about
+published post-matric rules returned `grounded: true`, five official citations,
+and no eligibility decision.
 
 Environment settings (see `.env.example`): `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
 `OLLAMA_TIMEOUT_SECONDS`, `ASSISTANT_CONTEXT_LIMIT`. A verified record is required
@@ -336,8 +342,9 @@ The hosted database is a Supabase project in region `ap-northeast-1`
 A dedicated `scholarfit_app` database role owns the application tables; its
 password exists only in host environment settings and the gitignored
 `apps/api/.env`. All Alembic revisions were applied to the hosted database and
-47 taxonomy categories were seeded. The six sourced records were imported with
-`verification_status=unverified`; an admin still needs to review them.
+47 taxonomy categories were seeded. The six sourced records were imported and
+later reviewed against their official source links; all are now
+`verification_status=verified` with `verified_by`, `verified_at` and review notes.
 
 Deployment prep added `apps/api/Dockerfile` and a root `render.yaml`. The project
 was ultimately deployed entirely on Vercel: `apps/web` as a Next.js project and
