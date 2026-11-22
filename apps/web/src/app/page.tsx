@@ -15,7 +15,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid w-full max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-8">
+      <div className="grid w-full max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-9">
         <Link
           href="/profile"
           className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
@@ -103,6 +103,22 @@ export default function Home() {
           <p className="mt-1 text-sm text-slate-600">
             Check pairs using only published rules — no guessing when a rule is
             missing.
+          </p>
+        </Link>
+
+        <Link
+          href="/compare"
+          className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            Compare
+          </p>
+          <h2 className="mt-2 font-semibold text-slate-900">
+            Side-by-side schemes
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Line up deadlines, published criteria, and your explanations across
+            up to four schemes.
           </p>
         </Link>
 

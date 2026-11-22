@@ -1,0 +1,348 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ApiError, api } from "@/lib/api";
+import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
+import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
+import {
+  STATUS_LABELS,
+  STATUS_STYLES,
+  type EligibilityStatus,
+  type MatchResponse,
+  type MatchResult,
+  type Scholarship,
+} from "@/types/scholarship";
+
+const MAX_SELECTED = 4;
+const fieldClass =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+
+function showValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.map(showValue).join(", ");
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function humanizeField(field: string): string {
+  return field.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const resultStyles: Record<string, string> = {
+  matched: "bg-emerald-50 text-emerald-800",
+  not_matched: "bg-red-50 text-red-800",
+  missing_info: "bg-sky-50 text-sky-800",
+  not_applicable: "bg-slate-100 text-slate-600",
+};
+
+export default function ComparePage() {
+  const [scholarships, setScholarships] = useState<Scholarship[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [profileId, setProfileId] = useState("");
+  const [matches, setMatches] = useState<Record<string, MatchResult>>({});
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .get<Scholarship[]>("/api/v1/scholarships")
+      .then(setScholarships)
+      .catch((problem: unknown) =>
+        setError(
+          problem instanceof ApiError
+            ? problem.message
+            : "Could not load scholarships.",
+        ),
+      )
+      .finally(() => setLoading(false));
+
+    const fromLink = new URLSearchParams(window.location.search)
+      .get("profile")
+      ?.trim();
+    const saved = fromLink || rememberedProfileId();
+    if (saved) {
+      setProfileId(saved);
+      rememberProfileId(saved);
+    }
+  }, []);
+
+  function toggle(slug: string) {
+    setSelected((current) => {
+      if (current.includes(slug)) return current.filter((item) => item !== slug);
+      if (current.length >= MAX_SELECTED) return current;
+      return [...current, slug];
+    });
+  }
+
+  async function compare() {
+    if (!profileId.trim()) {
+      setError("Enter your profile ID or save a profile first.");
+      return;
+    }
+    if (selected.length === 0) {
+      setError("Choose at least one scholarship to compare.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setMatches({});
+    try {
+      const response = await api.post<MatchResponse>("/api/v1/matches", {
+        profile_id: profileId.trim(),
+      });
+      rememberProfileId(profileId.trim());
+      const wanted = new Set(selected);
+      const next: Record<string, MatchResult> = {};
+      for (const result of response.results) {
+        if (wanted.has(result.slug)) next[result.slug] = result;
+      }
+      setMatches(next);
+    } catch (problem: unknown) {
+      setError(
+        problem instanceof ApiError
+          ? problem.message
+          : "Could not calculate eligibility.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const chosen = selected
+    .map((slug) => scholarships.find((item) => item.slug === slug))
+    .filter((item): item is Scholarship => Boolean(item));
+
+  return (
+    <main className="mx-auto max-w-7xl px-6 py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            Compare scholarships
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            Choose up to four sourced schemes. We line up the published rules,
+            deadlines, and your own explanation side by side — the decision
+            always stays with the official portal.
+          </p>
+        </div>
+        <Link
+          href="/scholarships"
+          className="text-sm font-medium text-emerald-700 underline"
+        >
+          Browse all scholarships
+        </Link>
+      </div>
+
+      {error ? (
+        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          {error}
+        </div>
+      ) : null}
+
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div>
+            <label
+              htmlFor="profile-id"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Your profile ID
+            </label>
+            <input
+              id="profile-id"
+              value={profileId}
+              onChange={(event) => setProfileId(event.target.value)}
+              placeholder="Paste the ID from your saved profile"
+              className={fieldClass}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Your profile is private. Comparison is only calculated for a
+              profile you own.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={compare}
+            disabled={busy || selected.length === 0}
+            className="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy ? "Comparing…" : "Compare selected"}
+          </button>
+        </div>
+
+        <div className="mt-6">
+          <p className="text-sm font-medium text-slate-700">
+            Select scholarships ({selected.length}/{MAX_SELECTED})
+          </p>
+          {loading ? (
+            <p className="mt-3 text-sm text-slate-500">Loading schemes…</p>
+          ) : scholarships.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-500">
+              No sourced scholarships are available yet. Staff must add a record
+              with an official URL before comparison can be useful.
+            </p>
+          ) : (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {scholarships.map((scholarship) => {
+                const active = selected.includes(scholarship.slug);
+                return (
+                  <label
+                    key={scholarship.slug}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                      active
+                        ? "border-emerald-400 bg-emerald-50"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      onChange={() => toggle(scholarship.slug)}
+                      className="mt-0.5 h-4 w-4 accent-emerald-700"
+                    />
+                    <span>
+                      <span className="block font-medium text-slate-900">
+                        {scholarship.title}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {scholarship.source_name} · {scholarship.slug}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {chosen.length > 0 ? (
+        <section className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div
+            className="grid min-w-[900px] gap-4 p-5"
+            style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(240px, 1fr))` }}
+          >
+            {chosen.map((scholarship) => {
+              const match = matches[scholarship.slug];
+              const status: EligibilityStatus | undefined = match?.status;
+              return (
+                <div
+                  key={scholarship.slug}
+                  className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4"
+                >
+                  <div>
+                    <h2 className="font-semibold text-slate-900">
+                      {scholarship.title}
+                    </h2>
+                    <a
+                      href={scholarship.official_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-xs font-medium text-emerald-700 underline"
+                    >
+                      Official source ↗
+                    </a>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <span
+                      className={`rounded-full border px-2 py-1 font-medium ${
+                        scholarship.verification_status === "verified"
+                          ? "border-emerald-200 bg-emerald-100 text-emerald-800"
+                          : "border-amber-200 bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {scholarship.verification_status === "verified"
+                        ? "Verified record"
+                        : "Unverified record"}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-1 font-medium ${DEADLINE_STYLES[scholarship.deadline_status]}`}
+                    >
+                      {scholarship.application_deadline
+                        ? `Closes ${formatDeadline(scholarship.application_deadline)}`
+                        : scholarship.deadline_label}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Your result
+                    </p>
+                    {status ? (
+                      <>
+                        <span
+                          className={`mt-1 inline-flex rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_STYLES[status]}`}
+                        >
+                          {STATUS_LABELS[status]}
+                        </span>
+                        {match?.explanation ? (
+                          <p className="mt-2 text-xs text-slate-600">
+                            {match.explanation}
+                          </p>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p className="mt-1 text-sm text-slate-500">
+                        Press Compare selected to see your explanation.
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Published criteria
+                    </p>
+                    <ul className="mt-2 space-y-2">
+                      {scholarship.rules.map((rule, index) => (
+                        <li
+                          key={`${rule.field}-${index}`}
+                          className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700"
+                        >
+                          <p className="font-medium text-slate-900">
+                            {humanizeField(rule.field)} {rule.operator}{" "}
+                            {showValue(rule.value)}
+                          </p>
+                          <p className="mt-0.5 text-slate-500">
+                            {rule.required ? "Required" : "Optional"}
+                            {rule.source ? ` · ${rule.source}` : ""}
+                          </p>
+                          {match ? (
+                            <p
+                              className={`mt-1 rounded px-2 py-1 font-medium ${
+                                resultStyles[
+                                  match.criteria[index]?.result ?? ""
+                                ] ?? "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {match.criteria[index]?.reason ??
+                                "No explanation available."}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <section className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+          Select one or more scholarships above to see a side-by-side view.
+        </section>
+      )}
+
+      <p className="mt-6 text-center text-xs text-slate-500">
+        ScholarFit comparison is an independent readiness aid, not an official
+        decision. Always confirm dates, eligibility, and documents on the
+        official portal.
+      </p>
+    </main>
+  );
+}

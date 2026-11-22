@@ -181,6 +181,10 @@
       re-checking published rules and suggesting documents without claiming an
       official renewal outcome. Alembic head `d30379e558fa`. 136 tests passing,
       ruff clean, `tsc` and `next build` clean.
+  - [x] Side-by-side scholarship comparison: up to four sourced schemes with
+      deadline, verification state, published criteria and your own explanation
+      lined up in columns. Reuses the deterministic matching API. No new backend
+      tables or invented rules.
 
 ## First sourced batch (2026-11-22)
 
@@ -314,6 +318,16 @@ API endpoints (owner or admin):
 
 Full suite: 136 tests passing; ruff, TypeScript and production build clean.
 
+## Scholarship comparison (2026-11-22)
+
+At http://localhost:3000/compare a student can select up to four sourced
+scholarships and see their official source, verification badge, published
+deadline, criteria and personal explanation side by side. The page reuses the
+existing public scholarship list and the owner-protected `POST /api/v1/matches`
+endpoint; it does not add a new rule source or calculate an unofficial verdict.
+An empty selection and a missing profile both produce clear guidance, and a
+rejected record never appears because the public list excludes it.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -334,7 +348,8 @@ Full suite: 136 tests passing; ruff, TypeScript and production build clean.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: comparison view, then hosting/deployment. Saved
+- Suggested next slice: hosting/deployment and launch hardening. Saved
   scholarships (tracker), email delivery adapter, scholarship record
   verification, admin document review, targeted per-scholarship checklists, the
-  combination checker and the renewal assistant are already implemented.
+  combination checker, the renewal assistant and the comparison view are already
+  implemented.
