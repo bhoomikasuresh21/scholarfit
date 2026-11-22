@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     app_name: str = "ScholarFit API"
     environment: str = "development"
     database_url: str = "postgresql+asyncpg://scholarfit:scholarfit_dev_password@localhost:5432/scholarfit"
+    # Comma-separated extra official domains approved for scholarship sources.
+    extra_official_domains: str = ""
 
 
 settings = Settings()

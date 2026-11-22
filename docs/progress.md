@@ -106,15 +106,40 @@
       `898d8914b4e7`. 92 tests passing, ruff clean, `tsc` and `next build` pass.
       Admin pages still need real records and a verification workflow before
       launch.
+- [x] Scholarship import and verification workflow: JSON bulk import with
+      per-row validation, duplicate slug/URL handling, dry-run preview, official
+      domain enforcement (`.gov.in`, `.nic.in`, `.ac.in`, `.edu.in`,
+      `aicte-india.org`, extendable via `EXTRA_OFFICIAL_DOMAINS`), and an audit
+      event for every imported row. Imported records always start `unverified`;
+      an administrator can mark a record verified only after checking the
+      official source and only when it has at least one published rule, or
+      reject it with a required reason. Admin UI includes a verification queue.
+      No scholarship data is seeded by the application.
+
+## Stack decisions (2026-11-22)
+
+- Web hosting: Vercel, on the free deployment URL for now. No custom domain yet.
+- Database: Neon or Supabase PostgreSQL (choose when creating the deployment).
+- API hosting still needs a non-VPS home (Render, Fly.io or similar) before the
+  public link; the current API runs locally.
+- Email: optional until Resend is configured for reminders and password reset.
+- AI: local Ollama during development; no paid GPU host at this stage. The
+  assistant/RAG module is not built yet, so nothing existing is being replaced.
+- Legal/contact: configurable placeholders for this college/student project;
+  real details later.
+- Admin: the first administrator's email will be supplied by the project owner.
+  Never ask for or store a password in source control.
 
 ## Blocked (needs user action before public launch)
 
-- Hosting/budget choice and a domain name.
 - First 5-10 real Karnataka/Central scholarship records with official URLs.
-- Email provider for reminders (API key + sender address).
-- Legal/contact pages and a document-upload decision (uploads intentionally
+- First administrator email (password set locally through env vars).
+- Legal/contact details and a document-upload decision (uploads intentionally
   deferred; no certificate files are stored).
-- Public deployment is deliberately not done until these are ready.
+- Deployment accounts: Vercel, Neon/Supabase, and an API host.
+- Email provider for reminders (API key + sender address), when reminders start.
+- Public deployment is deliberately not done until accounts, real records and
+  hosting are ready.
 
 ## Next
 
@@ -125,9 +150,13 @@
 - [x] Application tracker: self-reported stages, private notes, official links
 - [x] Deadline intelligence: published dates, due-soon states, profile deadline list
 - [x] Accounts, ownership and admin authentication
+- [x] Scholarship import and verification workflow (CLI import, official-source
+      checks, admin verify/reject queue)
+- [x] First import template and documented official-source rules
+- [ ] First 5-10 genuine sourced records (needs official data from the owner)
 - [ ] Reminders and saved scholarships (needs email provider)
 - [ ] Notification schedule and delivery log
-- [ ] Admin verification workflow for scholarship records and documents
+- [ ] Admin verification workflow for student documents
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
 
 ## Session checkpoint (2026-11-22)

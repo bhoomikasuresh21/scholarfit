@@ -1,0 +1,26 @@
+[
+  {
+    "title": "REPLACE — official scheme name",
+    "slug": "replace-official-scheme-name",
+    "description": "REPLACE with a short factual summary from the official page. Do not add benefits the source does not state.",
+    "official_url": "https://replace-with-official-source.invalid/apply",
+    "source_name": "REPLACE — department or official portal",
+    "source_reference": "REPLACE — notification number or page title",
+    "application_deadline": null,
+    "deadline_notes": "REPLACE only if the official page publishes a date; otherwise leave null.",
+    "categories": [
+      { "dimension": "provider", "code": "karnataka_government" },
+      { "dimension": "education_level", "code": "undergraduate" },
+      { "dimension": "geographic_coverage", "code": "karnataka_state" }
+    ],
+    "rules": [
+      {
+        "field": "state",
+        "operator": "equals",
+        "value": "Karnataka",
+        "required": true,
+        "source": "REPLACE — quote the published criterion and page section"
+      }
+    ]
+  }
+]

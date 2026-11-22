@@ -6,8 +6,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.config import settings
 from app.domain.deadlines import DeadlineStatus
 from app.domain.eligibility.models import RuleOperator
+from app.domain.scholarships import official_source_error
 from app.schemas.classification import ClassificationCategoryRead
 
 
@@ -47,9 +49,21 @@ class ScholarshipCreate(BaseModel):
     @field_validator("official_url")
     @classmethod
     def check_url_scheme(cls, value: str) -> str:
-        if not value.startswith(("http://", "https://")):
-            raise ValueError("official_url must be an http(s) URL")
+        extra_domains = tuple(
+            domain.strip()
+            for domain in settings.extra_official_domains.split(",")
+            if domain.strip()
+        )
+        problem = official_source_error(value, extra_domains)
+        if problem is not None:
+            raise ValueError(problem)
         return value
+
+
+class ScholarshipReview(BaseModel):
+    """An administrator's verification or rejection note."""
+
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class ScholarshipRuleRead(BaseModel):

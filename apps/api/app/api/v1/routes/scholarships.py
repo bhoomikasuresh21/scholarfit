@@ -1,10 +1,11 @@
-"""Scholarship discovery and admin creation endpoints."""
+"""Scholarship discovery and admin creation/verification endpoints."""
 
+from datetime import UTC, datetime
 from typing import Annotated
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +19,11 @@ from app.db.models import (
 )
 from app.db.session import get_db
 from app.domain.deadlines import evaluate_deadline
-from app.schemas.scholarship import ScholarshipCreate, ScholarshipRead
+from app.schemas.scholarship import (
+    ScholarshipCreate,
+    ScholarshipRead,
+    ScholarshipReview,
+)
 from app.services.matching import apply_filters
 
 router = APIRouter(prefix="/scholarships", tags=["scholarships"])
@@ -101,8 +106,10 @@ async def list_scholarships(
         "provider": provider,
         "course_field": course_field,
     }
-    statement = apply_filters(select(Scholarship), filters, q).order_by(
-        Scholarship.created_at.desc(), Scholarship.title
+    statement = (
+        apply_filters(select(Scholarship), filters, q)
+        .where(Scholarship.verification_status != "rejected")
+        .order_by(Scholarship.created_at.desc(), Scholarship.title)
     )
     scholarships = await db.scalars(statement)
     return [await build_read(db, scholarship) for scholarship in scholarships]
@@ -111,11 +118,24 @@ async def list_scholarships(
 @router.get("/{slug}", response_model=ScholarshipRead)
 async def get_scholarship(slug: str, db: DbSession) -> ScholarshipRead:
     scholarship = await db.scalar(select(Scholarship).where(Scholarship.slug == slug))
-    if scholarship is None:
+    if scholarship is None or scholarship.verification_status == "rejected":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
         )
     return await build_read(db, scholarship)
+
+
+@admin_router.get("", response_model=list[ScholarshipRead])
+async def list_admin_scholarships(
+    db: DbSession, admin: AdminUser
+) -> list[ScholarshipRead]:
+    """Full catalogue for reviewers, including rejected records."""
+
+    _ = admin
+    scholarships = await db.scalars(
+        select(Scholarship).order_by(Scholarship.created_at.desc(), Scholarship.title)
+    )
+    return [await build_read(db, scholarship) for scholarship in scholarships]
 
 
 @admin_router.post(
@@ -153,7 +173,7 @@ async def create_scholarship(
     ]
     if unknown:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Unknown or inactive categories: {', '.join(unknown)}",
         )
 
@@ -196,5 +216,85 @@ async def create_scholarship(
             status_code=status.HTTP_409_CONFLICT,
             detail="Scholarship slug or official URL already registered",
         ) from error
+    await db.refresh(scholarship)
+    return await build_read(db, scholarship)
+
+
+@admin_router.post("/{scholarship_id}/verify", response_model=ScholarshipRead)
+async def verify_scholarship(
+    scholarship_id: UUID,
+    payload: ScholarshipReview,
+    db: DbSession,
+    admin: AdminUser,
+) -> ScholarshipRead:
+    """Mark a record verified only after a human checked the official source."""
+
+    scholarship = await db.get(Scholarship, scholarship_id)
+    if scholarship is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
+        )
+    rule_count = await db.scalar(
+        select(func.count())
+        .select_from(ScholarshipRule)
+        .where(ScholarshipRule.scholarship_id == scholarship.id)
+    )
+    if not rule_count:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Add at least one published rule before verifying this record.",
+        )
+
+    scholarship.verification_status = "verified"
+    scholarship.verified_at = datetime.now(UTC)
+    scholarship.verified_by = admin.full_name or admin.email
+    scholarship.verification_notes = payload.notes
+    record_audit(
+        db,
+        actor=admin,
+        action="scholarship.verify",
+        entity_type="scholarship",
+        entity_id=scholarship.id,
+        detail={"status": "verified"},
+    )
+    await db.commit()
+    await db.refresh(scholarship)
+    return await build_read(db, scholarship)
+
+
+@admin_router.post("/{scholarship_id}/reject", response_model=ScholarshipRead)
+async def reject_scholarship(
+    scholarship_id: UUID,
+    payload: ScholarshipReview,
+    db: DbSession,
+    admin: AdminUser,
+) -> ScholarshipRead:
+    """Withdraw trust from a record, with a reason kept for review."""
+
+    reason = (payload.notes or "").strip()
+    if len(reason) < 3:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="A rejection reason is required.",
+        )
+    scholarship = await db.get(Scholarship, scholarship_id)
+    if scholarship is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
+        )
+
+    scholarship.verification_status = "rejected"
+    scholarship.verified_at = None
+    scholarship.verified_by = admin.full_name or admin.email
+    scholarship.verification_notes = reason
+    record_audit(
+        db,
+        actor=admin,
+        action="scholarship.reject",
+        entity_type="scholarship",
+        entity_id=scholarship.id,
+        detail={"status": "rejected"},
+    )
+    await db.commit()
     await db.refresh(scholarship)
     return await build_read(db, scholarship)

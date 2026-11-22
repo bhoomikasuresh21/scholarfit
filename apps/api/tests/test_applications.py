@@ -19,7 +19,7 @@ def _scholarship(client: TestClient, label: str = "tracker") -> dict[str, object
             "title": f"Tracker test {slug}",
             "slug": slug,
             "description": "A test record with a published rule.",
-            "official_url": f"https://example.com/{slug}",
+            "official_url": f"https://example.gov.in/{slug}",
             "source_name": "Test source",
             "application_deadline": "2027-01-15",
             "categories": [{"dimension": "provider", "code": "karnataka_government"}],

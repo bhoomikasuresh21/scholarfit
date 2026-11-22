@@ -116,9 +116,9 @@ async def match_scholarships(
         dimension: getattr(filters, dimension) for dimension in FILTER_DIMENSIONS
     }
     candidates = await db.scalars(
-        apply_filters(select(Scholarship), filter_values, filters.q).order_by(
-            Scholarship.title
-        )
+        apply_filters(select(Scholarship), filter_values, filters.q)
+        .where(Scholarship.verification_status != "rejected")
+        .order_by(Scholarship.title)
     )
 
     results: list[MatchResult] = []
