@@ -22,6 +22,7 @@ from app.api.v1.routes.notifications import inbox_router as notification_inbox_r
 from app.api.v1.routes.notifications import router as notifications_router
 from app.api.v1.routes.profiles import router as profiles_router
 from app.api.v1.routes.readiness import router as readiness_router
+from app.api.v1.routes.renewals import router as renewals_router
 from app.api.v1.routes.scholarships import admin_router as admin_scholarships_router
 from app.api.v1.routes.scholarships import router as scholarships_router
 
@@ -39,6 +40,7 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(assistant_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
 app.include_router(applications_router, prefix="/api/v1")
+app.include_router(renewals_router, prefix="/api/v1")
 app.include_router(deadlines_router, prefix="/api/v1")
 app.include_router(documents_router, prefix="/api/v1")
 app.include_router(readiness_router, prefix="/api/v1")

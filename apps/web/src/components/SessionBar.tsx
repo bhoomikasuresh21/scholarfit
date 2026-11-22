@@ -14,6 +14,7 @@ const studentLinks = [
   { href: "/combinations", label: "Combinations" },
   { href: "/readiness", label: "Readiness" },
   { href: "/applications", label: "Applications" },
+  { href: "/renewals", label: "Renewals" },
   { href: "/notifications", label: "Reminders" },
   { href: "/assistant", label: "Assistant" },
 ];

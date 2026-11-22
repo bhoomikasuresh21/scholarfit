@@ -435,3 +435,42 @@ class ScholarshipCombination(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class RenewalRecord(Base):
+    """A student's private renewal plan for one awarded scholarship and year.
+
+    This is a planning record only. It never proves that a renewal was filed or
+    granted, and it stores no certificates or sensitive identity numbers.
+    """
+
+    __tablename__ = "renewal_records"
+    __table_args__ = (
+        UniqueConstraint(
+            "profile_id",
+            "scholarship_id",
+            "academic_year",
+            name="uq_renewal_profile_scholarship_year",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    profile_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        index=True,
+    )
+    scholarship_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("scholarships.id", ondelete="CASCADE"),
+        index=True,
+    )
+    academic_year: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="due")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

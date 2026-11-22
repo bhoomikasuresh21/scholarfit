@@ -177,6 +177,10 @@
       and a safe no-op when no provider is configured
 - [x] Combination checker: published pair rules only, no guessing, admin rule
       entry and a student-facing page
+- [x] Renewal assistant: private per-year renewal plans for awarded schemes,
+      re-checking published rules and suggesting documents without claiming an
+      official renewal outcome. Alembic head `d30379e558fa`. 136 tests passing,
+      ruff clean, `tsc` and `next build` clean.
 
 ## First sourced batch (2026-11-22)
 
@@ -291,6 +295,25 @@ API endpoints:
 
 Full suite: 129 tests passing; ruff, TypeScript and production build clean.
 
+## Renewal assistant (2026-11-22)
+
+At http://localhost:3000/renewals a student can create a private renewal plan
+for a scholarship whose application they marked approved or disbursed. One plan
+exists per profile, scholarship and academic year. For each plan ScholarFit
+re-checks the scheme's published rules against the saved profile, shows whether
+each criterion is still met, needs attention or is missing information, and
+suggests the documents implied by those rules. It links to the targeted
+checklist and official source. A renewal stage is self-reported planning only —
+it never means a renewal was filed or granted.
+
+API endpoints (owner or admin):
+
+- `POST /api/v1/profiles/{profile_id}/renewals`
+- `GET /api/v1/profiles/{profile_id}/renewals`
+- `PATCH /api/v1/profiles/{profile_id}/renewals/{renewal_id}`
+
+Full suite: 136 tests passing; ruff, TypeScript and production build clean.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -311,7 +334,7 @@ Full suite: 129 tests passing; ruff, TypeScript and production build clean.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: renewal assistant, comparison view, then hosting/deployment.
-  Saved scholarships (tracker), email delivery adapter, scholarship record
-  verification, admin document review, targeted per-scholarship checklists and the
-  combination checker are already implemented.
+- Suggested next slice: comparison view, then hosting/deployment. Saved
+  scholarships (tracker), email delivery adapter, scholarship record
+  verification, admin document review, targeted per-scholarship checklists, the
+  combination checker and the renewal assistant are already implemented.
