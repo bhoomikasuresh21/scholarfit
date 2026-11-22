@@ -175,6 +175,8 @@
 - [x] Readiness integration on scholarship cards (targeted checklist per scheme)
 - [x] Optional email delivery adapter with admin-triggered sends, delivery log,
       and a safe no-op when no provider is configured
+- [x] Combination checker: published pair rules only, no guessing, admin rule
+      entry and a student-facing page
 
 ## First sourced batch (2026-11-22)
 
@@ -270,6 +272,25 @@ API endpoints (admin only):
 Full suite: 121 tests passing; ruff, TypeScript and production build clean.
 Live smoke confirmed `skipped` delivery logging with no provider configured.
 
+## Combination checker (2026-11-22)
+
+At http://localhost:3000/combinations a student can choose two or more
+scholarships and see, for every pair, whether a published rule allows them to be
+held together. The answer is `allowed`, `not_allowed`, or `unknown` — never
+inferred from scheme names, providers or taxonomy. Eligibility status for each
+scheme is shown separately using the same deterministic engine as discovery.
+Rejected records are excluded, and profile ownership is enforced.
+
+Admins can record pair rules only with an official source URL at
+http://localhost:3000/admin/classifications under "Published combination rules".
+API endpoints:
+
+- `GET /api/v1/combinations?scholarship_id=...`
+- `POST /api/v1/admin/combinations` (admin only)
+- `POST /api/v1/combinations/check`
+
+Full suite: 129 tests passing; ruff, TypeScript and production build clean.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -290,7 +311,7 @@ Live smoke confirmed `skipped` delivery logging with no provider configured.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: combination checker, renewal assistant, comparison view,
-  then hosting/deployment. Saved scholarships (tracker), email delivery adapter,
-  scholarship record verification, admin document review and targeted
-  per-scholarship checklists are already implemented.
+- Suggested next slice: renewal assistant, comparison view, then hosting/deployment.
+  Saved scholarships (tracker), email delivery adapter, scholarship record
+  verification, admin document review, targeted per-scholarship checklists and the
+  combination checker are already implemented.

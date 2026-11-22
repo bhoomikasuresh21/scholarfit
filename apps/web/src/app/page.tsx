@@ -15,7 +15,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid w-full max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid w-full max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-7">
         <Link
           href="/profile"
           className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
@@ -87,6 +87,22 @@ export default function Home() {
           <p className="mt-1 text-sm text-slate-600">
             Ask about verified rules and get official citations — never an AI
             eligibility verdict.
+          </p>
+        </Link>
+
+        <Link
+          href="/combinations"
+          className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-emerald-300 hover:shadow"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            Step 6
+          </p>
+          <h2 className="mt-2 font-semibold text-slate-900">
+            Can schemes be combined?
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Check pairs using only published rules — no guessing when a rule is
+            missing.
           </p>
         </Link>
 

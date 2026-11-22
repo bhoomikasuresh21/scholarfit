@@ -399,3 +399,39 @@ class NotificationDelivery(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ScholarshipCombination(Base):
+    """An explicit published rule about holding two scholarships together.
+
+    The pair is stored in a canonical order so the same rule cannot be added
+    twice in reverse. Combinability is never inferred from classification
+    categories or provider names: ``allowed`` reflects only a published source.
+    """
+
+    __tablename__ = "scholarship_combinations"
+    __table_args__ = (
+        UniqueConstraint(
+            "scholarship_a_id",
+            "scholarship_b_id",
+            name="uq_scholarship_combination_pair",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    scholarship_a_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("scholarships.id", ondelete="CASCADE"),
+        index=True,
+    )
+    scholarship_b_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("scholarships.id", ondelete="CASCADE"),
+        index=True,
+    )
+    allowed: Mapped[bool] = mapped_column(Boolean)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

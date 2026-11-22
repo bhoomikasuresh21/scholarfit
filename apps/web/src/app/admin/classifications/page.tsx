@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError, api } from "@/lib/api";
+import type { CombinationRule } from "@/types/combination";
 import {
   DIMENSIONS,
   type ClassificationCategory,
@@ -87,6 +88,13 @@ export default function AdminClassificationsPage() {
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [reviewingId, setReviewingId] = useState<string | null>(null);
 
+  const [combinationRules, setCombinationRules] = useState<CombinationRule[]>([]);
+  const [comboA, setComboA] = useState("");
+  const [comboB, setComboB] = useState("");
+  const [comboAllowed, setComboAllowed] = useState(true);
+  const [comboSource, setComboSource] = useState("");
+  const [comboNotes, setComboNotes] = useState("");
+
   function loadCategories() {
     api
       .get<ClassificationCategory[]>("/api/v1/classifications")
@@ -113,8 +121,44 @@ export default function AdminClassificationsPage() {
       .finally(() => setRecordsLoading(false));
   }
 
+  function loadCombinations() {
+    api
+      .get<CombinationRule[]>("/api/v1/combinations")
+      .then(setCombinationRules)
+      .catch(() => setCombinationRules([]));
+  }
+
   useEffect(loadCategories, []);
   useEffect(loadScholarships, []);
+  useEffect(loadCombinations, []);
+
+  async function addCombination(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await api.post("/api/v1/admin/combinations", {
+        scholarship_a_id: comboA,
+        scholarship_b_id: comboB,
+        allowed: comboAllowed,
+        source: comboSource.trim(),
+        notes: comboNotes.trim() || null,
+      });
+      setMessage("Published combination rule saved.");
+      setComboA("");
+      setComboB("");
+      setComboAllowed(true);
+      setComboSource("");
+      setComboNotes("");
+      loadCombinations();
+    } catch (problem) {
+      setError(
+        problem instanceof ApiError
+          ? problem.message
+          : "Could not save combination rule.",
+      );
+    }
+  }
 
   async function review(record: Scholarship, action: "verify" | "reject") {
     setError(null);
@@ -748,6 +792,148 @@ export default function AdminClassificationsPage() {
                   ))}
               </div>
             )}
+          </section>
+
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Published combination rules
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-slate-600">
+              Record only rules you have read on an official source. The checker
+              will never guess a combination when no rule exists.
+            </p>
+            <form onSubmit={addCombination} className="mt-4 grid gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass} htmlFor="combo-a">
+                    First scholarship
+                  </label>
+                  <select
+                    id="combo-a"
+                    required
+                    className={fieldClass}
+                    value={comboA}
+                    onChange={(event) => setComboA(event.target.value)}
+                  >
+                    <option value="">Choose…</option>
+                    {records
+                      .filter((record) => record.verification_status !== "rejected")
+                      .map((record) => (
+                        <option key={record.id} value={record.id}>
+                          {record.title}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="combo-b">
+                    Second scholarship
+                  </label>
+                  <select
+                    id="combo-b"
+                    required
+                    className={fieldClass}
+                    value={comboB}
+                    onChange={(event) => setComboB(event.target.value)}
+                  >
+                    <option value="">Choose…</option>
+                    {records
+                      .filter((record) => record.verification_status !== "rejected")
+                      .map((record) => (
+                        <option key={record.id} value={record.id}>
+                          {record.title}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass} htmlFor="combo-source">
+                    Official source URL
+                  </label>
+                  <input
+                    id="combo-source"
+                    required
+                    type="url"
+                    className={fieldClass}
+                    value={comboSource}
+                    onChange={(event) => setComboSource(event.target.value)}
+                    placeholder="https://….gov.in/…"
+                  />
+                </div>
+                <div>
+                  <span className={labelClass}>Rule</span>
+                  <div className="mt-2 flex gap-4 text-sm text-slate-700">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="combo-rule"
+                        checked={comboAllowed}
+                        onChange={() => setComboAllowed(true)}
+                      />
+                      Can be combined
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="combo-rule"
+                        checked={!comboAllowed}
+                        onChange={() => setComboAllowed(false)}
+                      />
+                      Cannot be combined
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className={labelClass} htmlFor="combo-notes">
+                  Note from the source (optional)
+                </label>
+                <input
+                  id="combo-notes"
+                  className={fieldClass}
+                  value={comboNotes}
+                  onChange={(event) => setComboNotes(event.target.value)}
+                />
+              </div>
+              <button
+                type="submit"
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+              >
+                Save combination rule
+              </button>
+            </form>
+
+            <div className="mt-6">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Recorded rules ({combinationRules.length})
+              </h3>
+              <div className="mt-2 space-y-2">
+                {combinationRules.map((rule) => (
+                  <div
+                    key={rule.id}
+                    className="rounded-lg border border-slate-200 p-3 text-sm"
+                  >
+                    <p className="font-medium text-slate-900">
+                      {rule.scholarship_a_slug} + {rule.scholarship_b_slug} —{" "}
+                      {rule.allowed ? "allowed" : "not allowed"}
+                    </p>
+                    <a
+                      href={rule.source}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-xs text-emerald-700 hover:underline"
+                    >
+                      Official source ↗
+                    </a>
+                  </div>
+                ))}
+                {combinationRules.length === 0 ? (
+                  <p className="text-sm text-slate-500">No rules recorded yet.</p>
+                ) : null}
+              </div>
+            </div>
           </section>
         </div>
       </div>

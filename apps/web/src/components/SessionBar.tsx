@@ -11,6 +11,7 @@ const studentLinks = [
   { href: "/profile", label: "Profile" },
   { href: "/scholarships", label: "Scholarships" },
   { href: "/checklists", label: "Checklists" },
+  { href: "/combinations", label: "Combinations" },
   { href: "/readiness", label: "Readiness" },
   { href: "/applications", label: "Applications" },
   { href: "/notifications", label: "Reminders" },

@@ -8,6 +8,8 @@ from app.api.v1.routes.classifications import (
     admin_router as admin_classifications_router,
 )
 from app.api.v1.routes.classifications import router as classifications_router
+from app.api.v1.routes.combinations import admin_router as admin_combinations_router
+from app.api.v1.routes.combinations import router as combinations_router
 from app.api.v1.routes.deadlines import router as deadlines_router
 from app.api.v1.routes.documents import admin_router as admin_documents_router
 from app.api.v1.routes.documents import router as documents_router
@@ -43,6 +45,8 @@ app.include_router(readiness_router, prefix="/api/v1")
 app.include_router(classifications_router, prefix="/api/v1")
 app.include_router(scholarships_router, prefix="/api/v1")
 app.include_router(matches_router, prefix="/api/v1")
+app.include_router(combinations_router, prefix="/api/v1")
+app.include_router(admin_combinations_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")
 app.include_router(notification_inbox_router, prefix="/api/v1")
 app.include_router(admin_notification_inbox_router, prefix="/api/v1")
