@@ -141,7 +141,8 @@
 - Legal/contact: contact email supplied; legal notice remains a placeholder for
   the college project. Document uploads intentionally deferred — no certificate
   files are stored.
-- Deployment accounts: Vercel, Neon/Supabase, and an API host.
+- Deployment accounts: Supabase is connected and migrated; Vercel login and the
+  API host deployment are in progress.
 - Email provider for reminder *delivery* (Resend API key + verified sender
   domain). In-app reminders and the delivery log already work without it.
 - Public deployment is deliberately not done until accounts, real records and
@@ -327,6 +328,20 @@ existing public scholarship list and the owner-protected `POST /api/v1/matches`
 endpoint; it does not add a new rule source or calculate an unofficial verdict.
 An empty selection and a missing profile both produce clear guidance, and a
 rejected record never appears because the public list excludes it.
+
+## Supabase database connected (2026-11-22)
+
+The hosted database is a Supabase project in region `ap-northeast-1`
+(project ref `rxgjgcvqyeerwmebbkcc`). The Supabase CLI was installed and linked.
+A dedicated `scholarfit_app` database role owns the application tables; its
+password exists only in host environment settings and the gitignored
+`apps/api/.env`. All Alembic revisions were applied to the hosted database and
+47 taxonomy categories were seeded. The six sourced records were imported with
+`verification_status=unverified`; an admin still needs to review them.
+
+Deployment prep added `apps/api/Dockerfile` and a root `render.yaml` describing a
+free managed API service. Vercel CLI login was started from `apps/web` so the
+web app can be deployed from `https://github.com/bhoomikasuresh21/scholarfit`.
 
 ## Session checkpoint (2026-11-22)
 

@@ -11,8 +11,9 @@ Chosen stack (student project, no custom domain yet):
 | Domain | None yet | Use the free Vercel URL. |
 
 **No public link is published yet.** Accounts, ownership, admin roles, the
-audit trail and the sourcing workflow are in place, but the first 5–10 real
-scholarship records still need to be supplied and verified.
+audit trail and the sourcing workflow are in place. The first six sourced
+records have been imported from official portals and remain **unverified**
+until the owner reviews them in the admin verification queue.
 
 ## 1. Database
 
@@ -20,8 +21,12 @@ scholarship records still need to be supplied and verified.
 2. Copy its **pooled** connection string and convert it for async SQLAlchemy:
 
    ```text
-   postgresql+asyncpg://USER:PASSWORD@HOST-POOLER:5432/DATABASE?sslmode=require
+   postgresql+asyncpg://USER:PASSWORD@HOST:5432/DATABASE?ssl=require
    ```
+
+   For asyncpg, use `ssl=require`, not `sslmode=require`. Direct Supabase hosts
+   work for both migrations and the app; a pooler URL can be used later if
+   connection limits become a problem.
 
 3. Keep the password in the host's secret/environment settings. Never commit it.
 4. Run migrations once from the API environment:
@@ -32,7 +37,25 @@ scholarship records still need to be supplied and verified.
    python -m app.db.seed          # taxonomy only, never scholarship records
    ```
 
+### Supabase project used for this build
+
+- Project ref: `rxgjgcvqyeerwmebbkcc`
+- Region: `ap-northeast-1`
+- A dedicated login role `scholarfit_app` owns the ScholarFit tables. Its
+  password is kept only in host environment settings and the local gitignored
+  `apps/api/.env`; it is never committed.
+- `supabase init` and `supabase link --project-ref rxgjgcvqyeerwmebbkcc` were
+  run locally. The CLI access token is stored in the user's Supabase CLI profile,
+  not in the repository.
+- All Alembic revisions were applied and 47 taxonomy categories were seeded.
+- The six sourced records in `data/scholarships/karnataka-india-2026-01.json`
+  were imported as `unverified`.
+
 ## 2. API host
+
+`render.yaml` at the repository root describes a free Render web service that
+builds `apps/api/Dockerfile`. Set `DATABASE_URL`, `RESEND_API_KEY` and
+`PUBLIC_APP_URL` as host secrets; the remaining values are in the file.
 
 Set these environment variables on the API service:
 

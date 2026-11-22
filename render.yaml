@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: scholarfit-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: EXTRA_OFFICIAL_DOMAINS
+        value: ""
+      - key: EMAIL_PROVIDER
+        value: none
+      - key: EMAIL_FROM
+        value: ""
+      - key: RESEND_API_KEY
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: OLLAMA_BASE_URL
+        value: http://127.0.0.1:11434
+      - key: OLLAMA_MODEL
+        value: qwen3:4b
