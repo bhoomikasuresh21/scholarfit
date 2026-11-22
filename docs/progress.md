@@ -138,7 +138,8 @@
 - Legal/contact details and a document-upload decision (uploads intentionally
   deferred; no certificate files are stored).
 - Deployment accounts: Vercel, Neon/Supabase, and an API host.
-- Email provider for reminders (API key + sender address), when reminders start.
+- Email provider for reminder *delivery* (API key + sender address). In-app
+  reminders already work without email.
 - Public deployment is deliberately not done until accounts, real records and
   hosting are ready.
 
@@ -159,8 +160,11 @@
       Vercel + Neon/Supabase + a small managed API host
 - [x] First batch of six genuine sourced records (official URLs and published
       criteria captured; admin verification still pending)
-- [ ] Reminders and saved scholarships (needs email provider)
-- [ ] Notification schedule and delivery log
+- [x] In-app reminders and private notification log (saved scholarships are
+      covered by the application tracker's "interested" stage; email delivery
+      is a later adapter)
+- [x] Notification schedule and delivery log (in-app refresh + read state;
+      external email delivery still needs a provider)
 - [ ] Admin verification workflow for student documents
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
 
@@ -187,6 +191,24 @@ idempotent: duplicate slugs are skipped. A live match smoke with a Karnataka SC
 profile correctly produced `eligible` for the SC record, `missing_information`
 for the minority record (no minority status supplied), and `not_eligible` for
 the mismatched records.
+
+## In-app reminders (2026-11-22)
+
+A private reminder inbox is available at http://localhost:3000/notifications.
+Refreshing a profile derives reminders from tracked application deadlines
+(approaching or expired) and from required documents still marked missing.
+Reminders are stored per profile, keyed by `(profile, kind, reference)`, so a
+refresh never duplicates them. Students can mark them read. A future email
+adapter can read the same log without changing the UI.
+
+API endpoints (all require a signed-in owner or an admin):
+
+- `POST /api/v1/profiles/{profile_id}/notifications/refresh`
+- `GET /api/v1/profiles/{profile_id}/notifications`
+- `PATCH /api/v1/notifications/{notification_id}`
+
+This is guidance, not an official notice. No email is sent until a provider is
+configured.
 
 ## Session checkpoint (2026-11-22)
 
