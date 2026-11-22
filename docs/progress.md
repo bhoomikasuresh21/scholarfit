@@ -153,6 +153,9 @@
 - [x] Scholarship import and verification workflow (CLI import, official-source
       checks, admin verify/reject queue)
 - [x] First import template and documented official-source rules
+- [x] Deployment prep: configurable API proxy target, public legal/contact
+      placeholders, `/legal` page, footer, and `docs/deployment.md` for
+      Vercel + Neon/Supabase + a small managed API host
 - [ ] First 5-10 genuine sourced records (needs official data from the owner)
 - [ ] Reminders and saved scholarships (needs email provider)
 - [ ] Notification schedule and delivery log

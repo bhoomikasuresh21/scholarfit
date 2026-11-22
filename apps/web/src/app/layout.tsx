@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import { SessionBar } from "@/components/SessionBar";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "ScholarFit",
@@ -16,6 +17,7 @@ export default function RootLayout({
       <body>
         <SessionBar />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );
