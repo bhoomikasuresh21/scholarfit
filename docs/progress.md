@@ -85,6 +85,15 @@
       an upcoming-deadlines panel with official links. Alembic head
       `203e09b0c1c5`. 75 tests passing, ruff clean, `tsc` and `next build`
       pass.
+- [x] Application tracker slice: `student_applications` table stores a
+      student's self-reported stage for one sourced scholarship (one row per
+      profile + scholarship), with optional private notes and automatic
+      submitted/decided timestamps. `POST/GET/PATCH/DELETE
+      /api/v1/profiles/{id}/applications` give create, list, stage update and
+      remove; a duplicate returns 409. `/applications` shows stage, deadline,
+      notes and official link; discovery cards have "Save to tracker". States
+      are student-reported, never an official outcome. Alembic head
+      `129f0a76edbe`. 82 tests passing, ruff clean, `tsc` clean.
 
 ## Blocked (needs user action)
 
@@ -96,6 +105,7 @@
 - [x] Task 5: web UI — discovery filters, advanced profile sections, admin
 - [ ] Verified scholarship records with official URLs (none seeded yet; add
       through admin with verification metadata, or import a verified dataset)
+- [x] Application tracker: self-reported stages, private notes, official links
 - [x] Deadline intelligence: published dates, due-soon states, profile deadline list
 - [ ] Reminders and saved scholarships
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)

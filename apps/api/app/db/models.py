@@ -219,3 +219,46 @@ class ScholarshipRule(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class StudentApplication(Base):
+    """A student's own progress record for one scholarship.
+
+    This is self-reported tracking, not an official application status and not
+    proof that a student applied. One profile can track a scholarship once.
+    """
+
+    __tablename__ = "student_applications"
+    __table_args__ = (
+        UniqueConstraint(
+            "profile_id",
+            "scholarship_id",
+            name="uq_application_profile_scholarship",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    profile_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("student_profiles.id", ondelete="CASCADE"),
+        index=True,
+    )
+    scholarship_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("scholarships.id", ondelete="CASCADE"),
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(String(30), default="interested")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

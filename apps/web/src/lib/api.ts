@@ -68,4 +68,7 @@ export const api = {
       body: JSON.stringify(body),
     });
   },
+  async delete(path: string): Promise<void> {
+    await request<null>(path, { method: "DELETE" });
+  },
 };

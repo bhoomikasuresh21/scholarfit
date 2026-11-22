@@ -936,6 +936,12 @@ export default function ProfilePage() {
                 >
                   Check my readiness →
                 </Link>
+                <Link
+                  href={`/applications?profile=${saved.id}`}
+                  className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                >
+                  Track my applications →
+                </Link>
                 <button
                   type="button"
                   onClick={reloadProfile}

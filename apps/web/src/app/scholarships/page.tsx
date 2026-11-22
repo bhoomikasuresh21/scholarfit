@@ -5,10 +5,8 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
 import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
-import {
-  DEADLINE_STYLES,
-  formatDeadline,
-} from "@/types/deadline";
+import type { Application } from "@/types/application";
+import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
 import {
   DIMENSIONS,
   STATUS_LABELS,
@@ -45,6 +43,8 @@ export default function ScholarshipsPage() {
   const [matches, setMatches] = useState<Record<string, MatchResult>>({});
   const [matching, setMatching] = useState(false);
   const [matchError, setMatchError] = useState<string | null>(null);
+  const [tracked, setTracked] = useState<Record<string, string>>({});
+  const [trackingId, setTrackingId] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -138,6 +138,38 @@ export default function ScholarshipsPage() {
       );
     } finally {
       setMatching(false);
+    }
+  }
+
+  async function trackScholarship(scholarship: Scholarship) {
+    const id = profileId.trim();
+    if (!id) {
+      setMatchError("Paste your profile ID first, then save a scholarship.");
+      return;
+    }
+    setTrackingId(scholarship.id);
+    setMatchError(null);
+    try {
+      await api.post<Application>(`/api/v1/profiles/${id}/applications`, {
+        scholarship_id: scholarship.id,
+      });
+      setTracked((current) => ({ ...current, [scholarship.id]: "Saved" }));
+      rememberProfileId(id);
+    } catch (problem) {
+      if (problem instanceof ApiError && problem.status === 409) {
+        setTracked((current) => ({
+          ...current,
+          [scholarship.id]: "Already tracked",
+        }));
+      } else {
+        setMatchError(
+          problem instanceof ApiError
+            ? problem.message
+            : "Could not save this scholarship to your tracker.",
+        );
+      }
+    } finally {
+      setTrackingId(null);
     }
   }
 
@@ -402,6 +434,27 @@ export default function ScholarshipsPage() {
                       {scholarship.rules.length} published rule
                       {scholarship.rules.length === 1 ? "" : "s"} recorded
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => void trackScholarship(scholarship)}
+                      disabled={
+                        trackingId === scholarship.id ||
+                        Boolean(tracked[scholarship.id])
+                      }
+                      className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-800 disabled:border-emerald-200 disabled:bg-emerald-50 disabled:text-emerald-700"
+                    >
+                      {trackingId === scholarship.id
+                        ? "Saving…"
+                        : (tracked[scholarship.id] ?? "Save to tracker")}
+                    </button>
+                    {tracked[scholarship.id] ? (
+                      <Link
+                        href={`/applications?profile=${encodeURIComponent(profileId)}`}
+                        className="text-xs font-medium text-emerald-700 hover:underline"
+                      >
+                        Open tracker →
+                      </Link>
+                    ) : null}
                   </div>
                 </article>
               );
