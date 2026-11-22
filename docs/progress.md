@@ -339,9 +339,14 @@ password exists only in host environment settings and the gitignored
 47 taxonomy categories were seeded. The six sourced records were imported with
 `verification_status=unverified`; an admin still needs to review them.
 
-Deployment prep added `apps/api/Dockerfile` and a root `render.yaml` describing a
-free managed API service. Vercel CLI login was started from `apps/web` so the
-web app can be deployed from `https://github.com/bhoomikasuresh21/scholarfit`.
+Deployment prep added `apps/api/Dockerfile` and a root `render.yaml`. The project
+was ultimately deployed entirely on Vercel: `apps/web` as a Next.js project and
+`apps/api` as a FastAPI Python Function (entrypoint declared in `pyproject.toml`).
+Live links: https://scholarfit-beige.vercel.app and
+https://scholarfit-api.vercel.app. The API first failed its database health check
+from Vercel because the direct Supabase host was unreachable; switching to the
+Supabase transaction pooler host on port 6543 fixed it. `GET /api/v1/health/db`
+now returns 200 from the deployed API.
 
 ## Session checkpoint (2026-11-22)
 

@@ -6,14 +6,27 @@ Chosen stack (student project, no custom domain yet):
 |---|---|---|
 | Web (`apps/web`) | **Vercel** | Use the free `*.vercel.app` URL during development. |
 | Database | **Neon** or **Supabase PostgreSQL** | Both offer a free tier. Keep the local Docker database for development. |
-| API (`apps/api`) | A small managed web service such as **Render** | Not a VPS. FastAPI cannot run as a plain static Vercel site, so it needs its own small web host. This can be changed later without touching the web app. |
+| API (`apps/api`) | **Vercel Python Function** (FastAPI) | Not a VPS. Vercel detects the FastAPI entrypoint declared in `apps/api/pyproject.toml` and runs it as a serverless function. `render.yaml`/Dockerfile remain available if the API is moved to Render later. |
 | Email | Optional; **Resend** later | No email is sent today. |
 | Domain | None yet | Use the free Vercel URL. |
 
-**No public link is published yet.** Accounts, ownership, admin roles, the
-audit trail and the sourcing workflow are in place. The first six sourced
-records have been imported from official portals and remain **unverified**
-until the owner reviews them in the admin verification queue.
+Accounts, ownership, admin roles, the audit trail and the sourcing workflow are
+in place. The first six sourced records have been imported from official portals
+and remain **unverified** until the owner reviews them in the admin verification
+queue.
+
+### Live deployment (2026-11-22)
+
+- Web: https://scholarfit-beige.vercel.app
+- API: https://scholarfit-api.vercel.app
+- API docs: https://scholarfit-api.vercel.app/docs
+- Database health: https://scholarfit-api.vercel.app/api/v1/health/db
+
+The API uses a Supabase **transaction pooler** URL with the dedicated
+`scholarfit_app` role. Direct host connections worked locally but not from
+Vercel; the pooler connection is verified from the deployed function. Do not
+add `statement_cache_size` to the URL string — SQLAlchemy passes it to asyncpg
+as text and the connection fails with a `TypeError`.
 
 ## 1. Database
 
