@@ -13,6 +13,20 @@ export interface Notification {
   link: string | null;
   due_at: string | null;
   read_at: string | null;
+  emailed_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationDelivery {
+  id: string;
+  notification_id: string;
+  recipient: string;
+  provider: string;
+  status: "sent" | "failed" | "skipped";
+  subject: string;
+  message_id: string | null;
+  error: string | null;
+  sent_at: string | null;
   created_at: string;
 }
 

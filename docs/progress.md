@@ -136,12 +136,14 @@
 
 - Admin review/verification of the first six sourced records (they are imported
   as unverified and show an "unverified" badge in discovery).
-- First administrator email (password set locally through env vars).
-- Legal/contact details and a document-upload decision (uploads intentionally
-  deferred; no certificate files are stored).
+- First administrator account (email supplied by the owner; password set
+  locally through `ADMIN_PASSWORD`, never committed).
+- Legal/contact: contact email supplied; legal notice remains a placeholder for
+  the college project. Document uploads intentionally deferred — no certificate
+  files are stored.
 - Deployment accounts: Vercel, Neon/Supabase, and an API host.
-- Email provider for reminder *delivery* (API key + sender address). In-app
-  reminders already work without email.
+- Email provider for reminder *delivery* (Resend API key + verified sender
+  domain). In-app reminders and the delivery log already work without it.
 - Public deployment is deliberately not done until accounts, real records and
   hosting are ready.
 
@@ -169,8 +171,10 @@
       external email delivery still needs a provider)
 - [x] Grounded AI assistant: verified-record retrieval, official citations,
       optional local Ollama with deterministic fallback, no eligibility verdicts
-- [ ] Admin verification workflow for student documents
-- [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
+- [x] Admin verification workflow for student documents and review page
+- [x] Readiness integration on scholarship cards (targeted checklist per scheme)
+- [x] Optional email delivery adapter with admin-triggered sends, delivery log,
+      and a safe no-op when no provider is configured
 
 ## First sourced batch (2026-11-22)
 
@@ -249,6 +253,23 @@ state, and remains owner-or-admin protected. Every discovery card now links to
 the targeted checklist. This is guidance, not an official document list.
 Full suite: 116 tests passing; ruff, TypeScript and production build clean.
 
+## Optional email delivery (2026-11-22)
+
+Admins can now send a stored reminder by email from
+http://localhost:3000/admin/notifications and review every attempt in the
+delivery log. Email is off by default (`EMAIL_PROVIDER=none`): the attempt is
+still logged as `skipped`, and the private in-app reminder remains unchanged.
+When Resend is configured with a verified sender, the same button sends a real
+message and stores only the provider status/message ID — never the API key.
+
+API endpoints (admin only):
+
+- `POST /api/v1/admin/notifications/{id}/deliver`
+- `GET /api/v1/admin/notifications/deliveries?limit=100`
+
+Full suite: 121 tests passing; ruff, TypeScript and production build clean.
+Live smoke confirmed `skipped` delivery logging with no provider configured.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -269,6 +290,7 @@ Full suite: 116 tests passing; ruff, TypeScript and production build clean.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: saved scholarships and email delivery; scholarship
-  record verification, admin document review and targeted per-scholarship
-  checklists are already implemented.
+- Suggested next slice: combination checker, renewal assistant, comparison view,
+  then hosting/deployment. Saved scholarships (tracker), email delivery adapter,
+  scholarship record verification, admin document review and targeted
+  per-scholarship checklists are already implemented.

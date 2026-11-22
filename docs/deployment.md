@@ -41,6 +41,10 @@ Set these environment variables on the API service:
 | `ENVIRONMENT` | `production` | Makes session cookies `Secure`. |
 | `DATABASE_URL` | Neon/Supabase URL above | Database connection. |
 | `EXTRA_OFFICIAL_DOMAINS` | `example.org` | Optional extra official scholarship source domains. |
+| `EMAIL_PROVIDER` | `none` or `resend` | `none` keeps reminders in-app; `resend` enables admin-triggered email. |
+| `EMAIL_FROM` | `ScholarFit <notifications@your-verified-domain>` | Verified sender address (Resend). |
+| `RESEND_API_KEY` | Secret from Resend | Never commit; store in host secret settings only. |
+| `PUBLIC_APP_URL` | `https://your-app.vercel.app` | Absolute base URL used in reminder email links. |
 
 Start command:
 
@@ -54,7 +58,7 @@ Create the first admin **after** the owner supplies an email. Run it as a one-of
 command on the host, with the password only in that host's secret settings:
 
 ```bash
-ADMIN_EMAIL=owner@example.edu.in ADMIN_PASSWORD=... python -m app.db.seed_users
+ADMIN_EMAIL=Bhoomikasuresh573@gmail.com ADMIN_PASSWORD=... python -m app.db.seed_users
 ```
 
 The password is hashed with scrypt and never printed or stored in the repo.
@@ -68,7 +72,7 @@ Import the repo with root directory `apps/web` and framework preset Next.js.
 | `API_PROXY_TARGET` | `https://scholarfit-api.onrender.com` | Server-side rewrite target for `/api/v1/*`. |
 | `NEXT_PUBLIC_SITE_NAME` | `ScholarFit` | Public name. |
 | `NEXT_PUBLIC_INSTITUTION_NAME` | College / department | Shown in the footer. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | `contact@example.edu.in` | Shown in footer and legal page. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `Bhoomikasuresh573@gmail.com` | Shown in footer and legal page. |
 | `NEXT_PUBLIC_LEGAL_NOTICE` | Short disclaimer | Shown in footer and legal page. |
 
 The browser only calls the Vercel origin; Next.js rewrites `/api/v1/*` to the

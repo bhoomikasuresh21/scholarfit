@@ -78,6 +78,12 @@ export function SessionBar() {
               >
                 Doc review
               </Link>
+              <Link
+                href="/admin/notifications"
+                className="font-medium text-amber-700 transition hover:text-amber-800"
+              >
+                Email log
+              </Link>
             </>
           ) : null}
         </nav>

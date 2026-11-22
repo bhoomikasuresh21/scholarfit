@@ -19,5 +19,13 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 20.0
     assistant_context_limit: int = 5
 
+    # Optional email delivery. "none" keeps reminders in-app only. Resend is
+    # supported without adding a Python SDK; the key is read from the environment
+    # and is never logged or returned by an API.
+    email_provider: str = "none"
+    email_from: str = "ScholarFit <notifications@example.invalid>"
+    resend_api_key: str = ""
+    public_app_url: str = "http://localhost:3000"
+
 
 settings = Settings()

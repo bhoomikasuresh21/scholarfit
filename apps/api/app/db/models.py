@@ -363,6 +363,39 @@ class Notification(Base):
     read_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    emailed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class NotificationDelivery(Base):
+    """One admin-triggered email attempt for an in-app reminder.
+
+    Provider responses are stored without credentials. This log answers "was
+    the reminder actually delivered?" without pretending an in-app reminder
+    is an official notice.
+    """
+
+    __tablename__ = "notification_deliveries"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    notification_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("notifications.id", ondelete="CASCADE"),
+        index=True,
+    )
+    recipient: Mapped[str] = mapped_column(String(320))
+    provider: Mapped[str] = mapped_column(String(30))
+    status: Mapped[str] = mapped_column(String(20))
+    subject: Mapped[str] = mapped_column(String(200))
+    message_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
