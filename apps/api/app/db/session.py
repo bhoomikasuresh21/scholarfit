@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 
 from sqlalchemy import text
@@ -21,6 +22,7 @@ async def database_is_available() -> bool:
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001 - a health check must report failure, never crash
+    except Exception as exc:  # noqa: BLE001 - a health check must report failure, never crash
+        logging.getLogger(__name__).exception("DB health check failed: %s", type(exc).__name__)
         return False
     return True
