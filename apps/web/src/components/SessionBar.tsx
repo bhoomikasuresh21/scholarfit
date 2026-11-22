@@ -13,6 +13,7 @@ const studentLinks = [
   { href: "/readiness", label: "Readiness" },
   { href: "/applications", label: "Applications" },
   { href: "/notifications", label: "Reminders" },
+  { href: "/assistant", label: "Assistant" },
 ];
 
 export function SessionBar() {

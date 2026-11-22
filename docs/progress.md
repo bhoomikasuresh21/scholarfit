@@ -124,7 +124,9 @@
   public link; the current API runs locally.
 - Email: optional until Resend is configured for reminders and password reset.
 - AI: local Ollama during development; no paid GPU host at this stage. The
-  assistant/RAG module is not built yet, so nothing existing is being replaced.
+  assistant is grounded only in verified records, cites official URLs and never
+  decides eligibility. It falls back to a deterministic, cited answer when
+  Ollama is unavailable.
 - Legal/contact: configurable placeholders for this college/student project;
   real details later.
 - Admin: the first administrator's email will be supplied by the project owner.
@@ -165,6 +167,8 @@
       is a later adapter)
 - [x] Notification schedule and delivery log (in-app refresh + read state;
       external email delivery still needs a provider)
+- [x] Grounded AI assistant: verified-record retrieval, official citations,
+      optional local Ollama with deterministic fallback, no eligibility verdicts
 - [ ] Admin verification workflow for student documents
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
 
@@ -209,6 +213,20 @@ API endpoints (all require a signed-in owner or an admin):
 
 This is guidance, not an official notice. No email is sent until a provider is
 configured.
+
+## Grounded AI assistant (2026-11-22)
+
+Available at http://localhost:3000/assistant. It retrieves only scholarships
+that an administrator has verified, builds a context from their published rules,
+and asks a locally running Ollama model to explain them with official citations.
+If Ollama is not running, the API returns a deterministic extractive answer from
+the same verified records. The system prompt forbids an eligibility verdict, and
+the response always includes a "not an official decision" disclaimer. Unverified
+and rejected records are never used as context.
+
+Environment settings (see `.env.example`): `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
+`OLLAMA_TIMEOUT_SECONDS`, `ASSISTANT_CONTEXT_LIMIT`. A verified record is required
+before the assistant can say anything about a specific scheme.
 
 ## Session checkpoint (2026-11-22)
 
