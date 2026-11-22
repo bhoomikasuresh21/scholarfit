@@ -64,12 +64,20 @@ export function SessionBar() {
             </Link>
           ))}
           {user?.role === "admin" ? (
-            <Link
-              href="/admin/classifications"
-              className="font-medium text-amber-700 transition hover:text-amber-800"
-            >
-              Admin
-            </Link>
+            <>
+              <Link
+                href="/admin/classifications"
+                className="font-medium text-amber-700 transition hover:text-amber-800"
+              >
+                Admin
+              </Link>
+              <Link
+                href="/admin/documents"
+                className="font-medium text-amber-700 transition hover:text-amber-800"
+              >
+                Doc review
+              </Link>
+            </>
           ) : null}
         </nav>
 

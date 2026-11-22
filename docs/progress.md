@@ -228,6 +228,17 @@ Environment settings (see `.env.example`): `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
 `OLLAMA_TIMEOUT_SECONDS`, `ASSISTANT_CONTEXT_LIMIT`. A verified record is required
 before the assistant can say anything about a specific scheme.
 
+## Admin document review (2026-11-22)
+
+Admins can now find profiles and verify claimed documents at
+http://localhost:3000/admin/documents. The page uses a new admin-only
+`GET /api/v1/admin/profiles` summary (no credentials) and the existing
+`POST /api/v1/admin/profiles/{id}/documents/{doc_type}/verify` endpoint. The
+reviewer name is stored with the verification and shown in the checklist.
+Students still cannot verify their own documents, and no certificate files are
+uploaded. Full suite: 113 tests passing; ruff, TypeScript and production build
+clean.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -248,5 +259,6 @@ before the assistant can say anything about a specific scheme.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: saved scholarships and reminders, then the admin
-  verification workflow and the first real sourced records.
+- Suggested next slice: targeted per-scholarship checklists, then saved
+  scholarships and email delivery; scholarship record verification and admin
+  document review are already implemented.

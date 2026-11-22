@@ -16,6 +16,7 @@ from app.db.models import StudentDocument as StudentDocumentRecord
 from app.db.models import StudentProfile, User
 from app.db.session import get_db
 from app.domain.documents import DOCUMENTS
+from app.schemas.admin import AdminProfileSummary
 from app.schemas.document import (
     ChecklistItem,
     DocumentChecklist,
@@ -48,6 +49,18 @@ async def _checklist_item(
         status_code=422,
         detail="Document is not part of this profile's checklist",
     )
+
+
+@admin_router.get("", response_model=list[AdminProfileSummary])
+async def list_profiles_for_review(
+    db: DbSession, admin: AdminUser
+) -> list[AdminProfileSummary]:
+    """Admins need a way to find profiles before they can verify documents."""
+
+    rows = await db.scalars(
+        select(StudentProfile).order_by(StudentProfile.created_at.desc()).limit(200)
+    )
+    return list(rows)
 
 
 @router.get("/{profile_id}/documents", response_model=DocumentChecklist)
