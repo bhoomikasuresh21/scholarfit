@@ -415,7 +415,7 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="text-sm text-emerald-700 hover:underline">
-          â† Back to home
+          ← Back to home
         </Link>
 
         <div className="mt-6">
@@ -426,7 +426,7 @@ export default function ProfilePage() {
             Student profile
           </h1>
           <p className="mt-2 max-w-2xl text-slate-600">
-            Tell ScholarFit a little about yourself. These are your own claims â€”
+            Tell ScholarFit a little about yourself. These are your own claims —
             they are used to explain eligibility, not as proof of anything. Every
             extra question is optional, and we never ask for Aadhaar, bank
             details, or certificate files.
@@ -445,11 +445,11 @@ export default function ProfilePage() {
             </div>
             <p className="mt-1 text-xs text-slate-500">
               Completeness is not eligibility. More answers simply let ScholarFit
-              evaluate more criteria instead of saying â€œmissing informationâ€.
+              evaluate more criteria instead of saying “missing information”.
             </p>
             {loadingProfile ? (
               <p className="mt-2 text-xs font-medium text-emerald-700">
-                Loading your saved profileâ€¦
+                Loading your saved profile…
               </p>
             ) : null}
           </div>
@@ -459,7 +459,7 @@ export default function ProfilePage() {
           <form onSubmit={saveProfile} className="space-y-5">
             <Section
               title="Basic details"
-              step="1 Â· Basic"
+              step="1 · Basic"
               why="Used to identify your profile and your home state. Your email is never shown publicly."
             >
               <div className="sm:col-span-2">
@@ -533,7 +533,7 @@ export default function ProfilePage() {
 
             <Section
               title="Education"
-              step="2 Â· Education"
+              step="2 · Education"
               why="Many schemes are limited by education level, course, and institution type."
             >
               <div>
@@ -633,12 +633,12 @@ export default function ProfilePage() {
 
             <Section
               title="Financial"
-              step="3 Â· Financial"
-              why="Most schemes publish an income ceiling. An income certificate is a claim here â€” it is not proof."
+              step="3 · Financial"
+              why="Most schemes publish an income ceiling. An income certificate is a claim here — it is not proof."
             >
               <div>
                 <label className={labelClass} htmlFor="annual_family_income">
-                  Annual family income (â‚¹)
+                  Annual family income (₹)
                 </label>
                 <input
                   id="annual_family_income"
@@ -681,7 +681,7 @@ export default function ProfilePage() {
 
             <Section
               title="Social category"
-              step="4 Â· Social"
+              step="4 · Social"
               why="Reservation and welfare schemes use published category definitions. You can leave any answer blank."
             >
               <div>
@@ -694,7 +694,7 @@ export default function ProfilePage() {
                   value={form.category}
                   onChange={(event) => update("category", event.target.value)}
                 >
-                  <option value="">Selectâ€¦</option>
+                  <option value="">Select…</option>
                   <option value="General">General</option>
                   <option value="OBC">OBC</option>
                   <option value="SC">SC</option>
@@ -712,7 +712,7 @@ export default function ProfilePage() {
                   value={form.gender}
                   onChange={(event) => update("gender", event.target.value)}
                 >
-                  <option value="">Selectâ€¦</option>
+                  <option value="">Select…</option>
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
                   <option value="Other">Other</option>
@@ -734,7 +734,7 @@ export default function ProfilePage() {
 
             <Section
               title="Disability"
-              step="5 Â· Disability"
+              step="5 · Disability"
               why="Only asked so schemes with disability criteria can be checked. No medical documents are stored."
             >
               <TriState
@@ -785,7 +785,7 @@ export default function ProfilePage() {
 
             <Section
               title="Family circumstances"
-              step="6 Â· Family"
+              step="6 · Family"
               why="These are separate questions on purpose. Single child, only girl child, and single parent are different criteria in published schemes."
             >
               <TriState
@@ -816,7 +816,7 @@ export default function ProfilePage() {
                       update("single_parent_situation", event.target.value)
                     }
                   >
-                    <option value="">Selectâ€¦</option>
+                    <option value="">Select…</option>
                     <option value="parent_widowed">Parent widowed</option>
                     <option value="parent_divorced_separated">
                       Parent divorced or separated
@@ -861,7 +861,7 @@ export default function ProfilePage() {
 
             <Section
               title="Additional context"
-              step="7 Â· Additional"
+              step="7 · Additional"
               why="Free text for circumstances that published rules may mention. Scheme-specific wording is checked against the official source."
             >
               <div className="sm:col-span-2">
@@ -904,7 +904,7 @@ export default function ProfilePage() {
               className="w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
             >
               {status === "saving"
-                ? "Savingâ€¦"
+                ? "Saving…"
                 : saved
                   ? "Update profile"
                   : "Save profile"}
@@ -915,25 +915,25 @@ export default function ProfilePage() {
             {status === "success" && saved ? (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
                 <h2 className="text-lg font-semibold text-emerald-900">
-                  Profile saved âœ“
+                  Profile saved ✓
                 </h2>
                 <p className="mt-2 break-all text-sm text-emerald-800">
                   ID: {saved.id}
                 </p>
                 <p className="mt-1 text-sm text-emerald-800">
-                  {saved.full_name} â€” {saved.email}
+                  {saved.full_name} — {saved.email}
                 </p>
                 <Link
                   href={`/scholarships?profile=${saved.id}`}
                   className="mt-4 block rounded-lg bg-emerald-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-800"
                 >
-                  Find my matches â†’
+                  Find my matches →
                 </Link>
                 <Link
                   href={`/readiness?profile=${saved.id}`}
                   className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
                 >
-                  Check my readiness â†’
+                  Check my readiness →
                 </Link>
                 <button
                   type="button"
@@ -994,7 +994,7 @@ export default function ProfilePage() {
                   disabled={status === "saving"}
                   className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                 >
-                  {status === "saving" ? "Openingâ€¦" : "Open profile"}
+                  {status === "saving" ? "Opening…" : "Open profile"}
                 </button>
               </form>
             </div>
