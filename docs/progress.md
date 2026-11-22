@@ -348,6 +348,17 @@ from Vercel because the direct Supabase host was unreachable; switching to the
 Supabase transaction pooler host on port 6543 fixed it. `GET /api/v1/health/db`
 now returns 200 from the deployed API.
 
+A later live trial exposed a second pooler issue: pages that ran parameterised
+queries (for example the public scholarships list) failed with 500 because
+asyncpg prepared statements are not supported by Supavisor transaction pooling.
+The engine now passes `connect_args={"statement_cache_size": 0}` instead of
+putting the option in the URL string, with a regression test in
+`tests/test_session_config.py`. After redeploying, all 14 web pages were
+opened in a signed-in headless browser with no console errors, and the API
+smoke covering auth, classifications, scholarships, admin queues, documents,
+deadlines, applications, renewals, reminders, combinations and the assistant
+all returned 200.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
