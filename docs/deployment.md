@@ -24,9 +24,12 @@ queue.
 
 The API uses a Supabase **transaction pooler** URL with the dedicated
 `scholarfit_app` role. Direct host connections worked locally but not from
-Vercel; the pooler connection is verified from the deployed function. Do not
-add `statement_cache_size` to the URL string — SQLAlchemy passes it to asyncpg
-as text and the connection fails with a `TypeError`.
+Vercel, so the pooler is required in production. The app disables asyncpg's
+prepared-statement cache through `connect_args={"statement_cache_size": 0}`
+because transaction poolers cannot keep a prepared statement bound to one
+server connection. Do **not** add `statement_cache_size` to the URL string —
+SQLAlchemy passes URL query values to asyncpg as text, which fails with a
+`TypeError`.
 
 ## 1. Database
 
@@ -37,9 +40,9 @@ as text and the connection fails with a `TypeError`.
    postgresql+asyncpg://USER:PASSWORD@HOST:5432/DATABASE?ssl=require
    ```
 
-   For asyncpg, use `ssl=require`, not `sslmode=require`. Direct Supabase hosts
-   work for both migrations and the app; a pooler URL can be used later if
-   connection limits become a problem.
+   For asyncpg, use `ssl=require`, not `sslmode=require`. Use the **pooled** host
+   and port for the deployed API (for example Supavisor on port 6543). The
+   direct host works for local migrations but is not reliable from Vercel.
 
 3. Keep the password in the host's secret/environment settings. Never commit it.
 4. Run migrations once from the API environment:

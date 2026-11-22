@@ -5,8 +5,25 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import settings
 
+
+def asyncpg_connect_args() -> dict[str, object]:
+    """Return asyncpg options that work with hosted transaction poolers.
+
+    Supabase's Supavisor (and PgBouncer in transaction mode) cannot keep a
+    prepared statement on one server connection, so asyncpg caching must be
+    disabled. Passing this through ``connect_args`` is the supported way;
+    putting it in the URL query string makes asyncpg treat it as a string.
+    """
+    return {"statement_cache_size": 0}
+
+
 # Engine is lazy: no connection is opened until a query is actually executed.
-engine = create_async_engine(settings.database_url, echo=False)
+engine = create_async_engine(
+    settings.database_url,
+    echo=False,
+    connect_args=asyncpg_connect_args(),
+    pool_pre_ping=True,
+)
 SessionLocal = async_sessionmaker(bind=engine, expire_on_commit=False)
 
 
