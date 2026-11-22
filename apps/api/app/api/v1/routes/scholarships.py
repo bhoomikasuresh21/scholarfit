@@ -9,7 +9,12 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import record_audit, require_admin
+from app.core.auth import (
+    get_current_user,
+    get_profile_for_user,
+    record_audit,
+    require_admin,
+)
 from app.db.models import (
     ClassificationCategory,
     Scholarship,
@@ -19,17 +24,20 @@ from app.db.models import (
 )
 from app.db.session import get_db
 from app.domain.deadlines import evaluate_deadline
+from app.schemas.document import TargetedChecklist
 from app.schemas.scholarship import (
     ScholarshipCreate,
     ScholarshipRead,
     ScholarshipReview,
 )
 from app.services.matching import apply_filters
+from app.services.readiness import targeted_checklist
 
 router = APIRouter(prefix="/scholarships", tags=["scholarships"])
 admin_router = APIRouter(prefix="/admin/scholarships", tags=["admin"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 AdminUser = Annotated[User, Depends(require_admin)]
 
 DIMENSIONS = (
@@ -123,6 +131,42 @@ async def get_scholarship(slug: str, db: DbSession) -> ScholarshipRead:
             status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
         )
     return await build_read(db, scholarship)
+
+
+@router.get("/{slug}/checklist", response_model=TargetedChecklist)
+async def scholarship_checklist(
+    slug: str, profile_id: UUID, db: DbSession, user: CurrentUser
+) -> TargetedChecklist:
+    """Documents suggested by one scholarship's published rules."""
+
+    scholarship = await db.scalar(select(Scholarship).where(Scholarship.slug == slug))
+    if scholarship is None or scholarship.verification_status == "rejected":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
+        )
+    profile = await get_profile_for_user(db, profile_id, user)
+    rules = await db.scalars(
+        select(ScholarshipRule)
+        .where(ScholarshipRule.scholarship_id == scholarship.id)
+        .order_by(ScholarshipRule.created_at)
+    )
+    checklist = await targeted_checklist(db, profile, (rule.field for rule in rules))
+    if checklist.checklist:
+        explanation = (
+            "These documents are suggested by the published rules recorded for "
+            "this scholarship. This is guidance, not an official checklist."
+        )
+    else:
+        explanation = (
+            "No published rule in this record maps to a document. Check the "
+            "official portal for the exact application checklist."
+        )
+    return TargetedChecklist(
+        **checklist.model_dump(),
+        scholarship_slug=scholarship.slug,
+        scholarship_title=scholarship.title,
+        explanation=explanation,
+    )
 
 
 @admin_router.get("", response_model=list[ScholarshipRead])

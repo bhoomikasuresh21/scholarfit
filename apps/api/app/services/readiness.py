@@ -1,6 +1,6 @@
 """Document checklists and readiness summaries built from stored data."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -13,10 +13,12 @@ from app.db.models import StudentProfile
 from app.domain.documents import (
     DOCUMENT_DISCLAIMER,
     DOCUMENTS,
+    documents_for_rules,
     requirements_for_profile,
 )
 from app.domain.readiness import compute_readiness
 from app.domain.readiness.models import (
+    DocumentRequirement,
     ReadinessInput,
     ReadinessResult,
     StudentDocument,
@@ -100,10 +102,17 @@ async def load_documents(
 
 
 def build_checklist(
-    profile: StudentProfile, rows: Sequence[StudentDocumentRecord]
+    profile: StudentProfile,
+    rows: Sequence[StudentDocumentRecord],
+    requirements: Sequence[DocumentRequirement] | None = None,
 ) -> DocumentChecklist:
-    """Combine profile-driven requirements with the student's claims."""
-    requirements = requirements_for_profile(profile_mapping(profile))
+    """Combine requirements with the student's claims.
+
+    By default requirements come from the profile. A targeted checklist can
+    pass the documents derived from a scholarship's published rules instead.
+    """
+    if requirements is None:
+        requirements = requirements_for_profile(profile_mapping(profile))
     by_type = {row.doc_type: row for row in rows}
 
     items: list[ChecklistItem] = []
@@ -156,6 +165,16 @@ async def documents_for_profile(
 ) -> DocumentChecklist:
     rows = await load_documents(db, profile.id)
     return build_checklist(profile, rows)
+
+
+async def targeted_checklist(
+    db: AsyncSession, profile: StudentProfile, rule_fields: Iterable[str]
+) -> DocumentChecklist:
+    """Checklist for one scholarship, derived only from its published rules."""
+
+    requirements = documents_for_rules(rule_fields)
+    rows = await load_documents(db, profile.id)
+    return build_checklist(profile, rows, requirements)
 
 
 async def readiness_for_profile(

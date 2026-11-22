@@ -10,6 +10,7 @@ import type { AuthUser } from "@/types/auth";
 const studentLinks = [
   { href: "/profile", label: "Profile" },
   { href: "/scholarships", label: "Scholarships" },
+  { href: "/checklists", label: "Checklists" },
   { href: "/readiness", label: "Readiness" },
   { href: "/applications", label: "Applications" },
   { href: "/notifications", label: "Reminders" },

@@ -239,6 +239,16 @@ Students still cannot verify their own documents, and no certificate files are
 uploaded. Full suite: 113 tests passing; ruff, TypeScript and production build
 clean.
 
+## Targeted scholarship checklists (2026-11-22)
+
+At http://localhost:3000/checklists a student can choose a scholarship and a
+saved profile to see only the documents suggested by that scheme's published
+rules. `GET /api/v1/scholarships/{slug}/checklist?profile_id=...` maps rule
+fields to document codes, reuses the student's existing claims and verification
+state, and remains owner-or-admin protected. Every discovery card now links to
+the targeted checklist. This is guidance, not an official document list.
+Full suite: 116 tests passing; ruff, TypeScript and production build clean.
+
 ## Session checkpoint (2026-11-22)
 
 - Latest commit: check `git log -1 --oneline` (this file is not authoritative for HEAD).
@@ -259,6 +269,6 @@ clean.
   http://localhost:8000/api/v1/health/db.
 - Reminder: use `apps/api\.venv\Scripts\python.exe` for pytest/ruff, not bare
   `python`. Tests require the long-lived session-scoped `TestClient` fixture.
-- Suggested next slice: targeted per-scholarship checklists, then saved
-  scholarships and email delivery; scholarship record verification and admin
-  document review are already implemented.
+- Suggested next slice: saved scholarships and email delivery; scholarship
+  record verification, admin document review and targeted per-scholarship
+  checklists are already implemented.

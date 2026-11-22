@@ -44,3 +44,11 @@ class DocumentChecklist(BaseModel):
     unverified: list[str]
     verified: list[str]
     disclaimer: str
+
+
+class TargetedChecklist(DocumentChecklist):
+    """Checklist suggested by one scholarship's published rules."""
+
+    scholarship_slug: str
+    scholarship_title: str
+    explanation: str

@@ -5,6 +5,7 @@ from .catalog import (
     DOCUMENTS,
     DocumentDefinition,
     document_label,
+    documents_for_rules,
     requirements_for_profile,
 )
 
@@ -13,5 +14,6 @@ __all__ = [
     "DOCUMENT_DISCLAIMER",
     "DocumentDefinition",
     "document_label",
+    "documents_for_rules",
     "requirements_for_profile",
 ]

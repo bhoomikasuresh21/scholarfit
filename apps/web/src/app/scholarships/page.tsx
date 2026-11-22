@@ -434,6 +434,12 @@ export default function ScholarshipsPage() {
                       {scholarship.rules.length} published rule
                       {scholarship.rules.length === 1 ? "" : "s"} recorded
                     </span>
+                    <Link
+                      href={`/checklists?profile=${encodeURIComponent(profileId)}&slug=${encodeURIComponent(scholarship.slug)}`}
+                      className="ml-auto text-xs font-medium text-emerald-700 hover:underline"
+                    >
+                      Documents needed →
+                    </Link>
                     <button
                       type="button"
                       onClick={() => void trackScholarship(scholarship)}
