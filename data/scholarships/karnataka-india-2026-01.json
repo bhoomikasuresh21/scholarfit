@@ -1,0 +1,264 @@
+[
+  {
+    "title": "SC Post Matric Scholarship (GoI) — Karnataka",
+    "slug": "sc-post-matric-scholarship-goi-karnataka",
+    "description": "Government of India post-matric scholarship for Scheduled Caste students, applied through Karnataka's State Scholarship Portal for FY 2026-27. Published criteria include SC category and family income below Rs 2.5 lakh.",
+    "official_url": "https://ssp.karnataka.gov.in/ssp_post_home/",
+    "source_name": "Karnataka State Scholarship Portal (SSP), Social Welfare Department",
+    "source_reference": "Postmatric (Class 11+) schemes list and Social Welfare Department last date, Financial Year 2026-27",
+    "application_deadline": "2027-01-31",
+    "deadline_notes": "The SSP post-matric page publishes 31/01/2027 as the last date for Social Welfare Department schemes for FY 2026-27. Confirm on the official portal before applying.",
+    "categories": [
+      { "dimension": "provider", "code": "karnataka_government" },
+      { "dimension": "scholarship_type", "code": "welfare_based" },
+      { "dimension": "student_group", "code": "sc" },
+      { "dimension": "geographic_coverage", "code": "karnataka_state" },
+      { "dimension": "education_level", "code": "post_matric" }
+    ],
+    "rules": [
+      {
+        "field": "category",
+        "operator": "equals",
+        "value": "SC",
+        "required": true,
+        "source": "SSP post-matric schemes list: SC Post Matric Scholarship (GoI) for Scheduled Caste students."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than_or_equal",
+        "value": 250000,
+        "required": true,
+        "source": "SSP RTI 4(1)(b) document: fee reimbursement / post-matric assistance for SC students with family income below 2.5 lakh."
+      },
+      {
+        "field": "state",
+        "operator": "equals",
+        "value": "Karnataka",
+        "required": true,
+        "source": "SSP is the Government of Karnataka scholarship portal; the applicable state is the student's own state."
+      }
+    ]
+  },
+  {
+    "title": "Pre-Matric Scholarship for SC Students (Classes 1–8) — Karnataka",
+    "slug": "pre-matric-sc-classes-1-to-8-karnataka",
+    "description": "Karnataka SSP scheme for Scheduled Caste students studying in classes 1 to 8 whose family income is less than Rs 6 lakh.",
+    "official_url": "https://ssp.karnataka.gov.in/ssp_home/homepage",
+    "source_name": "Karnataka State Scholarship Portal (SSP), Social Welfare Department",
+    "source_reference": "Homepage pre-matric scheme list: Scheduled Caste students in classes 1 to 8 with family income less than 6 lakhs",
+    "application_deadline": null,
+    "deadline_notes": "No separate published closing date was captured for this pre-matric scheme. Check the official SSP portal for the current notification.",
+    "categories": [
+      { "dimension": "provider", "code": "karnataka_government" },
+      { "dimension": "scholarship_type", "code": "welfare_based" },
+      { "dimension": "student_group", "code": "sc" },
+      { "dimension": "geographic_coverage", "code": "karnataka_state" },
+      { "dimension": "education_level", "code": "pre_matric" }
+    ],
+    "rules": [
+      {
+        "field": "category",
+        "operator": "equals",
+        "value": "SC",
+        "required": true,
+        "source": "SSP homepage: Pre-Matric Scholarship for Scheduled Caste students studying in classes 1 to 8."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than",
+        "value": 600000,
+        "required": true,
+        "source": "SSP homepage: family income is less than 6 lakhs for classes 1 to 8."
+      },
+      {
+        "field": "education_level",
+        "operator": "equals",
+        "value": "pre_matric",
+        "required": true,
+        "source": "SSP homepage: scheme is for pre-matric students in classes 1 to 8."
+      },
+      {
+        "field": "state",
+        "operator": "equals",
+        "value": "Karnataka",
+        "required": true,
+        "source": "Government of Karnataka State Scholarship Portal applies to students of this state."
+      }
+    ]
+  },
+  {
+    "title": "AICTE Saksham Scholarship — Differently Abled Students",
+    "slug": "aicte-saksham-scholarship-differently-abled",
+    "description": "AICTE scholarship for differently abled students in AICTE-approved degree or diploma programmes, with at least 40% disability and family income below Rs 8 lakh.",
+    "official_url": "https://www.aicte-india.org/sites/default/files/FAQPRASAK.pdf",
+    "source_name": "All India Council for Technical Education (AICTE)",
+    "source_reference": "Saksham Scholarship Scheme — Frequently Asked Questions, Q1 eligibility criteria",
+    "application_deadline": null,
+    "deadline_notes": "Applications are made on the National Scholarship Portal after AICTE publishes the annual notice. No fixed date is stated in the FAQ.",
+    "categories": [
+      { "dimension": "provider", "code": "aicte" },
+      { "dimension": "scholarship_type", "code": "financial_assistance" },
+      { "dimension": "student_group", "code": "pwd" },
+      { "dimension": "geographic_coverage", "code": "all_india" },
+      { "dimension": "education_level", "code": "undergraduate" },
+      { "dimension": "education_level", "code": "diploma" }
+    ],
+    "rules": [
+      {
+        "field": "pwd_status",
+        "operator": "equals",
+        "value": true,
+        "required": true,
+        "source": "AICTE Saksham FAQ Q1: Differently Abled Students having equal or more than 40% disability."
+      },
+      {
+        "field": "disability_percentage",
+        "operator": "greater_than_or_equal",
+        "value": 40,
+        "required": true,
+        "source": "AICTE Saksham FAQ Q1: equal or more than 40% disability (both degree and diploma)."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than",
+        "value": 800000,
+        "required": true,
+        "source": "AICTE Saksham FAQ Q1: family income should be less than Rs 8 lakhs per annum."
+      },
+      {
+        "field": "education_level",
+        "operator": "in",
+        "value": ["undergraduate", "diploma"],
+        "required": true,
+        "source": "AICTE Saksham FAQ Q1: students admitted in UG Degree Level or Diploma Level programmes in AICTE-approved institutions."
+      }
+    ]
+  },
+  {
+    "title": "Post-Matric Scholarship for Minority Communities — NSP",
+    "slug": "post-matric-scholarship-minority-communities-nsp",
+    "description": "Ministry of Minority Affairs post-matric scholarship for students from notified minority communities, requiring at least 50% marks in the previous final examination and annual family income not exceeding Rs 2 lakh.",
+    "official_url": "https://scholarships.gov.in/public/schemeGuidelines/MoMA_Post_Matric_2018-20.pdf",
+    "source_name": "Ministry of Minority Affairs, Government of India / National Scholarship Portal",
+    "source_reference": "Scheme of Post-Matric Scholarship for Students Belonging to the Minority Communities, section 4 Eligibility",
+    "application_deadline": null,
+    "deadline_notes": "The scheme guidelines do not publish a single fixed closing date. Apply on the National Scholarship Portal for the current academic year.",
+    "categories": [
+      { "dimension": "provider", "code": "central_government" },
+      { "dimension": "scholarship_type", "code": "means_based" },
+      { "dimension": "student_group", "code": "minority" },
+      { "dimension": "geographic_coverage", "code": "all_india" },
+      { "dimension": "education_level", "code": "post_matric" }
+    ],
+    "rules": [
+      {
+        "field": "minority_status",
+        "operator": "equals",
+        "value": true,
+        "required": true,
+        "source": "MoMA guidelines section 11: six notified minority communities — Muslim, Sikh, Christian, Buddhist, Jain and Zoroastrian (Parsi)."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than_or_equal",
+        "value": 200000,
+        "required": true,
+        "source": "MoMA guidelines section 4 Eligibility: annual income of parents/guardians does not exceed Rs 2.00 lakh."
+      },
+      {
+        "field": "marks_cgpa",
+        "operator": "greater_than_or_equal",
+        "value": 50,
+        "required": true,
+        "source": "MoMA guidelines section 4 Eligibility: secured not less than 50% marks in the previous final examination. Enter percentage marks in the Marks/CGPA field."
+      },
+      {
+        "field": "education_level",
+        "operator": "equals",
+        "value": "post_matric",
+        "required": true,
+        "source": "MoMA guidelines section 3 Scope: studies in classes XI and XII, higher secondary, college, university or technical/vocational courses at that level."
+      }
+    ]
+  },
+  {
+    "title": "Centrally Sponsored Post-Matric Scholarship for OBC, EBC and DNT Students",
+    "slug": "post-matric-obc-ebc-dnt-nsp",
+    "description": "Central government post-matric scholarship for OBC, EBC and DNT students studying in recognised institutions in India, with parental income not exceeding Rs 2.5 lakh.",
+    "official_url": "https://scholarships.gov.in/public/schemeGuidelines/POST_MATRIC_OBC_GUIDELINES.pdf",
+    "source_name": "Department of Social Justice & Empowerment, Government of India / National Scholarship Portal",
+    "source_reference": "Centrally Sponsored Scheme of Post-Matric Scholarship for OBC, EBC and DNT Students, sections 2 and 5",
+    "application_deadline": null,
+    "deadline_notes": "No single fixed date is published in the guidelines. Check the National Scholarship Portal for the current academic year's schedule.",
+    "categories": [
+      { "dimension": "provider", "code": "central_government" },
+      { "dimension": "scholarship_type", "code": "means_based" },
+      { "dimension": "student_group", "code": "obc_backward_classes" },
+      { "dimension": "geographic_coverage", "code": "all_india" },
+      { "dimension": "education_level", "code": "post_matric" }
+    ],
+    "rules": [
+      {
+        "field": "category",
+        "operator": "equals",
+        "value": "OBC",
+        "required": true,
+        "source": "OBC guidelines section 5(i)-(iii): scholarships open to Indian nationals belonging to OBCs, EBCs and DNTs. The profile category value OBC is used here."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than_or_equal",
+        "value": 250000,
+        "required": true,
+        "source": "OBC guidelines section 5(xv): unemployed students whose parents/guardians income does not exceed Rs 2.50 lakh."
+      },
+      {
+        "field": "education_level",
+        "operator": "equals",
+        "value": "post_matric",
+        "required": true,
+        "source": "OBC guidelines section 2: scholarships for post-matriculation or post-secondary courses in recognised institutions."
+      }
+    ]
+  },
+  {
+    "title": "Post-Matric Scholarship for Scheduled Tribe Students — NSP",
+    "slug": "post-matric-scholarship-st-nsp",
+    "description": "Centrally sponsored scholarship for Scheduled Tribe students pursuing recognised post-matriculation courses in India, with family income not exceeding Rs 2.5 lakh.",
+    "official_url": "https://scholarships.gov.in/public/schemeGuidelines/Post-matric-guidelines-ST.pdf",
+    "source_name": "Ministry of Tribal Affairs, Government of India / National Scholarship Portal",
+    "source_reference": "Post Matric Scholarship (Centrally Sponsored Scheme) for Scheduled Tribe students, regulations applicable from 01-04-2022, section 3.2",
+    "application_deadline": null,
+    "deadline_notes": "Guidelines do not publish a single fixed closing date. Check the National Scholarship Portal for the current academic year.",
+    "categories": [
+      { "dimension": "provider", "code": "central_government" },
+      { "dimension": "scholarship_type", "code": "means_based" },
+      { "dimension": "student_group", "code": "st" },
+      { "dimension": "geographic_coverage", "code": "all_india" },
+      { "dimension": "education_level", "code": "post_matric" }
+    ],
+    "rules": [
+      {
+        "field": "category",
+        "operator": "equals",
+        "value": "ST",
+        "required": true,
+        "source": "ST guidelines section 3.2(a): student should belong to Scheduled Tribe in relation to the state of domicile."
+      },
+      {
+        "field": "annual_family_income",
+        "operator": "less_than_or_equal",
+        "value": 250000,
+        "required": true,
+        "source": "ST guidelines section 3.2(c) and 3.3: family income from all sources should not exceed Rs 2,50,000 per annum."
+      },
+      {
+        "field": "education_level",
+        "operator": "equals",
+        "value": "post_matric",
+        "required": true,
+        "source": "ST guidelines section 3.2(f): recognised post-matriculation or post-secondary courses from class XI to post-graduation."
+      }
+    ]
+  }
+]

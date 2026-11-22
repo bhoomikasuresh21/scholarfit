@@ -132,7 +132,8 @@
 
 ## Blocked (needs user action before public launch)
 
-- First 5-10 real Karnataka/Central scholarship records with official URLs.
+- Admin review/verification of the first six sourced records (they are imported
+  as unverified and show an "unverified" badge in discovery).
 - First administrator email (password set locally through env vars).
 - Legal/contact details and a document-upload decision (uploads intentionally
   deferred; no certificate files are stored).
@@ -145,8 +146,8 @@
 
 - [x] Task 4: engine bridge + `POST /api/v1/matches` (seven scenario tests)
 - [x] Task 5: web UI — discovery filters, advanced profile sections, admin
-- [ ] Verified scholarship records with official URLs (none seeded yet; add
-      through admin with verification metadata, or import a verified dataset)
+- [x] Six sourced records imported from official portals (all remain
+      `unverified` until an administrator reviews them)
 - [x] Application tracker: self-reported stages, private notes, official links
 - [x] Deadline intelligence: published dates, due-soon states, profile deadline list
 - [x] Accounts, ownership and admin authentication
@@ -156,11 +157,36 @@
 - [x] Deployment prep: configurable API proxy target, public legal/contact
       placeholders, `/legal` page, footer, and `docs/deployment.md` for
       Vercel + Neon/Supabase + a small managed API host
-- [ ] First 5-10 genuine sourced records (needs official data from the owner)
+- [x] First batch of six genuine sourced records (official URLs and published
+      criteria captured; admin verification still pending)
 - [ ] Reminders and saved scholarships (needs email provider)
 - [ ] Notification schedule and delivery log
 - [ ] Admin verification workflow for student documents
 - [ ] Readiness integration on scholarship cards (targeted checklist per scheme)
+
+## First sourced batch (2026-11-22)
+
+Six records were imported from official portals with `verification_status =
+unverified`. They are visible in discovery but clearly marked as unverified;
+an administrator must review the published criteria and official URL before
+verification. No certificate files, Aadhaar numbers or bank details were used.
+
+- `sc-post-matric-scholarship-goi-karnataka` — Karnataka SSP; deadline 31 Jan
+  2027; SC, Karnataka, family income up to ₹2.5 lakh.
+- `pre-matric-sc-classes-1-to-8-karnataka` — Karnataka SSP; SC, pre-matric,
+  family income below ₹6 lakh.
+- `aicte-saksham-scholarship-differently-abled` — AICTE; disability ≥40%,
+  income below ₹8 lakh, diploma/undergraduate at an AICTE-approved institution.
+- `post-matric-scholarship-minority-communities-nsp` — MoMA/NSP; notified
+  minority community, ≥50% marks, income up to ₹2 lakh.
+- `post-matric-obc-ebc-dnt-nsp` — NSP; OBC/EBC/DNT, income up to ₹2.5 lakh.
+- `post-matric-scholarship-st-nsp` — NSP; ST, income up to ₹2.5 lakh.
+
+Source file: `data/scholarships/karnataka-india-2026-01.json`. Re-import is
+idempotent: duplicate slugs are skipped. A live match smoke with a Karnataka SC
+profile correctly produced `eligible` for the SC record, `missing_information`
+for the minority record (no minority status supplied), and `not_eligible` for
+the mismatched records.
 
 ## Session checkpoint (2026-11-22)
 

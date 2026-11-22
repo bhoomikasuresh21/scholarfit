@@ -104,3 +104,11 @@ Aim for 5–10 records from Karnataka State Scholarship Portal (SSP), National
 Scholarship Portal (NSP), AICTE or UGC. For each one, capture the official URL,
 provider, level, income limit, category/group conditions, disability or
 single-parent/child conditions only when published, and the deadline if shown.
+
+The first batch is in `data/scholarships/karnataka-india-2026-01.json`. It has
+six records from SSP, AICTE, MoMA/NSP and NSP guidelines. All were imported with
+`verification_status = unverified`; an administrator must review each official
+URL and published rule before using the Verify button. Re-running the CLI skips
+duplicate slugs, so the batch is safe to re-apply after edits only if slugs are
+changed deliberately. Deadlines are recorded only where an official page
+published one (the Karnataka Social Welfare deadline of 31 Jan 2027).
