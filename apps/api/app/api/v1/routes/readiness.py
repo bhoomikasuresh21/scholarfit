@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user
+from app.core.auth import get_current_user, resolve_profile
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.readiness import (
@@ -23,7 +23,7 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 async def calculate_readiness(
     payload: ReadinessRequest, db: DbSession, user: CurrentUser
 ) -> ReadinessResponse:
-    profile = await get_profile_for_user(db, payload.profile_id, user)
+    profile = await resolve_profile(db, user, payload.profile_id)
 
     overview = await readiness_for_profile(
         db,

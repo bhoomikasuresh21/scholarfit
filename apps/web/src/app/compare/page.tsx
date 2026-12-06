@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
 import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
 import {
   STATUS_LABELS,
@@ -41,7 +40,6 @@ const resultStyles: Record<string, string> = {
 export default function ComparePage() {
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [profileId, setProfileId] = useState("");
   const [matches, setMatches] = useState<Record<string, MatchResult>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -59,15 +57,6 @@ export default function ComparePage() {
         ),
       )
       .finally(() => setLoading(false));
-
-    const fromLink = new URLSearchParams(window.location.search)
-      .get("profile")
-      ?.trim();
-    const saved = fromLink || rememberedProfileId();
-    if (saved) {
-      setProfileId(saved);
-      rememberProfileId(saved);
-    }
 
     // Pre-select schemes linked from a scheme card (?slug=a&slug=b).
     const preselected = new URLSearchParams(window.location.search)
@@ -87,10 +76,6 @@ export default function ComparePage() {
   }
 
   async function compare() {
-    if (!profileId.trim()) {
-      setError("Enter your profile ID or save a profile first.");
-      return;
-    }
     if (selected.length === 0) {
       setError("Choose at least one scholarship to compare.");
       return;
@@ -99,10 +84,10 @@ export default function ComparePage() {
     setError(null);
     setMatches({});
     try {
+      // The profile is resolved from the session — no id anywhere.
       const response = await api.post<MatchResponse>("/api/v1/matches", {
-        profile_id: profileId.trim(),
+        profile_id: "me",
       });
-      rememberProfileId(profileId.trim());
       const wanted = new Set(selected);
       const next: Record<string, MatchResult> = {};
       for (const result of response.results) {
@@ -110,11 +95,15 @@ export default function ComparePage() {
       }
       setMatches(next);
     } catch (problem: unknown) {
-      setError(
-        problem instanceof ApiError
-          ? problem.message
-          : "Could not calculate eligibility.",
-      );
+      if (problem instanceof ApiError && problem.status === 404) {
+        setError("Create your profile first, then compare scholarships.");
+      } else {
+        setError(
+          problem instanceof ApiError
+            ? problem.message
+            : "Could not calculate eligibility.",
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -152,26 +141,11 @@ export default function ComparePage() {
       ) : null}
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div>
-            <label
-              htmlFor="profile-id"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Your profile ID
-            </label>
-            <input
-              id="profile-id"
-              value={profileId}
-              onChange={(event) => setProfileId(event.target.value)}
-              placeholder="Paste the ID from your saved profile"
-              className={fieldClass}
-            />
-            <p className="mt-1 text-xs text-slate-500">
-              Your profile is private. Comparison is only calculated for a
-              profile you own.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <p className="text-sm text-slate-600">
+            Eligibility is checked against your own saved profile — no profile
+            ID needed.
+          </p>
           <button
             type="button"
             onClick={compare}

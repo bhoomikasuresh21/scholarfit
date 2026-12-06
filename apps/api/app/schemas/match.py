@@ -30,7 +30,8 @@ class MatchFilters(BaseModel):
 class MatchRequest(BaseModel):
     """A saved profile plus optional discovery filters."""
 
-    profile_id: UUID
+    # "me" resolves to the caller's own profile; a real UUID still works.
+    profile_id: str
     filters: MatchFilters = Field(default_factory=MatchFilters)
 
 

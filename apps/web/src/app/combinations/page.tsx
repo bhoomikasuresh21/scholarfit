@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
 import type { Scholarship } from "@/types/scholarship";
 import {
   COMBINATION_LABELS,
@@ -27,7 +26,6 @@ const ELIGIBILITY_STYLES: Record<string, string> = {
 };
 
 export default function CombinationsPage() {
-  const [profileId, setProfileId] = useState("");
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [result, setResult] = useState<CombinationCheckResponse | null>(null);
@@ -35,10 +33,6 @@ export default function CombinationsPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("profile") ?? rememberedProfileId() ?? "";
-    setProfileId(id);
-    if (id) rememberProfileId(id);
     void api
       .get<Scholarship[]>("/api/v1/scholarships")
       .then(setScholarships)
@@ -60,28 +54,28 @@ export default function CombinationsPage() {
   async function check() {
     setError("");
     setResult(null);
-    if (!profileId.trim()) {
-      setError("Enter your profile ID or save a profile first.");
-      return;
-    }
     if (selected.length < 2) {
       setError("Choose at least two scholarships to compare.");
       return;
     }
     setBusy(true);
     try {
+      // The profile is resolved from the session — no id anywhere.
       const response = await api.post<CombinationCheckResponse>(
         "/api/v1/combinations/check",
-        { profile_id: profileId.trim(), scholarship_ids: selected },
+        { profile_id: "me", scholarship_ids: selected },
       );
-      rememberProfileId(profileId.trim());
       setResult(response);
     } catch (cause) {
-      setError(
-        cause instanceof ApiError || cause instanceof Error
-          ? cause.message
-          : "Could not check these scholarships.",
-      );
+      if (cause instanceof ApiError && cause.status === 404) {
+        setError("Create your profile first, then check combinations.");
+      } else {
+        setError(
+          cause instanceof ApiError || cause instanceof Error
+            ? cause.message
+            : "Could not check these scholarships.",
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -102,19 +96,9 @@ export default function CombinationsPage() {
       </p>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label className="block text-sm font-medium text-slate-700" htmlFor="profile-id">
-          Your saved profile ID
-        </label>
-        <input
-          id="profile-id"
-          value={profileId}
-          onChange={(event) => setProfileId(event.target.value)}
-          placeholder="Paste the ID from the profile page"
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-        />
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="text-xs text-slate-500">
           Your eligibility for each scheme is checked with the same deterministic
-          rules used on the scholarships page.
+          rules used on the scholarships page, against your own saved profile.
         </p>
 
         <h2 className="mt-6 font-semibold text-slate-900">

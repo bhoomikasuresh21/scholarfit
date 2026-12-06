@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
 import type { Application } from "@/types/application";
 import {
   CRITERION_LABELS,
@@ -30,7 +29,6 @@ function currentAcademicYear(): string {
 }
 
 export default function RenewalsPage() {
-  const [profileId, setProfileId] = useState("");
   const [renewals, setRenewals] = useState<Renewal[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [scholarshipId, setScholarshipId] = useState("");
@@ -41,56 +39,46 @@ export default function RenewalsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [noProfile, setNoProfile] = useState(false);
 
   const awardedApplications = applications.filter(
     (item) => item.status === "approved" || item.status === "disbursed",
   );
 
-  const load = useCallback(async (id: string) => {
+  // The profile is resolved from the session — no id anywhere.
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const [renewalData, applicationData] = await Promise.all([
-        api.get<RenewalListResponse>(
-          `/api/v1/profiles/${encodeURIComponent(id)}/renewals`,
-        ),
-        api.get<Application[]>(
-          `/api/v1/profiles/${encodeURIComponent(id)}/applications`,
-        ),
+        api.get<RenewalListResponse>(`/api/v1/profiles/me/renewals`),
+        api.get<Application[]>(`/api/v1/profiles/me/applications`),
       ]);
       setRenewals(renewalData.renewals);
       setApplications(applicationData);
-      rememberProfileId(id);
       setMessage("");
     } catch (cause) {
       setRenewals([]);
       setApplications([]);
-      setError(
-        cause instanceof ApiError ? cause.message : "Could not load renewals.",
-      );
+      if (cause instanceof ApiError && cause.status === 404) {
+        setNoProfile(true);
+      } else {
+        setError(
+          cause instanceof ApiError ? cause.message : "Could not load renewals.",
+        );
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const initial = params.get("profile") ?? rememberedProfileId() ?? "";
-    setProfileId(initial);
     setAcademicYear(currentAcademicYear());
-    if (initial) void load(initial);
+    void load();
   }, [load]);
 
-  async function openProfile() {
-    if (!profileId.trim()) {
-      setError("Enter your saved profile ID first.");
-      return;
-    }
-    await load(profileId.trim());
-  }
-
   async function startRenewal() {
-    if (!profileId.trim() || !scholarshipId || !academicYear.trim()) {
+    if (!scholarshipId || !academicYear.trim()) {
       setError("Choose a scholarship and enter the academic year.");
       return;
     }
@@ -98,7 +86,7 @@ export default function RenewalsPage() {
     setError("");
     setMessage("");
     try {
-      await api.post(`/api/v1/profiles/${encodeURIComponent(profileId.trim())}/renewals`, {
+      await api.post(`/api/v1/profiles/me/renewals`, {
         scholarship_id: scholarshipId,
         academic_year: academicYear.trim(),
         notes: notes.trim() || null,
@@ -106,7 +94,7 @@ export default function RenewalsPage() {
       setScholarshipId("");
       setNotes("");
       setMessage("Renewal plan created. Review the published criteria below.");
-      await load(profileId.trim());
+      await load();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Could not create renewal.");
     } finally {
@@ -119,10 +107,10 @@ export default function RenewalsPage() {
     setError("");
     try {
       await api.patch(
-        `/api/v1/profiles/${renewal.profile_id}/renewals/${renewal.id}`,
+        `/api/v1/profiles/me/renewals/${renewal.id}`,
         { status },
       );
-      await load(renewal.profile_id);
+      await load();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Could not update renewal.");
     } finally {
@@ -150,30 +138,17 @@ export default function RenewalsPage() {
       </p>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Open your saved profile</h2>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <input
-            aria-label="Profile ID"
-            value={profileId}
-            onChange={(event) => setProfileId(event.target.value)}
-            placeholder="Paste your profile ID"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="button"
-            onClick={openProfile}
-            disabled={loading}
-            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-          >
-            {loading ? "Loading…" : "Open renewals"}
-          </button>
-        </div>
-
-        {awardedApplications.length > 0 ? (
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <h3 className="text-sm font-semibold text-slate-800">
-              Start a renewal plan
-            </h3>
+        <h2 className="font-semibold text-slate-900">Start a renewal plan</h2>
+        {noProfile ? (
+          <p className="mt-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+            No profile saved yet.{" "}
+            <Link href="/profile" className="font-semibold underline">
+              Create your profile
+            </Link>{" "}
+            first — it takes about two minutes.
+          </p>
+        ) : awardedApplications.length > 0 ? (
+          <>
             <p className="mt-1 text-xs text-slate-500">
               Only applications you marked approved or amount disbursed can be
               renewed here.
@@ -221,13 +196,13 @@ export default function RenewalsPage() {
             >
               {saving ? "Saving…" : "Create renewal plan"}
             </button>
-          </div>
-        ) : profileId ? (
-          <p className="mt-5 rounded-lg bg-cream p-3 text-sm text-slate-600">
+          </>
+        ) : (
+          <p className="mt-3 rounded-lg bg-cream p-3 text-sm text-slate-600">
             No awarded applications yet. Mark a scheme approved or disbursed in
             the <Link className="text-brand-700 underline" href="/applications">application tracker</Link> first.
           </p>
-        ) : null}
+        )}
       </section>
 
       {error ? (
@@ -289,7 +264,7 @@ export default function RenewalsPage() {
                   {open ? "Hide guidance" : "Check published criteria"}
                 </button>
                 <Link
-                  href={`/checklists?profile=${encodeURIComponent(renewal.profile_id)}&slug=${encodeURIComponent(renewal.scholarship_slug)}`}
+                  href={`/checklists?slug=${encodeURIComponent(renewal.scholarship_slug)}`}
                   className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-800"
                 >
                   Documents needed →
@@ -380,7 +355,7 @@ export default function RenewalsPage() {
           );
         })}
 
-        {profileId && !loading && renewals.length === 0 ? (
+        {!loading && renewals.length === 0 && !noProfile ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
             No renewal plans yet. Award a scheme in the tracker, then create a
             plan above.

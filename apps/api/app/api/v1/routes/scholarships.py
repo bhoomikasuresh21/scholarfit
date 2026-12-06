@@ -11,9 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
     get_current_user,
-    get_profile_for_user,
     record_audit,
     require_admin,
+    resolve_profile,
 )
 from app.db.models import (
     ClassificationCategory,
@@ -135,7 +135,7 @@ async def get_scholarship(slug: str, db: DbSession) -> ScholarshipRead:
 
 @router.get("/{slug}/checklist", response_model=TargetedChecklist)
 async def scholarship_checklist(
-    slug: str, profile_id: UUID, db: DbSession, user: CurrentUser
+    slug: str, profile_id: str, db: DbSession, user: CurrentUser
 ) -> TargetedChecklist:
     """Documents suggested by one scholarship's published rules."""
 
@@ -144,7 +144,7 @@ async def scholarship_checklist(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Scholarship not found"
         )
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     rules = await db.scalars(
         select(ScholarshipRule)
         .where(ScholarshipRule.scholarship_id == scholarship.id)

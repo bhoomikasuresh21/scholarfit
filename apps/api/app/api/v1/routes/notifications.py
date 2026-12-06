@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user, require_admin
+from app.core.auth import get_current_user, get_profile_for_user, require_admin, resolve_profile
 from app.db.models import Notification, User
 from app.db.session import get_db
 from app.schemas.notification import (
@@ -31,9 +31,9 @@ AdminUser = Annotated[User, Depends(require_admin)]
 
 @router.post("/{profile_id}/notifications/refresh", response_model=RefreshResponse)
 async def refresh_profile_notifications(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> RefreshResponse:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     created, rows = await refresh_notifications(db, profile)
     return RefreshResponse(
         created=created,
@@ -43,10 +43,10 @@ async def refresh_profile_notifications(
 
 @router.get("/{profile_id}/notifications", response_model=list[NotificationRead])
 async def get_profile_notifications(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> list[NotificationRead]:
-    await get_profile_for_user(db, profile_id, user)
-    rows = await list_notifications(db, profile_id)
+    profile = await resolve_profile(db, user, profile_id)
+    rows = await list_notifications(db, profile.id)
     return [NotificationRead.model_validate(row) for row in rows]
 
 

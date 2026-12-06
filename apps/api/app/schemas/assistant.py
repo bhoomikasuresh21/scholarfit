@@ -11,7 +11,8 @@ class AssistantQuestion(BaseModel):
     """A question asked by a signed-in user."""
 
     question: str = Field(min_length=3, max_length=1000)
-    profile_id: UUID | None = None
+    # "me" resolves to the caller's own profile; a real UUID still works.
+    profile_id: str | None = None
 
 
 class Citation(BaseModel):

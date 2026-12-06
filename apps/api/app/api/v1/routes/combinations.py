@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
     get_current_user,
-    get_profile_for_user,
     record_audit,
     require_admin,
+    resolve_profile,
 )
 from app.db.models import Scholarship, ScholarshipCombination, User
 from app.db.session import get_db
@@ -141,7 +141,7 @@ async def check_combination_set(
 ) -> CombinationCheckResponse:
     """Check selected scholarships for one profile the user may access."""
 
-    profile = await get_profile_for_user(db, payload.profile_id, user)
+    profile = await resolve_profile(db, user, payload.profile_id)
     try:
         results = await check_combinations(db, profile.id, payload.scholarship_ids)
     except ScholarshipNotFoundError as exc:

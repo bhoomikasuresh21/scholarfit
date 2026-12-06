@@ -6,10 +6,10 @@ never decides eligibility; the deterministic match endpoint owns that job.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user
+from app.core.auth import get_current_user, get_my_profile, resolve_profile
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.assistant import AssistantAnswer, AssistantQuestion
@@ -28,5 +28,13 @@ async def ask_assistant(
     """Answer a question from verified records only, with official citations."""
 
     if payload.profile_id is not None:
-        await get_profile_for_user(db, payload.profile_id, user)
+        # "me" means the caller's own profile; a student without a profile
+        # yet still gets a generic answer instead of an error.
+        if payload.profile_id == "me":
+            try:
+                await get_my_profile(db, user)
+            except HTTPException:
+                pass
+        else:
+            await resolve_profile(db, user, payload.profile_id)
     return await answer_question(db, payload.question)

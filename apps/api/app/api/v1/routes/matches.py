@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user
+from app.core.auth import get_current_user, resolve_profile
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.match import MatchRequest, MatchResponse
@@ -23,11 +23,11 @@ async def find_matches(
 ) -> MatchResponse:
     """Explain each match using only published rules and saved self-declarations."""
 
-    await get_profile_for_user(db, payload.profile_id, user)
+    profile = await resolve_profile(db, user, payload.profile_id)
     try:
-        results = await match_scholarships(db, payload.profile_id, payload.filters)
+        results = await match_scholarships(db, profile.id, payload.filters)
     except ProfileNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found"
         ) from error
-    return MatchResponse(profile_id=payload.profile_id, results=results)
+    return MatchResponse(profile_id=profile.id, results=results)

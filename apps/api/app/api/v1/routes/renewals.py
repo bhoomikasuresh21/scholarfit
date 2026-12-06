@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user, record_audit
+from app.core.auth import get_current_user, record_audit, resolve_profile
 from app.db.models import (
     RenewalRecord,
     Scholarship,
@@ -73,17 +73,17 @@ async def _renewal_read(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_renewal(
-    profile_id: UUID,
+    profile_id: str,
     payload: RenewalCreate,
     db: DbSession,
     user: CurrentUser,
 ) -> RenewalRead:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     await _scholarship_or_404(db, payload.scholarship_id)
 
     application = await db.scalar(
         select(StudentApplication).where(
-            StudentApplication.profile_id == profile_id,
+            StudentApplication.profile_id == profile.id,
             StudentApplication.scholarship_id == payload.scholarship_id,
         )
     )
@@ -97,7 +97,7 @@ async def create_renewal(
         )
 
     record = RenewalRecord(
-        profile_id=profile_id,
+        profile_id=profile.id,
         scholarship_id=payload.scholarship_id,
         academic_year=payload.academic_year.strip(),
         status=RenewalStatus.DUE.value,
@@ -127,11 +127,11 @@ async def create_renewal(
 
 @router.get("/{profile_id}/renewals", response_model=RenewalListResponse)
 async def list_renewals(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> RenewalListResponse:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     return RenewalListResponse(
-        profile_id=profile_id,
+        profile_id=profile.id,
         renewals=await renewals_for_profile(db, profile),
         disclaimer=RENEWAL_DISCLAIMER,
     )
@@ -139,17 +139,17 @@ async def list_renewals(
 
 @router.patch("/{profile_id}/renewals/{renewal_id}", response_model=RenewalRead)
 async def update_renewal(
-    profile_id: UUID,
+    profile_id: str,
     renewal_id: UUID,
     payload: RenewalUpdate,
     db: DbSession,
     user: CurrentUser,
 ) -> RenewalRead:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     record = await db.scalar(
         select(RenewalRecord).where(
             RenewalRecord.id == renewal_id,
-            RenewalRecord.profile_id == profile_id,
+            RenewalRecord.profile_id == profile.id,
         )
     )
     if record is None:

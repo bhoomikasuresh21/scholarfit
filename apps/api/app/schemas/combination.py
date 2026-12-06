@@ -62,7 +62,8 @@ class CombinationRead(BaseModel):
 class CombinationCheckRequest(BaseModel):
     """A student's request to check a set of scholarships."""
 
-    profile_id: UUID
+    # "me" resolves to the caller's own profile; a real UUID still works.
+    profile_id: str
     scholarship_ids: list[UUID] = Field(min_length=2, max_length=10)
 
 

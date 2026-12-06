@@ -1,11 +1,15 @@
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user, record_audit
+from app.core.auth import (
+    get_current_user,
+    get_my_profile,
+    record_audit,
+    resolve_profile,
+)
 from app.db.models import StudentProfile, User
 from app.db.session import get_db
 from app.schemas.student import (
@@ -18,6 +22,14 @@ router = APIRouter(prefix="/profiles", tags=["profiles"])
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+@router.get("/me", response_model=StudentProfileRead)
+async def get_my_profile_route(
+    db: DbSession, user: CurrentUser
+) -> StudentProfile:
+    """The signed-in student's own profile. No profile id is ever needed."""
+    return await get_my_profile(db, user)
 
 
 @router.post("", response_model=StudentProfileRead, status_code=status.HTTP_201_CREATED)
@@ -45,19 +57,21 @@ async def create_profile(
 
 @router.get("/{profile_id}", response_model=StudentProfileRead)
 async def get_profile(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> StudentProfile:
-    return await get_profile_for_user(db, profile_id, user)
+    # "me" resolves to the caller's own profile; a real id still works for
+    # the ownership-checked lookup (admins reviewing another profile).
+    return await resolve_profile(db, user, profile_id)
 
 
 @router.patch("/{profile_id}", response_model=StudentProfileRead)
 async def update_profile(
-    profile_id: UUID,
+    profile_id: str,
     payload: StudentProfileUpdate,
     db: DbSession,
     user: CurrentUser,
 ) -> StudentProfile:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     changed = sorted(payload.model_dump(exclude_unset=True))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(profile, field, value)

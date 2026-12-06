@@ -7,9 +7,9 @@ import type { NextRequest } from "next/server";
  * Local development stays open when SCHOLARFIT_DEMO_PASSWORD is not set.
  * Set it before `npm run build`/`npm start` to require HTTP Basic Auth.
  */
-export function proxy(request: NextRequest) {
+function demoPasswordGate(request: NextRequest): NextResponse | null {
   const expectedPassword = process.env.SCHOLARFIT_DEMO_PASSWORD;
-  if (!expectedPassword) return NextResponse.next();
+  if (!expectedPassword) return null;
 
   const expectedUser = process.env.SCHOLARFIT_DEMO_USER ?? "scholarfit";
   const header = request.headers.get("authorization") ?? "";
@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
       const user = decoded.slice(0, separator);
       const password = decoded.slice(separator + 1);
       if (user === expectedUser && password === expectedPassword) {
-        return NextResponse.next();
+        return null;
       }
     } catch {
       // Fall through to the challenge below.
@@ -37,6 +37,34 @@ export function proxy(request: NextRequest) {
   });
 }
 
+// ScholarFit is login-first: a student who is not signed in lands on the
+// login page, whatever URL they opened. Only the login page itself and the
+// public information pages stay open. The check here is only whether a
+// session cookie is present; the API still validates the session itself,
+// so a stale or forged cookie simply leads back to login on the first
+// API call (the API client redirects on 401). API routes are never
+// redirected — the client handles their 401s.
+const SESSION_COOKIE = "scholarfit_session";
+const PUBLIC_PATHS = new Set(["/login", "/about", "/legal"]);
+
+export function proxy(request: NextRequest) {
+  const demoResponse = demoPasswordGate(request);
+  if (demoResponse) return demoResponse;
+
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/")) return NextResponse.next();
+  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/legal/")) {
+    return NextResponse.next();
+  }
+  if (!request.cookies.has(SESSION_COOKIE)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
+}
+
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg).*)"],
 };

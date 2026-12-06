@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import {
-  rememberedProfileId,
-  rememberProfileId,
-} from "@/lib/profile-storage";
+import { fetchMyProfile } from "@/lib/my-profile";
 import {
   DEADLINE_LABELS,
   DEADLINE_STYLES,
@@ -50,7 +47,9 @@ function humanizeBlockers(
 }
 
 export default function ReadinessPage() {
-  const [profileId, setProfileId] = useState("");
+  // Whether the signed-in student has a profile yet. The profile id itself
+  // is never shown or passed around — the session resolves it ("me").
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [checklist, setChecklist] = useState<DocumentChecklist | null>(null);
   const [deadlines, setDeadlines] = useState<DeadlineResponse | null>(null);
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
@@ -61,53 +60,55 @@ export default function ReadinessPage() {
   const [busyDoc, setBusyDoc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadChecklist(id: string) {
+  async function loadChecklist() {
     setLoading(true);
     setError(null);
     try {
       const [data, deadlineData] = await Promise.all([
-        api.get<DocumentChecklist>(`/api/v1/profiles/${id}/documents`),
+        api.get<DocumentChecklist>(`/api/v1/profiles/me/documents`),
         api
-          .get<DeadlineResponse>(`/api/v1/profiles/${id}/deadlines`)
+          .get<DeadlineResponse>(`/api/v1/profiles/me/deadlines`)
           .catch(() => null),
       ]);
       setChecklist(data);
       setDeadlines(deadlineData);
-      rememberProfileId(id);
+      setHasProfile(true);
     } catch (caught) {
       setChecklist(null);
       setDeadlines(null);
       setReadiness(null);
-      setError(errorMessage(caught));
+      if (caught instanceof ApiError && caught.status === 404) {
+        setHasProfile(false);
+      } else {
+        setError(errorMessage(caught));
+      }
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search)
-      .get("profile")
-      ?.trim();
-    const saved = param || rememberedProfileId();
-    if (saved) {
-      setProfileId(saved);
-      void loadChecklist(saved);
-    }
-    // The profile id is read once on first load, from the link or this browser.
+    // Load the signed-in student's checklist right away.
+    void fetchMyProfile().then((profile) => {
+      if (profile) {
+        void loadChecklist();
+      } else {
+        setHasProfile(false);
+      }
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function calculate(id: string) {
+  async function calculate() {
     setCalculating(true);
     setError(null);
     try {
       const data = await api.post<ReadinessResponse>("/api/v1/readiness", {
-        profile_id: id,
+        profile_id: "me",
         deadline_acknowledged: deadlineAcknowledged,
         application_prepared: applicationPrepared,
       });
       setReadiness(data);
-      rememberProfileId(id);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -116,18 +117,17 @@ export default function ReadinessPage() {
   }
 
   async function toggleClaim(item: ChecklistItem) {
-    const id = profileId.trim();
     setBusyDoc(item.doc_type);
     setError(null);
     try {
       await api.put<ChecklistItem>(
-        `/api/v1/profiles/${id}/documents/${item.doc_type}`,
+        `/api/v1/profiles/me/documents/${item.doc_type}`,
         { claimed_available: !item.claimed_available },
       );
-      await loadChecklist(id);
+      await loadChecklist();
       if (readiness) {
         const fresh = await api.post<ReadinessResponse>("/api/v1/readiness", {
-          profile_id: id,
+          profile_id: "me",
           deadline_acknowledged: deadlineAcknowledged,
           application_prepared: applicationPrepared,
         });
@@ -171,32 +171,35 @@ export default function ReadinessPage() {
         </div>
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <label
-            htmlFor="profile-id"
-            className="text-sm font-medium text-slate-700"
-          >
-            Student profile ID
-          </label>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <input
-              id="profile-id"
-              value={profileId}
-              onChange={(event) => setProfileId(event.target.value)}
-              placeholder="Paste the profile ID shown after saving your profile"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-brand-500"
-            />
-            <button
-              type="button"
-              disabled={!profileId.trim() || loading}
-              onClick={() => void loadChecklist(profileId.trim())}
-              className="rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Loading…" : "Load checklist"}
-            </button>
-          </div>
+          {hasProfile === false ? (
+            <p className="text-sm text-slate-700">
+              No profile saved yet.{" "}
+              <Link href="/profile" className="font-semibold text-brand-700 underline">
+                Create your profile
+              </Link>{" "}
+              first — it takes about two minutes — then your document checklist
+              and readiness score appear here.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-slate-700">
+                {loading
+                  ? "Loading your document checklist…"
+                  : "Your checklist is loaded from your saved profile."}
+              </p>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void loadChecklist()}
+                className="mt-3 rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Loading…" : "Reload checklist"}
+              </button>
+            </>
+          )}
           <p className="mt-2 text-xs text-slate-500">
-            Open it from your saved profile, or paste the UUID you received.
-            Profiles are never listed publicly.
+            Profiles are never listed publicly — this page only ever shows your
+            own.
           </p>
         </section>
 
@@ -408,7 +411,7 @@ export default function ReadinessPage() {
               <button
                 type="button"
                 disabled={!checklist || calculating}
-                onClick={() => void calculate(profileId.trim())}
+                onClick={() => void calculate()}
                 className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {calculating ? "Calculating…" : "Calculate readiness"}

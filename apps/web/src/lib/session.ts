@@ -17,12 +17,12 @@ export function loginHref(nextPath?: string): string {
   const target =
     nextPath ??
     (typeof window === "undefined"
-      ? "/profile"
+      ? "/scholarships"
       : `${window.location.pathname}${window.location.search}`);
   return `/login?next=${encodeURIComponent(target)}`;
 }
 
 export function safeNextPath(value: string | null): string {
   if (value && value.startsWith("/") && !value.startsWith("//")) return value;
-  return "/profile";
+  return "/scholarships";
 }

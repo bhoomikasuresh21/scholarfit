@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STYLES,
@@ -17,56 +16,46 @@ const fieldClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
 export default function ApplicationsPage() {
-  const [profileId, setProfileId] = useState("");
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [noProfile, setNoProfile] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const fromLink = new URLSearchParams(window.location.search)
-      .get("profile")
-      ?.trim();
-    const saved = fromLink || rememberedProfileId();
-    if (!saved) {
-      setLoaded(true);
-      return;
-    }
-    setProfileId(saved);
-    void load(saved);
-    // The first load intentionally runs once for the remembered profile.
+    void load();
+    // The tracker loads once for the signed-in student.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function load(id: string) {
-    const clean = id.trim();
-    if (!clean) {
-      setError("Paste a saved profile ID first.");
-      return;
-    }
+  async function load() {
     setLoading(true);
     setError(null);
+    setNoProfile(false);
     setNotice(null);
     try {
+      // The profile is resolved from the session — no id anywhere.
       const data = await api.get<Application[]>(
-        `/api/v1/profiles/${clean}/applications`,
+        `/api/v1/profiles/me/applications`,
       );
       setApplications(data);
       setNotes(
         Object.fromEntries(data.map((row) => [row.id, row.notes ?? ""])),
       );
-      rememberProfileId(clean);
-      setProfileId(clean);
       setLoaded(true);
     } catch (problem) {
-      setError(
-        problem instanceof ApiError
-          ? problem.message
-          : "Could not load your applications.",
-      );
+      if (problem instanceof ApiError && problem.status === 404) {
+        setNoProfile(true);
+      } else {
+        setError(
+          problem instanceof ApiError
+            ? problem.message
+            : "Could not load your applications.",
+        );
+      }
       setLoaded(true);
     } finally {
       setLoading(false);
@@ -82,7 +71,7 @@ export default function ApplicationsPage() {
     setNotice(null);
     try {
       const updated = await api.patch<Application>(
-        `/api/v1/profiles/${application.profile_id}/applications/${application.id}`,
+        `/api/v1/profiles/me/applications/${application.id}`,
         { status },
       );
       setApplications((rows) =>
@@ -107,7 +96,7 @@ export default function ApplicationsPage() {
     try {
       const value = notes[application.id]?.trim();
       const updated = await api.patch<Application>(
-        `/api/v1/profiles/${application.profile_id}/applications/${application.id}`,
+        `/api/v1/profiles/me/applications/${application.id}`,
         { notes: value ? value : null },
       );
       setApplications((rows) =>
@@ -142,7 +131,7 @@ export default function ApplicationsPage() {
     setNotice(null);
     try {
       await api.delete(
-        `/api/v1/profiles/${application.profile_id}/applications/${application.id}`,
+        `/api/v1/profiles/me/applications/${application.id}`,
       );
       setApplications((rows) => rows.filter((row) => row.id !== application.id));
       setNotice("Removed from your tracker.");
@@ -182,35 +171,16 @@ export default function ApplicationsPage() {
           </p>
         </header>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <label
-            htmlFor="tracker-profile"
-            className="text-sm font-medium text-slate-800"
-          >
-            Profile ID
-          </label>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <input
-              id="tracker-profile"
-              className={fieldClass}
-              value={profileId}
-              onChange={(event) => setProfileId(event.target.value)}
-              placeholder="Paste the UUID shown after saving your profile"
-            />
-            <button
-              type="button"
-              onClick={() => void load(profileId)}
-              disabled={loading}
-              className="rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
-            >
-              {loading ? "Loading…" : "Load tracker"}
-            </button>
+        {noProfile ? (
+          <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 p-5 text-sm text-brand-900">
+            No profile saved yet.{" "}
+            <Link href="/profile" className="font-semibold underline">
+              Create your profile
+            </Link>{" "}
+            first — it takes about two minutes — then the scholarships you
+            save will appear in this tracker.
           </div>
-          <p className="mt-2 text-xs text-slate-500">
-            Your browser remembers this ID. This tracker contains no Aadhaar,
-            bank details or certificate images.
-          </p>
-        </div>
+        ) : null}
 
         {error ? (
           <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
@@ -223,7 +193,7 @@ export default function ApplicationsPage() {
           </div>
         ) : null}
 
-        {loaded && !loading && applications.length === 0 && !error ? (
+        {loaded && !loading && applications.length === 0 && !error && !noProfile ? (
           <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <h2 className="font-semibold text-slate-900">
               No applications tracked yet
@@ -233,11 +203,7 @@ export default function ApplicationsPage() {
               “Save to tracker”. You can add a private note at every step.
             </p>
             <Link
-              href={
-                profileId
-                  ? `/scholarships?profile=${encodeURIComponent(profileId)}`
-                  : "/scholarships"
-              }
+              href="/scholarships"
               className="mt-4 inline-block rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Find scholarships →

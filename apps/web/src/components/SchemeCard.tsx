@@ -19,8 +19,6 @@ export type SchemeCardProps = {
   scholarship: Scholarship;
   /** Match result for the current profile, when one has been checked. */
   match?: MatchResult | null;
-  /** Current profile id, used for the documents and tracker links. */
-  profileId?: string;
   /** Called when the student saves this scheme to their tracker. */
   onTrack?: (scholarship: Scholarship) => void;
   /** True while this scheme is being saved to the tracker. */
@@ -51,7 +49,6 @@ function formatVerifiedAt(value: string | null): string | null {
 export function SchemeCard({
   scholarship,
   match,
-  profileId = "",
   onTrack,
   tracking = false,
   trackedLabel,
@@ -178,7 +175,7 @@ export function SchemeCard({
         </a>
         {showDocuments ? (
           <Link
-            href={`/checklists?profile=${encodeURIComponent(profileId)}&slug=${encodeURIComponent(scholarship.slug)}`}
+            href={`/checklists?slug=${encodeURIComponent(scholarship.slug)}`}
             className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline"
           >
             <DocumentIcon className="h-4 w-4" />
@@ -203,7 +200,7 @@ export function SchemeCard({
         ) : null}
         {!compact && trackedLabel ? (
           <Link
-            href={`/applications?profile=${encodeURIComponent(profileId)}`}
+            href="/applications"
             className="text-xs font-medium text-brand-700 hover:underline"
           >
             Open tracker →

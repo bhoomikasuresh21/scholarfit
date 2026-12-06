@@ -84,6 +84,42 @@ async def get_profile_for_user(
     return profile
 
 
+async def get_my_profile(db: AsyncSession, user: User) -> StudentProfile:
+    """The signed-in student's own profile (most recently created).
+
+    The frontend never needs to know or pass a profile id: every
+    student-facing endpoint resolves the caller's profile from the session.
+    """
+    profile = await db.scalar(
+        select(StudentProfile)
+        .where(StudentProfile.user_id == user.id)
+        .order_by(StudentProfile.created_at.desc())
+    )
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    return profile
+
+
+async def resolve_profile(
+    db: AsyncSession,
+    user: User,
+    raw: str,
+) -> StudentProfile:
+    """Resolve a profile reference from the session.
+
+    "me" means the caller's own profile. A real UUID still works for the
+    ownership-checked lookup, so admins can keep reviewing other profiles
+    by id. Anything else is a 404, same as a missing profile.
+    """
+    if raw == "me":
+        return await get_my_profile(db, user)
+    try:
+        profile_id = UUID(raw)
+    except (ValueError, AttributeError) as exc:
+        raise HTTPException(status_code=404, detail="Profile not found") from exc
+    return await get_profile_for_user(db, profile_id, user)
+
+
 def record_audit(
     db: AsyncSession,
     *,

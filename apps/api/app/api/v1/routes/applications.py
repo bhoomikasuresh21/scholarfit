@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user, record_audit
+from app.core.auth import get_current_user, record_audit, resolve_profile
 from app.db.models import Scholarship, StudentApplication, StudentProfile, User
 from app.db.session import get_db
 from app.domain.applications import (
@@ -47,9 +47,10 @@ DECIDED_STATUSES = {
 
 
 async def _profile_or_404(
-    db: AsyncSession, profile_id: UUID, user: User
+    db: AsyncSession, profile_id: str, user: User
 ) -> StudentProfile:
-    return await get_profile_for_user(db, profile_id, user)
+    # "me" resolves to the caller's own profile; a real id still works.
+    return await resolve_profile(db, user, profile_id)
 
 
 async def _scholarship_or_404(db: AsyncSession, scholarship_id: UUID) -> Scholarship:
@@ -92,13 +93,13 @@ def _to_read(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_application(
-    profile_id: UUID, payload: ApplicationCreate, db: DbSession, user: CurrentUser
+    profile_id: str, payload: ApplicationCreate, db: DbSession, user: CurrentUser
 ) -> ApplicationRead:
-    await _profile_or_404(db, profile_id, user)
+    profile = await _profile_or_404(db, profile_id, user)
     scholarship = await _scholarship_or_404(db, payload.scholarship_id)
 
     application = StudentApplication(
-        profile_id=profile_id,
+        profile_id=profile.id,
         scholarship_id=payload.scholarship_id,
         status=payload.status.value,
         notes=payload.notes,
@@ -127,14 +128,14 @@ async def create_application(
 
 @router.get("/{profile_id}/applications", response_model=list[ApplicationRead])
 async def list_applications(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> list[ApplicationRead]:
-    await _profile_or_404(db, profile_id, user)
+    profile = await _profile_or_404(db, profile_id, user)
 
     applications = list(
         await db.scalars(
             select(StudentApplication)
-            .where(StudentApplication.profile_id == profile_id)
+            .where(StudentApplication.profile_id == profile.id)
             .order_by(StudentApplication.created_at.desc())
         )
     )
@@ -158,17 +159,17 @@ async def list_applications(
     response_model=ApplicationRead,
 )
 async def update_application(
-    profile_id: UUID,
+    profile_id: str,
     application_id: UUID,
     payload: ApplicationUpdate,
     db: DbSession,
     user: CurrentUser,
 ) -> ApplicationRead:
-    await _profile_or_404(db, profile_id, user)
+    profile = await _profile_or_404(db, profile_id, user)
     application = await db.scalar(
         select(StudentApplication).where(
             StudentApplication.id == application_id,
-            StudentApplication.profile_id == profile_id,
+            StudentApplication.profile_id == profile.id,
         )
     )
     if application is None:
@@ -205,13 +206,13 @@ async def update_application(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_application(
-    profile_id: UUID, application_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, application_id: UUID, db: DbSession, user: CurrentUser
 ) -> None:
-    await _profile_or_404(db, profile_id, user)
+    profile = await _profile_or_404(db, profile_id, user)
     application = await db.scalar(
         select(StudentApplication).where(
             StudentApplication.id == application_id,
-            StudentApplication.profile_id == profile_id,
+            StudentApplication.profile_id == profile.id,
         )
     )
     if application is None:

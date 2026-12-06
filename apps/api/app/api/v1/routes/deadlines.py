@@ -5,13 +5,12 @@ inferred, and every response tells the student to confirm on the official portal
 """
 
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_user, get_profile_for_user
+from app.core.auth import get_current_user, resolve_profile
 from app.db.models import Scholarship, User
 from app.db.session import get_db
 from app.domain.deadlines import evaluate_deadline
@@ -32,13 +31,13 @@ DEADLINE_DISCLAIMER = (
 
 @router.get("/{profile_id}/deadlines", response_model=DeadlineResponse)
 async def list_deadlines(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> DeadlineResponse:
     """Return every matched scholarship that has a published deadline."""
 
-    await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     try:
-        matches = await match_scholarships(db, profile_id, MatchFilters())
+        matches = await match_scholarships(db, profile.id, MatchFilters())
     except ProfileNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found"
@@ -46,7 +45,7 @@ async def list_deadlines(
 
     if not matches:
         return DeadlineResponse(
-            profile_id=profile_id, entries=[], disclaimer=DEADLINE_DISCLAIMER
+            profile_id=profile.id, entries=[], disclaimer=DEADLINE_DISCLAIMER
         )
 
     ids = [match.scholarship_id for match in matches]
@@ -76,5 +75,5 @@ async def list_deadlines(
 
     entries.sort(key=lambda entry: (entry.deadline, entry.title))
     return DeadlineResponse(
-        profile_id=profile_id, entries=entries, disclaimer=DEADLINE_DISCLAIMER
+        profile_id=profile.id, entries=entries, disclaimer=DEADLINE_DISCLAIMER
     )

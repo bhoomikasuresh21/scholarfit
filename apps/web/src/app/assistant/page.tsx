@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId } from "@/lib/profile-storage";
 import { currentUser } from "@/lib/session";
 import type { AuthUser } from "@/types/auth";
 import type { AssistantAnswer } from "@/types/assistant";
@@ -18,7 +17,6 @@ const SAMPLE_QUESTIONS = [
 
 export default function AssistantPage() {
   const [question, setQuestion] = useState("");
-  const [profileId, setProfileId] = useState("");
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,8 +24,6 @@ export default function AssistantPage() {
   const [authLoaded, setAuthLoaded] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setProfileId(params.get("profile") ?? rememberedProfileId() ?? "");
     void currentUser().then((account) => {
       setUser(account);
       setAuthLoaded(true);
@@ -49,7 +45,9 @@ export default function AssistantPage() {
     try {
       const result = await api.post<AssistantAnswer>("/api/v1/assistant/ask", {
         question: question.trim(),
-        profile_id: profileId.trim() || null,
+        // The signed-in student's profile gives the answer its context —
+        // resolved from the session, never pasted as an id.
+        profile_id: "me",
       });
       setAnswer(result);
     } catch (caught) {
@@ -93,23 +91,6 @@ export default function AssistantPage() {
         onSubmit={ask}
         className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <div>
-          <label
-            htmlFor="profile"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Profile ID (optional, private)
-          </label>
-          <input
-            id="profile"
-            value={profileId}
-            disabled={!user}
-            onChange={(event) => setProfileId(event.target.value)}
-            placeholder="Paste your profile UUID to personalise context"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-          />
-        </div>
-
         <div>
           <label
             htmlFor="question"

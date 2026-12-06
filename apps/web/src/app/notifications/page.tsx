@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
-import { rememberProfileId, rememberedProfileId } from "@/lib/profile-storage";
 import {
   NOTIFICATION_LABELS,
   NOTIFICATION_STYLES,
@@ -26,56 +25,54 @@ function formatDate(value: string | null): string {
 }
 
 export default function NotificationsPage() {
-  const [profileId, setProfileId] = useState("");
-  const [inputId, setInputId] = useState("");
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [noProfile, setNoProfile] = useState(false);
 
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("profile");
-    const initial = fromUrl ?? rememberedProfileId() ?? "";
-    if (initial) {
-      setProfileId(initial);
-      setInputId(initial);
-      void loadList(initial);
-    }
+    void loadList();
+    // The inbox loads once for the signed-in student.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function loadList(id: string): Promise<void> {
+  async function loadList(): Promise<void> {
     setBusy(true);
     setError("");
+    setNoProfile(false);
     try {
+      // The profile is resolved from the session — no id anywhere.
       const rows = await api.get<Notification[]>(
-        `/api/v1/profiles/${id}/notifications`,
+        `/api/v1/profiles/me/notifications`,
       );
       setNotifications(rows);
       setStatus(`Loaded ${rows.length} reminder${rows.length === 1 ? "" : "s"}.`);
-      rememberProfileId(id);
     } catch (caught) {
       setNotifications([]);
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : "Could not load reminders.",
-      );
+      if (caught instanceof ApiError && caught.status === 404) {
+        setNoProfile(true);
+      } else {
+        setError(
+          caught instanceof ApiError
+            ? caught.message
+            : "Could not load reminders.",
+        );
+      }
       setStatus("");
     } finally {
       setBusy(false);
+      setLoaded(true);
     }
   }
 
   async function refresh(): Promise<void> {
-    if (!profileId.trim()) {
-      setError("Enter your profile ID first.");
-      return;
-    }
     setBusy(true);
     setError("");
     try {
       const result = await api.post<RefreshResponse>(
-        `/api/v1/profiles/${profileId.trim()}/notifications/refresh`,
+        `/api/v1/profiles/me/notifications/refresh`,
         {},
       );
       setNotifications(result.notifications);
@@ -84,11 +81,14 @@ export default function NotificationsPage() {
           ? "You are up to date. No new reminders."
           : `Added ${result.created} new reminder${result.created === 1 ? "" : "s"}.`,
       );
-      rememberProfileId(profileId.trim());
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : "Could not refresh reminders.",
-      );
+      if (caught instanceof ApiError && caught.status === 404) {
+        setNoProfile(true);
+      } else {
+        setError(
+          caught instanceof ApiError ? caught.message : "Could not refresh reminders.",
+        );
+      }
       setStatus("");
     } finally {
       setBusy(false);
@@ -115,14 +115,6 @@ export default function NotificationsPage() {
     }
   }
 
-  function openProfile(id: string): void {
-    const clean = id.trim();
-    if (!clean) return;
-    setProfileId(clean);
-    setInputId(clean);
-    void loadList(clean);
-  }
-
   const unreadCount = notifications.filter((item) => item.read_at === null).length;
 
   return (
@@ -137,42 +129,21 @@ export default function NotificationsPage() {
       </p>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label
-          htmlFor="profile-id"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Your saved profile ID
-        </label>
-        <div className="mt-2 flex flex-wrap gap-3">
-          <input
-            id="profile-id"
-            value={inputId}
-            onChange={(event) => setInputId(event.target.value)}
-            placeholder="Paste the profile ID shown on your profile page"
-            className="min-w-72 flex-1 rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-          />
-          <button
-            type="button"
-            onClick={() => openProfile(inputId)}
-            disabled={busy}
-            className="rounded-lg bg-slate-800 px-4 py-2 font-medium text-white transition hover:bg-slate-900 disabled:opacity-60"
-          >
-            Open
-          </button>
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={refresh}
-            disabled={busy || !profileId}
+            disabled={busy}
             className="rounded-lg bg-brand-700 px-4 py-2 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
           >
             {busy ? "Working…" : "Refresh reminders"}
           </button>
+          <p className="text-sm text-slate-500">
+            Refreshing derives new reminders from your current profile, document
+            checklist and application tracker. Existing reminders are never
+            duplicated.
+          </p>
         </div>
-        <p className="mt-3 text-sm text-slate-500">
-          Refreshing derives new reminders from your current profile, document
-          checklist and application tracker. Existing reminders are never
-          duplicated.
-        </p>
       </section>
 
       {status ? <p className="mt-5 text-sm text-brand-700">{status}</p> : null}
@@ -181,8 +152,17 @@ export default function NotificationsPage() {
           {error}
         </div>
       ) : null}
+      {noProfile ? (
+        <div className="mt-5 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+          No profile saved yet.{" "}
+          <Link href="/profile" className="font-semibold underline">
+            Create your profile
+          </Link>{" "}
+          first — it takes about two minutes — then your reminders appear here.
+        </div>
+      ) : null}
 
-      {profileId && notifications.length > 0 ? (
+      {notifications.length > 0 ? (
         <section className="mt-8">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold text-slate-900">
@@ -251,7 +231,7 @@ export default function NotificationsPage() {
         </section>
       ) : null}
 
-      {profileId && !busy && notifications.length === 0 && !error ? (
+      {loaded && !busy && notifications.length === 0 && !error && !noProfile ? (
         <p className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500">
           No reminders yet. Click “Refresh reminders” to check your deadlines and
           document checklist.

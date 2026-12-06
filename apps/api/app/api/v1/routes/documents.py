@@ -11,6 +11,7 @@ from app.core.auth import (
     get_profile_for_user,
     record_audit,
     require_admin,
+    resolve_profile,
 )
 from app.db.models import StudentDocument as StudentDocumentRecord
 from app.db.models import StudentProfile, User
@@ -65,33 +66,33 @@ async def list_profiles_for_review(
 
 @router.get("/{profile_id}/documents", response_model=DocumentChecklist)
 async def get_documents(
-    profile_id: UUID, db: DbSession, user: CurrentUser
+    profile_id: str, db: DbSession, user: CurrentUser
 ) -> DocumentChecklist:
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     return await documents_for_profile(db, profile)
 
 
 @router.put("/{profile_id}/documents/{doc_type}", response_model=ChecklistItem)
 async def update_document(
-    profile_id: UUID,
+    profile_id: str,
     doc_type: str,
     payload: DocumentClaim,
     db: DbSession,
     user: CurrentUser,
 ) -> ChecklistItem:
     _document_type_or_422(doc_type)
-    profile = await get_profile_for_user(db, profile_id, user)
+    profile = await resolve_profile(db, user, profile_id)
     await _checklist_item(db, profile, doc_type)
 
     row = await db.scalar(
         select(StudentDocumentRecord).where(
-            StudentDocumentRecord.profile_id == profile_id,
+            StudentDocumentRecord.profile_id == profile.id,
             StudentDocumentRecord.doc_type == doc_type,
         )
     )
     if row is None:
         row = StudentDocumentRecord(
-            profile_id=profile_id,
+            profile_id=profile.id,
             doc_type=doc_type,
             claimed_available=payload.claimed_available,
         )

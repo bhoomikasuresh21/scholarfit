@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { SchemeCard } from "@/components/SchemeCard";
 import { ChevronDownIcon } from "@/components/icons";
 import { ApiError, api } from "@/lib/api";
-import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
+import { fetchMyProfile } from "@/lib/my-profile";
 import { currentUser } from "@/lib/session";
 import type { Application } from "@/types/application";
 import {
@@ -39,7 +39,10 @@ export default function ScholarshipsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [profileId, setProfileId] = useState("");
+  // Whether the signed-in student has a profile yet. The profile id itself
+  // is never shown, stored in the browser, or put in a URL — the session
+  // resolves it server-side ("me").
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [matches, setMatches] = useState<Record<string, MatchResult>>({});
   const [matchesChecked, setMatchesChecked] = useState(false);
   const [matching, setMatching] = useState(false);
@@ -48,7 +51,6 @@ export default function ScholarshipsPage() {
   const [tracked, setTracked] = useState<Record<string, string>>({});
   const [trackingId, setTrackingId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [showProfileIdForm, setShowProfileIdForm] = useState(false);
   const [openFilters, setOpenFilters] = useState<Record<Dimension, boolean>>({
     education_level: true,
     scholarship_type: true,
@@ -73,20 +75,18 @@ export default function ScholarshipsPage() {
       setIsAdmin(account?.role === "admin");
     });
 
-    const fromLink = new URLSearchParams(window.location.search)
-      .get("profile")
-      ?.trim();
-    const saved = fromLink || rememberedProfileId();
-    if (saved) {
-      setProfileId(saved);
-      rememberProfileId(saved);
-      // Arriving with a saved profile: check eligibility right away, so the
-      // student lands on their eligible schemes instead of a form.
-      if (!autoCheckedRef.current) {
-        autoCheckedRef.current = true;
-        void checkMatches(saved);
-      }
-    }
+    // A signed-in student with a profile lands on their eligible schemes
+    // right away — the check runs against their own profile, resolved
+    // from the session. No profile yet means a nudge to create one.
+    void fetchMyProfile()
+      .then((profile) => {
+        setHasProfile(profile !== null);
+        if (profile && !autoCheckedRef.current) {
+          autoCheckedRef.current = true;
+          void checkMatches();
+        }
+      })
+      .catch(() => setHasProfile(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -142,9 +142,8 @@ export default function ScholarshipsPage() {
     setQuery("");
   }
 
-  async function checkMatches(id?: string) {
-    const target = (id ?? profileId).trim();
-    if (!target) {
+  async function checkMatches() {
+    if (hasProfile === false) {
       setMatchError("Create a profile first — it takes about two minutes.");
       return;
     }
@@ -158,7 +157,7 @@ export default function ScholarshipsPage() {
         }
       }
       const data = await api.post<MatchResponse>("/api/v1/matches", {
-        profile_id: target,
+        profile_id: "me",
         filters,
       });
       setMatches(
@@ -167,30 +166,33 @@ export default function ScholarshipsPage() {
         ),
       );
       setMatchesChecked(true);
-      rememberProfileId(target);
+      setHasProfile(true);
     } catch (problem) {
-      setMatchError(
-        problem instanceof ApiError ? problem.message : "Could not check matches.",
-      );
+      if (problem instanceof ApiError && problem.status === 404) {
+        setHasProfile(false);
+        setMatchError("Create a profile first — it takes about two minutes.");
+      } else {
+        setMatchError(
+          problem instanceof ApiError ? problem.message : "Could not check matches.",
+        );
+      }
     } finally {
       setMatching(false);
     }
   }
 
   async function trackScholarship(scholarship: Scholarship) {
-    const id = profileId.trim();
-    if (!id) {
+    if (hasProfile === false) {
       setMatchError("Save a profile first, then save a scholarship.");
       return;
     }
     setTrackingId(scholarship.id);
     setMatchError(null);
     try {
-      await api.post<Application>(`/api/v1/profiles/${id}/applications`, {
+      await api.post<Application>(`/api/v1/profiles/me/applications`, {
         scholarship_id: scholarship.id,
       });
       setTracked((current) => ({ ...current, [scholarship.id]: "Saved" }));
-      rememberProfileId(id);
     } catch (problem) {
       if (problem instanceof ApiError && problem.status === 409) {
         setTracked((current) => ({
@@ -338,14 +340,11 @@ export default function ScholarshipsPage() {
               <h2 className="font-semibold text-slate-900">
                 Check my eligibility
               </h2>
-              {profileId ? (
+              {hasProfile ? (
                 <>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    Using your saved profile — matches are checked against
-                    every published rule.
-                  </p>
-                  <p className="mt-2 truncate rounded-lg bg-cream px-3 py-2 font-mono text-xs text-slate-600">
-                    {profileId}
+                    Checked against your saved profile — matches use every
+                    published rule.
                   </p>
                   <button
                     type="button"
@@ -376,9 +375,9 @@ export default function ScholarshipsPage() {
               ) : (
                 <>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    No profile saved in this browser yet. Create one first —
-                    it takes about two minutes — then come back here to see
-                    the schemes you are eligible for.
+                    No profile saved yet. Create one first — it takes about
+                    two minutes — then come back here to see the schemes you
+                    are eligible for.
                   </p>
                   <Link
                     href="/profile"
@@ -386,37 +385,6 @@ export default function ScholarshipsPage() {
                   >
                     Create my profile →
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => setShowProfileIdForm((show) => !show)}
-                    aria-expanded={showProfileIdForm}
-                    className="mt-3 w-full text-center text-xs font-medium text-brand-700 hover:underline"
-                  >
-                    {showProfileIdForm
-                      ? "Hide the profile ID field"
-                      : "I already have a profile ID"}
-                  </button>
-                  {showProfileIdForm ? (
-                    <div className="mt-3">
-                      <input
-                        className={fieldClass}
-                        value={profileId}
-                        onChange={(event) =>
-                          setProfileId(event.target.value)
-                        }
-                        placeholder="Profile UUID"
-                        aria-label="Profile ID"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void checkMatches()}
-                        disabled={matching || !profileId.trim()}
-                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-cream disabled:opacity-60"
-                      >
-                        {matching ? "Checking…" : "Check my eligibility"}
-                      </button>
-                    </div>
-                  ) : null}
                 </>
               )}
               {matchError ? (
@@ -509,7 +477,6 @@ export default function ScholarshipsPage() {
                 key={scholarship.id}
                 scholarship={scholarship}
                 match={matches[scholarship.id] ?? null}
-                profileId={profileId}
                 onTrack={(item) => void trackScholarship(item)}
                 tracking={trackingId === scholarship.id}
                 trackedLabel={tracked[scholarship.id] ?? null}

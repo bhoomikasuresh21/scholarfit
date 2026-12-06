@@ -6,7 +6,8 @@ from pydantic import BaseModel
 class ReadinessRequest(BaseModel):
     """Inputs the student controls when asking for a readiness score."""
 
-    profile_id: UUID
+    # "me" resolves to the caller's own profile; a real UUID still works.
+    profile_id: str
     deadline_acknowledged: bool = False
     application_prepared: bool = False
 

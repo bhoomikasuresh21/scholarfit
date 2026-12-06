@@ -22,9 +22,10 @@ from app.core.security import (
     hash_session_token,
     verify_password,
 )
-from app.db.models import User, UserSession
+from app.db.models import StudentProfile, User, UserSession
 from app.db.session import get_db
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserRead
+from app.schemas.student import StudentProfileCreate
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 DbSession = Annotated[AsyncSession, Depends(get_db)]
@@ -41,6 +42,38 @@ def _set_session_cookie(response: Response, token: str) -> None:
         secure=settings.environment == "production",
         path="/",
     )
+
+
+async def _create_or_adopt_profile(
+    db: AsyncSession,
+    user: User,
+    payload: StudentProfileCreate,
+) -> StudentProfile:
+    """Create the signup profile, or adopt an orphan one with the same email.
+
+    Profiles created before accounts existed have no owner; if the student
+    signs up with that email, the old profile is updated with the details
+    they just entered and linked to the new account instead of failing.
+    A profile owned by someone else is a conflict.
+    """
+    existing = await db.scalar(
+        select(StudentProfile).where(
+            StudentProfile.email == payload.email.lower()
+        )
+    )
+    if existing is None:
+        profile = StudentProfile(**payload.model_dump(), user_id=user.id)
+        db.add(profile)
+        return profile
+    if existing.user_id is not None and existing.user_id != user.id:
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists",
+        )
+    for field, value in payload.model_dump().items():
+        setattr(existing, field, value)
+    existing.user_id = user.id
+    return existing
 
 
 async def _start_session(
@@ -87,6 +120,8 @@ async def register(
     db.add(user)
     try:
         await db.flush()
+        if payload.profile is not None:
+            await _create_or_adopt_profile(db, user, payload.profile)
         token, _ = await _start_session(db, user, request)
         record_audit(
             db,
