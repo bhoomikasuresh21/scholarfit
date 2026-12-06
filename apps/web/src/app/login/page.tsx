@@ -95,7 +95,9 @@ export default function LoginPage() {
           wide ? "max-w-5xl" : "max-w-md"
         }`}
       >
-        <Link href="/" className="text-sm font-medium text-brand-700">
+        {/* "/" redirects to /login when logged out, so this goes to the
+            public About page instead of looping back here. */}
+        <Link href="/about" className="text-sm font-medium text-brand-700">
           ← ScholarFit
         </Link>
 

@@ -37,8 +37,12 @@ export const DEADLINE_STYLES: Record<DeadlineStatus, string> = {
   unknown: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
-/** Parse a calendar date without letting the browser shift it a day. */
-export function formatDeadline(value: string): string {
+/** Parse a calendar date without letting the browser shift it a day.
+ *  A missing deadline must never take the whole page down — the real API
+ *  only returns entries with a date, but a null here used to throw inside
+ *  render and show the error page instead of the checklist. */
+export function formatDeadline(value: string | null | undefined): string {
+  if (!value) return "No deadline";
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return value;
   return new Date(year, month - 1, day).toLocaleDateString(undefined, {

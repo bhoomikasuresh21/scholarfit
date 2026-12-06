@@ -85,6 +85,19 @@ const fieldClass =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 const labelClass = "block text-sm font-medium text-slate-700";
 
+/**
+ * The only education levels the eligibility rules compare against — the
+ * rules use exact matches (see the scholarship seed data). A free-text
+ * field here ("B.Tech 2nd year") never matched any of them, so real
+ * students were wrongly marked not eligible.
+ */
+const EDUCATION_LEVEL_OPTIONS = [
+  { value: "pre_matric", label: "Pre-matric — Classes 1 to 10" },
+  { value: "post_matric", label: "Post-matric — Class 11, 12 / PUC" },
+  { value: "undergraduate", label: "Undergraduate (UG degree)" },
+  { value: "diploma", label: "Diploma" },
+];
+
 function toNumberOrNull(value: string): number | null {
   const trimmed = value.trim();
   return trimmed === "" ? null : Number(trimmed);
@@ -397,15 +410,36 @@ export function ProfileForm({
           <label className={labelClass} htmlFor="education_level">
             Education level
           </label>
-          <input
+          <select
             id="education_level"
             className={fieldClass}
             value={form.education_level}
             onChange={(event) =>
               update("education_level", event.target.value)
             }
-            placeholder="e.g. B.Tech 2nd year"
-          />
+          >
+            <option value="">Select your education level</option>
+            {EDUCATION_LEVEL_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+            {/* A profile saved before this fix may hold free text
+                ("B.Tech 2nd year"). Keep it as an option so editing the
+                profile does not silently clear it — the student can pick
+                a coded level instead. */}
+            {!EDUCATION_LEVEL_OPTIONS.some(
+              (option) => option.value === form.education_level,
+            ) && form.education_level !== "" ? (
+              <option value={form.education_level}>
+                {form.education_level} (as entered before)
+              </option>
+            ) : null}
+          </select>
+          <p className="mt-1 text-xs text-slate-500">
+            Pick the level that matches your current course — scholarship
+            rules compare this exactly.
+          </p>
         </div>
         <div>
           <label className={labelClass} htmlFor="graduation_year">
@@ -476,15 +510,30 @@ export function ProfileForm({
         </div>
         <div>
           <label className={labelClass} htmlFor="marks_cgpa">
-            Marks / CGPA
+            Marks in previous final exam (%)
           </label>
           <input
             id="marks_cgpa"
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
             className={fieldClass}
             value={form.marks_cgpa}
             onChange={(event) => update("marks_cgpa", event.target.value)}
-            placeholder="e.g. 8.4 CGPA or 78%"
+            placeholder="e.g. 78"
           />
+          {form.marks_cgpa !== "" &&
+          Number.isNaN(Number(form.marks_cgpa)) ? (
+            <p className="mt-1 text-xs text-amber-700">
+              Previously entered “{form.marks_cgpa}” — please re-enter your
+              marks as a percentage (0–100).
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500">
+              Percentage marks only, 0–100. Some schemes need at least 50%.
+            </p>
+          )}
         </div>
       </Section>
 

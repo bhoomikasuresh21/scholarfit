@@ -3,7 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = {
-  title: "Privacy & terms — ScholarFit",
+  title: "Privacy & terms",
 };
 
 export default function LegalPage() {

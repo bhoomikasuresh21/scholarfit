@@ -3,7 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = {
-  title: "About — ScholarFit",
+  title: "About",
   description:
     "What ScholarFit is, who runs it, and how every scholarship record is verified against an official portal.",
 };
