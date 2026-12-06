@@ -41,7 +41,7 @@ export const COMBINATION_LABELS: Record<CombinationStatus, string> = {
 };
 
 export const COMBINATION_STYLES: Record<CombinationStatus, string> = {
-  allowed: "bg-emerald-100 text-emerald-800",
+  allowed: "bg-brand-100 text-brand-800",
   not_allowed: "bg-rose-100 text-rose-800",
   unknown: "bg-slate-200 text-slate-700",
 };

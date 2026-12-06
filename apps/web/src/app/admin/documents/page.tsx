@@ -148,7 +148,7 @@ export default function AdminDocumentsPage() {
             type="button"
             onClick={() => void loadChecklist(selectedId)}
             disabled={!selectedId || busy}
-            className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+            className="rounded-lg bg-brand-700 px-4 py-2 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
           >
             {busy ? "Loading…" : "Open checklist"}
           </button>
@@ -176,7 +176,7 @@ export default function AdminDocumentsPage() {
       </section>
 
       {status ? (
-        <p className="mt-4 text-sm text-emerald-700">{status}</p>
+        <p className="mt-4 text-sm text-brand-700">{status}</p>
       ) : null}
       {error ? (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -187,7 +187,7 @@ export default function AdminDocumentsPage() {
       {checklist ? (
         <section className="mt-8 space-y-4">
           <div className="flex flex-wrap gap-3 text-sm">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
+            <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
               {checklist.verified.length} verified
             </span>
             <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
@@ -217,7 +217,7 @@ export default function AdminDocumentsPage() {
                 </span>
               </div>
               {item.notes ? (
-                <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                <p className="mt-3 rounded-lg bg-cream px-3 py-2 text-sm text-slate-600">
                   Student note: {item.notes}
                 </p>
               ) : null}

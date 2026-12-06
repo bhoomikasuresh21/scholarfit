@@ -17,7 +17,7 @@ import {
 
 const MAX_SELECTED = 4;
 const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
 function showValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -32,7 +32,7 @@ function humanizeField(field: string): string {
 }
 
 const resultStyles: Record<string, string> = {
-  matched: "bg-emerald-50 text-emerald-800",
+  matched: "bg-brand-50 text-brand-800",
   not_matched: "bg-red-50 text-red-800",
   missing_info: "bg-sky-50 text-sky-800",
   not_applicable: "bg-slate-100 text-slate-600",
@@ -68,6 +68,14 @@ export default function ComparePage() {
       setProfileId(saved);
       rememberProfileId(saved);
     }
+
+    // Pre-select schemes linked from a scheme card (?slug=a&slug=b).
+    const preselected = new URLSearchParams(window.location.search)
+      .getAll("slug")
+      .map((slug) => slug.trim())
+      .filter(Boolean)
+      .slice(0, MAX_SELECTED);
+    if (preselected.length > 0) setSelected(preselected);
   }, []);
 
   function toggle(slug: string) {
@@ -131,7 +139,7 @@ export default function ComparePage() {
         </div>
         <Link
           href="/scholarships"
-          className="text-sm font-medium text-emerald-700 underline"
+          className="text-sm font-medium text-brand-700 underline"
         >
           Browse all scholarships
         </Link>
@@ -168,7 +176,7 @@ export default function ComparePage() {
             type="button"
             onClick={compare}
             disabled={busy || selected.length === 0}
-            className="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? "Comparing…" : "Compare selected"}
           </button>
@@ -194,7 +202,7 @@ export default function ComparePage() {
                     key={scholarship.slug}
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
                       active
-                        ? "border-emerald-400 bg-emerald-50"
+                        ? "border-brand-400 bg-brand-50"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
@@ -202,7 +210,7 @@ export default function ComparePage() {
                       type="checkbox"
                       checked={active}
                       onChange={() => toggle(scholarship.slug)}
-                      className="mt-0.5 h-4 w-4 accent-emerald-700"
+                      className="mt-0.5 h-4 w-4 accent-brand-700"
                     />
                     <span>
                       <span className="block font-medium text-slate-900">
@@ -242,7 +250,7 @@ export default function ComparePage() {
                       href={scholarship.official_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-block text-xs font-medium text-emerald-700 underline"
+                      className="mt-1 inline-block text-xs font-medium text-brand-700 underline"
                     >
                       Official source ↗
                     </a>
@@ -252,7 +260,7 @@ export default function ComparePage() {
                     <span
                       className={`rounded-full border px-2 py-1 font-medium ${
                         scholarship.verification_status === "verified"
-                          ? "border-emerald-200 bg-emerald-100 text-emerald-800"
+                          ? "border-brand-200 bg-brand-100 text-brand-800"
                           : "border-amber-200 bg-amber-100 text-amber-800"
                       }`}
                     >
@@ -301,7 +309,7 @@ export default function ComparePage() {
                       {scholarship.rules.map((rule, index) => (
                         <li
                           key={`${rule.field}-${index}`}
-                          className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700"
+                          className="rounded-lg bg-cream p-2 text-xs text-slate-700"
                         >
                           <p className="font-medium text-slate-900">
                             {humanizeField(rule.field)} {rule.operator}{" "}

@@ -97,7 +97,7 @@ export const STATUS_LABELS: Record<EligibilityStatus, string> = {
 };
 
 export const STATUS_STYLES: Record<EligibilityStatus, string> = {
-  eligible: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  eligible: "bg-brand-100 text-brand-800 border-brand-200",
   possibly_eligible: "bg-amber-100 text-amber-800 border-amber-200",
   not_eligible: "bg-red-100 text-red-800 border-red-200",
   missing_information: "bg-sky-100 text-sky-800 border-sky-200",

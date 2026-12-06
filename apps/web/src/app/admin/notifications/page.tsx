@@ -13,7 +13,7 @@ import {
 } from "@/types/notification";
 
 const STATUS_STYLES: Record<NotificationDelivery["status"], string> = {
-  sent: "bg-emerald-100 text-emerald-800",
+  sent: "bg-brand-100 text-brand-800",
   failed: "bg-rose-100 text-rose-800",
   skipped: "bg-slate-100 text-slate-700",
 };
@@ -168,7 +168,7 @@ export default function AdminNotificationsPage() {
         ) : null}
       </section>
 
-      {status ? <p className="mt-4 text-sm text-emerald-700">{status}</p> : null}
+      {status ? <p className="mt-4 text-sm text-brand-700">{status}</p> : null}
       {error ? (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {error}
@@ -208,7 +208,7 @@ export default function AdminNotificationsPage() {
                     type="button"
                     onClick={() => void deliver(item.id)}
                     disabled={busy !== null}
-                    className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+                    className="rounded-lg bg-brand-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
                   >
                     {busy === item.id ? "Sending…" : "Send email"}
                   </button>
@@ -225,7 +225,7 @@ export default function AdminNotificationsPage() {
           <button
             type="button"
             onClick={() => void loadDeliveries().catch(() => setError("Could not refresh log."))}
-            className="text-sm font-medium text-emerald-700 hover:text-emerald-800"
+            className="text-sm font-medium text-brand-700 hover:text-brand-800"
           >
             Refresh
           </button>
@@ -237,7 +237,7 @@ export default function AdminNotificationsPage() {
         ) : (
           <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="bg-cream text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">When</th>
                   <th className="px-4 py-3">Recipient</th>

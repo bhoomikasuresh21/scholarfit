@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { SchemeCard } from "@/components/SchemeCard";
+import { ChevronDownIcon } from "@/components/icons";
 import { ApiError, api } from "@/lib/api";
 import { rememberedProfileId, rememberProfileId } from "@/lib/profile-storage";
+import { currentUser } from "@/lib/session";
 import type { Application } from "@/types/application";
-import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
 import {
   DIMENSIONS,
-  STATUS_LABELS,
-  STATUS_STYLES,
   type ClassificationCategory,
   type Dimension,
   type MatchResponse,
@@ -28,7 +28,7 @@ const emptySelected: Record<Dimension, string[]> = {
 };
 
 const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
 export default function ScholarshipsPage() {
   const [categories, setCategories] = useState<ClassificationCategory[]>([]);
@@ -41,10 +41,23 @@ export default function ScholarshipsPage() {
 
   const [profileId, setProfileId] = useState("");
   const [matches, setMatches] = useState<Record<string, MatchResult>>({});
+  const [matchesChecked, setMatchesChecked] = useState(false);
   const [matching, setMatching] = useState(false);
   const [matchError, setMatchError] = useState<string | null>(null);
+  const [eligibleOnly, setEligibleOnly] = useState(true);
   const [tracked, setTracked] = useState<Record<string, string>>({});
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showProfileIdForm, setShowProfileIdForm] = useState(false);
+  const [openFilters, setOpenFilters] = useState<Record<Dimension, boolean>>({
+    education_level: true,
+    scholarship_type: true,
+    student_group: true,
+    geographic_coverage: true,
+    provider: true,
+    course_field: true,
+  });
+  const autoCheckedRef = useRef(false);
 
   useEffect(() => {
     api
@@ -56,11 +69,25 @@ export default function ScholarshipsPage() {
         ),
       );
 
+    void currentUser().then((account) => {
+      setIsAdmin(account?.role === "admin");
+    });
+
     const fromLink = new URLSearchParams(window.location.search)
       .get("profile")
       ?.trim();
     const saved = fromLink || rememberedProfileId();
-    if (saved) setProfileId(saved);
+    if (saved) {
+      setProfileId(saved);
+      rememberProfileId(saved);
+      // Arriving with a saved profile: check eligibility right away, so the
+      // student lands on their eligible schemes instead of a form.
+      if (!autoCheckedRef.current) {
+        autoCheckedRef.current = true;
+        void checkMatches(saved);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -103,14 +130,22 @@ export default function ScholarshipsPage() {
     });
   }
 
+  function toggleFilterSection(dimension: Dimension) {
+    setOpenFilters((current) => ({
+      ...current,
+      [dimension]: !current[dimension],
+    }));
+  }
+
   function clearFilters() {
     setSelected(emptySelected);
     setQuery("");
   }
 
-  async function checkMatches() {
-    if (!profileId.trim()) {
-      setMatchError("Paste a saved profile ID first.");
+  async function checkMatches(id?: string) {
+    const target = (id ?? profileId).trim();
+    if (!target) {
+      setMatchError("Create a profile first — it takes about two minutes.");
       return;
     }
     setMatching(true);
@@ -123,7 +158,7 @@ export default function ScholarshipsPage() {
         }
       }
       const data = await api.post<MatchResponse>("/api/v1/matches", {
-        profile_id: profileId.trim(),
+        profile_id: target,
         filters,
       });
       setMatches(
@@ -131,7 +166,8 @@ export default function ScholarshipsPage() {
           data.results.map((result) => [result.scholarship_id, result]),
         ),
       );
-      rememberProfileId(profileId.trim());
+      setMatchesChecked(true);
+      rememberProfileId(target);
     } catch (problem) {
       setMatchError(
         problem instanceof ApiError ? problem.message : "Could not check matches.",
@@ -144,7 +180,7 @@ export default function ScholarshipsPage() {
   async function trackScholarship(scholarship: Scholarship) {
     const id = profileId.trim();
     if (!id) {
-      setMatchError("Paste your profile ID first, then save a scholarship.");
+      setMatchError("Save a profile first, then save a scholarship.");
       return;
     }
     setTrackingId(scholarship.id);
@@ -178,24 +214,44 @@ export default function ScholarshipsPage() {
     0,
   );
 
+  const visibleScholarships =
+    matchesChecked && eligibleOnly
+      ? scholarships.filter((scholarship) => {
+          const match = matches[scholarship.id];
+          return (
+            match &&
+            (match.status === "eligible" || match.status === "possibly_eligible")
+          );
+        })
+      : scholarships;
+
+  const eligibleCount = scholarships.filter((scholarship) => {
+    const match = matches[scholarship.id];
+    return (
+      match &&
+      (match.status === "eligible" || match.status === "possibly_eligible")
+    );
+  }).length;
+
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
 
         <header className="mt-6">
-          <span className="rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium text-emerald-800">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Step 2 of the flow
           </span>
-          <h1 className="mt-3 text-3xl font-bold text-slate-900">
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
             Find scholarships and schemes
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Filter by published categories, then see every requirement checked
-            against your profile. Status is decided by rules, never by an AI
-            guess — and every result links to its official source.
+            Save your profile once, and ScholarFit checks every published rule
+            against it — then shows you the schemes you are eligible for, with
+            the documents each one needs and an Apply Now link to its official
+            portal. Status is decided by rules, never by an AI guess.
           </p>
         </header>
 
@@ -208,7 +264,7 @@ export default function ScholarshipsPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="text-xs font-medium text-emerald-700 hover:underline"
+                    className="text-xs font-medium text-brand-700 hover:underline"
                   >
                     Clear ({activeFilterCount})
                   </button>
@@ -227,57 +283,140 @@ export default function ScholarshipsPage() {
                   (category) => category.dimension === dimension.key,
                 );
                 if (options.length === 0) return null;
+                const open = openFilters[dimension.key];
+                const chosen = selected[dimension.key].length;
                 return (
-                  <fieldset key={dimension.key} className="mt-5">
-                    <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      {dimension.label}
-                    </legend>
-                    <div className="mt-2 max-h-44 space-y-1 overflow-y-auto pr-1">
-                      {options.map((category) => (
-                        <label
-                          key={category.id}
-                          className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-slate-50"
-                        >
-                          <input
-                            type="checkbox"
-                            className="mt-0.5 accent-emerald-700"
-                            checked={selected[dimension.key].includes(
-                              category.code,
-                            )}
-                            onChange={() =>
-                              toggle(dimension.key, category.code)
-                            }
-                          />
-                          <span>{category.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                  <div key={dimension.key} className="mt-5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleFilterSection(dimension.key)}
+                      aria-expanded={open}
+                      className="flex w-full items-center justify-between text-left"
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {dimension.label}
+                        {chosen > 0 ? (
+                          <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-800">
+                            {chosen}
+                          </span>
+                        ) : null}
+                      </span>
+                      <ChevronDownIcon
+                        className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {open ? (
+                      <div className="mt-2 space-y-1">
+                        {options.map((category) => (
+                          <label
+                            key={category.id}
+                            className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
+                          >
+                            <input
+                              type="checkbox"
+                              className="mt-0.5 accent-brand-700"
+                              checked={selected[dimension.key].includes(
+                                category.code,
+                              )}
+                              onChange={() =>
+                                toggle(dimension.key, category.code)
+                              }
+                            />
+                            <span>{category.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
                 );
               })}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="font-semibold text-slate-900">Check my matches</h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Paste the profile ID shown after saving your profile. Filters
-                only narrow the list; they never change a result.
-              </p>
-              <input
-                className={`${fieldClass} mt-3`}
-                value={profileId}
-                onChange={(event) => setProfileId(event.target.value)}
-                placeholder="Profile UUID"
-                aria-label="Profile ID"
-              />
-              <button
-                type="button"
-                onClick={checkMatches}
-                disabled={matching}
-                className="mt-3 w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
-              >
-                {matching ? "Checking…" : "Explain my eligibility"}
-              </button>
+              <h2 className="font-semibold text-slate-900">
+                Check my eligibility
+              </h2>
+              {profileId ? (
+                <>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    Using your saved profile — matches are checked against
+                    every published rule.
+                  </p>
+                  <p className="mt-2 truncate rounded-lg bg-cream px-3 py-2 font-mono text-xs text-slate-600">
+                    {profileId}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void checkMatches()}
+                    disabled={matching}
+                    className="mt-3 w-full rounded-lg bg-brand-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
+                  >
+                    {matching
+                      ? "Checking…"
+                      : matchesChecked
+                        ? "Check again"
+                        : "Check my eligibility"}
+                  </button>
+                  {matchesChecked ? (
+                    <p className="mt-2 text-xs text-slate-500">
+                      {eligibleCount} of {scholarships.length} scheme
+                      {scholarships.length === 1 ? "" : "s"} match your
+                      profile.
+                    </p>
+                  ) : null}
+                  <Link
+                    href="/profile"
+                    className="mt-3 block text-center text-xs font-medium text-brand-700 hover:underline"
+                  >
+                    Edit my profile →
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    No profile saved in this browser yet. Create one first —
+                    it takes about two minutes — then come back here to see
+                    the schemes you are eligible for.
+                  </p>
+                  <Link
+                    href="/profile"
+                    className="mt-3 block rounded-lg bg-brand-700 px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-brand-800"
+                  >
+                    Create my profile →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileIdForm((show) => !show)}
+                    aria-expanded={showProfileIdForm}
+                    className="mt-3 w-full text-center text-xs font-medium text-brand-700 hover:underline"
+                  >
+                    {showProfileIdForm
+                      ? "Hide the profile ID field"
+                      : "I already have a profile ID"}
+                  </button>
+                  {showProfileIdForm ? (
+                    <div className="mt-3">
+                      <input
+                        className={fieldClass}
+                        value={profileId}
+                        onChange={(event) =>
+                          setProfileId(event.target.value)
+                        }
+                        placeholder="Profile UUID"
+                        aria-label="Profile ID"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void checkMatches()}
+                        disabled={matching || !profileId.trim()}
+                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-cream disabled:opacity-60"
+                      >
+                        {matching ? "Checking…" : "Check my eligibility"}
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              )}
               {matchError ? (
                 <p className="mt-2 whitespace-pre-wrap text-xs text-red-700">
                   {matchError}
@@ -291,14 +430,33 @@ export default function ScholarshipsPage() {
               <p className="text-sm text-slate-600">
                 {loading
                   ? "Loading…"
-                  : `${scholarships.length} record${scholarships.length === 1 ? "" : "s"} found`}
+                  : matchesChecked && eligibleOnly
+                    ? `${visibleScholarships.length} eligible scheme${visibleScholarships.length === 1 ? "" : "s"} for you (of ${scholarships.length} total)`
+                    : `${scholarships.length} record${scholarships.length === 1 ? "" : "s"} found`}
               </p>
-              <Link
-                href="/admin/classifications"
-                className="text-xs font-medium text-slate-500 hover:text-emerald-700"
-              >
-                Admin: add a sourced record →
-              </Link>
+              <div className="flex items-center gap-3">
+                {matchesChecked ? (
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                    <input
+                      type="checkbox"
+                      className="accent-brand-700"
+                      checked={eligibleOnly}
+                      onChange={(event) =>
+                        setEligibleOnly(event.target.checked)
+                      }
+                    />
+                    Only show schemes I&apos;m eligible for
+                  </label>
+                ) : null}
+                {isAdmin ? (
+                  <Link
+                    href="/admin/classifications"
+                    className="text-xs font-medium text-slate-500 hover:text-brand-700"
+                  >
+                    Admin: add a sourced record →
+                  </Link>
+                ) : null}
+              </div>
             </div>
 
             {error ? (
@@ -307,164 +465,54 @@ export default function ScholarshipsPage() {
               </div>
             ) : null}
 
-            {!loading && scholarships.length === 0 && !error ? (
+            {!loading && visibleScholarships.length === 0 && !error ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <h2 className="font-semibold text-slate-900">
-                  No verified records here yet
-                </h2>
-                <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-                  ScholarFit never invents scholarship records. Every record
-                  needs verification metadata and an official URL, so the
-                  database starts empty. Add one through the admin page or relax
-                  your filters.
-                </p>
+                {matchesChecked && eligibleOnly ? (
+                  <>
+                    <h2 className="font-semibold text-slate-900">
+                      No eligible schemes in this list
+                    </h2>
+                    <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+                      None of the schemes shown match your profile on the
+                      published rules. Turn off “Only show schemes I&apos;m
+                      eligible for” to see every scheme with the reason it did
+                      not match, or add more details to your profile.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setEligibleOnly(false)}
+                      className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-cream"
+                    >
+                      Show all schemes with reasons
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="font-semibold text-slate-900">
+                      No verified records here yet
+                    </h2>
+                    <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+                      ScholarFit never invents scholarship records. Every
+                      record needs verification metadata and an official URL,
+                      so the database starts empty. Add one through the admin
+                      page or relax your filters.
+                    </p>
+                  </>
+                )}
               </div>
             ) : null}
 
-            {scholarships.map((scholarship) => {
-              const match = matches[scholarship.id];
-              return (
-                <article
-                  key={scholarship.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-lg font-semibold text-slate-900">
-                        {scholarship.title}
-                      </h2>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {scholarship.source_name}
-                        {scholarship.source_reference
-                          ? ` · ${scholarship.source_reference}`
-                          : ""}
-                      </p>
-                    </div>
-                    <span
-                      className={
-                        scholarship.verification_status === "verified"
-                          ? "rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800"
-                          : "rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800"
-                      }
-                    >
-                      {scholarship.verification_status === "verified"
-                        ? "Verified record"
-                        : "Not verified yet"}
-                    </span>
-                  </div>
-
-                  {scholarship.application_deadline ? (
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${DEADLINE_STYLES[scholarship.deadline_status]}`}
-                      >
-                        {scholarship.deadline_label}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        Closes {formatDeadline(scholarship.application_deadline)}
-                        {scholarship.deadline_notes
-                          ? ` · ${scholarship.deadline_notes}`
-                          : ""}
-                      </span>
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-xs text-slate-500">
-                      No application deadline recorded — confirm dates on the
-                      official portal.
-                    </p>
-                  )}
-
-                  {scholarship.description ? (
-                    <p className="mt-3 text-sm text-slate-600">
-                      {scholarship.description}
-                    </p>
-                  ) : null}
-
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {scholarship.categories.map((category) => (
-                      <span
-                        key={category.id}
-                        className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600"
-                      >
-                        {category.label}
-                      </span>
-                    ))}
-                  </div>
-
-                  {match ? (
-                    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`rounded-full border px-3 py-1 text-xs font-semibold ${STATUS_STYLES[match.status]}`}
-                        >
-                          {STATUS_LABELS[match.status]}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          ScholarFit assessment — not an official decision
-                        </span>
-                      </div>
-                      <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-                        {match.criteria.slice(0, 4).map((criterion) => (
-                          <li key={`${criterion.field}-${criterion.operator}`}>
-                            <span className="font-medium">
-                              {criterion.result.replace("_", " ")}:
-                            </span>{" "}
-                            {criterion.reason}
-                          </li>
-                        ))}
-                      </ul>
-                      {match.explanation ? (
-                        <p className="mt-2 text-xs text-amber-800">
-                          {match.explanation}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-                    <a
-                      href={scholarship.official_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-emerald-700 hover:underline"
-                    >
-                      Official source ↗
-                    </a>
-                    <span className="text-xs text-slate-400">
-                      {scholarship.rules.length} published rule
-                      {scholarship.rules.length === 1 ? "" : "s"} recorded
-                    </span>
-                    <Link
-                      href={`/checklists?profile=${encodeURIComponent(profileId)}&slug=${encodeURIComponent(scholarship.slug)}`}
-                      className="ml-auto text-xs font-medium text-emerald-700 hover:underline"
-                    >
-                      Documents needed →
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => void trackScholarship(scholarship)}
-                      disabled={
-                        trackingId === scholarship.id ||
-                        Boolean(tracked[scholarship.id])
-                      }
-                      className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-800 disabled:border-emerald-200 disabled:bg-emerald-50 disabled:text-emerald-700"
-                    >
-                      {trackingId === scholarship.id
-                        ? "Saving…"
-                        : (tracked[scholarship.id] ?? "Save to tracker")}
-                    </button>
-                    {tracked[scholarship.id] ? (
-                      <Link
-                        href={`/applications?profile=${encodeURIComponent(profileId)}`}
-                        className="text-xs font-medium text-emerald-700 hover:underline"
-                      >
-                        Open tracker →
-                      </Link>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
+            {visibleScholarships.map((scholarship) => (
+              <SchemeCard
+                key={scholarship.id}
+                scholarship={scholarship}
+                match={matches[scholarship.id] ?? null}
+                profileId={profileId}
+                onTrack={(item) => void trackScholarship(item)}
+                tracking={trackingId === scholarship.id}
+                trackedLabel={tracked[scholarship.id] ?? null}
+              />
+            ))}
           </section>
         </div>
       </div>

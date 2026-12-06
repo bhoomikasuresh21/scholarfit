@@ -12,7 +12,7 @@ import {
 } from "@/types/scholarship";
 
 const fieldClass =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 const labelClass = "block text-xs font-semibold uppercase tracking-wide text-slate-500";
 
 const OPERATORS = [
@@ -298,9 +298,9 @@ export default function AdminClassificationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
 
@@ -319,7 +319,7 @@ export default function AdminClassificationsPage() {
         </header>
 
         {message ? (
-          <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          <p className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">
             {message}
           </p>
         ) : null}
@@ -394,7 +394,7 @@ export default function AdminClassificationsPage() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
               >
                 Add category
               </button>
@@ -411,7 +411,7 @@ export default function AdminClassificationsPage() {
                   {categories.map((category) => (
                     <div
                       key={category.id}
-                      className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs hover:bg-slate-50"
+                      className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs hover:bg-cream"
                     >
                       <span className="text-slate-700">
                         <span className="text-slate-400">
@@ -563,7 +563,7 @@ export default function AdminClassificationsPage() {
                       >
                         <input
                           type="checkbox"
-                          className="accent-emerald-700"
+                          className="accent-brand-700"
                           checked={chosen.has(key)}
                           onChange={() => toggleCategory(category)}
                         />
@@ -587,7 +587,7 @@ export default function AdminClassificationsPage() {
                     onClick={() =>
                       setRules((current) => [...current, { ...emptyRule }])
                     }
-                    className="text-xs font-medium text-emerald-700 hover:underline"
+                    className="text-xs font-medium text-brand-700 hover:underline"
                   >
                     + Add rule
                   </button>
@@ -665,7 +665,7 @@ export default function AdminClassificationsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save scholarship"}
               </button>
@@ -726,7 +726,7 @@ export default function AdminClassificationsPage() {
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-semibold ${
                             record.verification_status === "verified"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-brand-100 text-brand-800"
                               : record.verification_status === "rejected"
                                 ? "bg-red-100 text-red-800"
                                 : "bg-amber-100 text-amber-800"
@@ -740,7 +740,7 @@ export default function AdminClassificationsPage() {
                         href={record.official_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-2 inline-block text-sm text-emerald-700 hover:underline"
+                        className="mt-2 inline-block text-sm text-brand-700 hover:underline"
                       >
                         Open official source ↗
                       </a>
@@ -775,7 +775,7 @@ export default function AdminClassificationsPage() {
                               : "Mark this record verified"
                           }
                           onClick={() => review(record, "verify")}
-                          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {reviewingId === record.id ? "Saving…" : "Mark verified"}
                         </button>
@@ -899,7 +899,7 @@ export default function AdminClassificationsPage() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
               >
                 Save combination rule
               </button>
@@ -923,7 +923,7 @@ export default function AdminClassificationsPage() {
                       href={rule.source}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-block text-xs text-emerald-700 hover:underline"
+                      className="mt-1 inline-block text-xs text-brand-700 hover:underline"
                     >
                       Official source ↗
                     </a>

@@ -163,7 +163,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={refresh}
             disabled={busy || !profileId}
-            className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+            className="rounded-lg bg-brand-700 px-4 py-2 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
           >
             {busy ? "Working…" : "Refresh reminders"}
           </button>
@@ -175,7 +175,7 @@ export default function NotificationsPage() {
         </p>
       </section>
 
-      {status ? <p className="mt-5 text-sm text-emerald-700">{status}</p> : null}
+      {status ? <p className="mt-5 text-sm text-brand-700">{status}</p> : null}
       {error ? (
         <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           {error}
@@ -202,7 +202,7 @@ export default function NotificationsPage() {
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
                       NOTIFICATION_STYLES[item.kind as NotificationKind] ??
-                      "bg-slate-50 text-slate-700 ring-slate-200"
+                      "bg-cream text-slate-700 ring-slate-200"
                     }`}
                   >
                     {NOTIFICATION_LABELS[item.kind as NotificationKind] ??
@@ -211,7 +211,7 @@ export default function NotificationsPage() {
                   {item.read_at ? (
                     <span className="text-xs text-slate-400">Read</span>
                   ) : (
-                    <span className="text-xs font-medium text-emerald-700">
+                    <span className="text-xs font-medium text-brand-700">
                       New
                     </span>
                   )}
@@ -229,7 +229,7 @@ export default function NotificationsPage() {
                   {item.link ? (
                     <Link
                       href={item.link}
-                      className="font-medium text-emerald-700 hover:text-emerald-800"
+                      className="font-medium text-brand-700 hover:text-brand-800"
                     >
                       Open related page →
                     </Link>

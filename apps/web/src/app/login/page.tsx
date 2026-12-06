@@ -54,9 +54,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-cream px-6 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link href="/" className="text-sm font-medium text-emerald-700">
+        <Link href="/" className="text-sm font-medium text-brand-700">
           ← ScholarFit
         </Link>
         <h1 className="mt-4 text-2xl font-bold text-slate-900">
@@ -104,7 +104,7 @@ export default function LoginPage() {
                 minLength={2}
                 maxLength={200}
                 autoComplete="name"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
               />
             </label>
           ) : null}
@@ -117,7 +117,7 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               required
               autoComplete="email"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
             />
           </label>
 
@@ -132,7 +132,7 @@ export default function LoginPage() {
               autoComplete={
                 mode === "register" ? "new-password" : "current-password"
               }
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
             />
             {mode === "register" ? (
               <span className="mt-1 block text-xs text-slate-500">
@@ -150,7 +150,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+            className="w-full rounded-lg bg-brand-700 px-4 py-2.5 font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
           >
             {busy
               ? "Please wait…"

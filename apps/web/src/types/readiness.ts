@@ -58,5 +58,5 @@ export const STATUS_LABELS: Record<ChecklistStatus, string> = {
 export const STATUS_STYLES: Record<ChecklistStatus, string> = {
   missing: "bg-red-100 text-red-800",
   claimed: "bg-amber-100 text-amber-800",
-  verified: "bg-emerald-100 text-emerald-800",
+  verified: "bg-brand-100 text-brand-800",
 };

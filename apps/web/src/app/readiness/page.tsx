@@ -30,7 +30,7 @@ function errorMessage(error: unknown): string {
 }
 
 function scoreTone(score: number): string {
-  if (score >= 75) return "text-emerald-700";
+  if (score >= 75) return "text-brand-700";
   if (score >= 40) return "text-amber-600";
   return "text-red-600";
 }
@@ -146,11 +146,11 @@ export default function ReadinessPage() {
   );
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-12 text-slate-900">
+    <main className="min-h-screen bg-cream px-6 py-12 text-slate-900">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
               Stage 3
             </p>
             <h1 className="mt-1 text-4xl font-bold tracking-tight">
@@ -164,7 +164,7 @@ export default function ReadinessPage() {
           </div>
           <Link
             href="/profile"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-emerald-300"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-brand-300"
           >
             ← Student profile
           </Link>
@@ -183,13 +183,13 @@ export default function ReadinessPage() {
               value={profileId}
               onChange={(event) => setProfileId(event.target.value)}
               placeholder="Paste the profile ID shown after saving your profile"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-brand-500"
             />
             <button
               type="button"
               disabled={!profileId.trim() || loading}
               onClick={() => void loadChecklist(profileId.trim())}
-              className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Loading…" : "Load checklist"}
             </button>
@@ -243,7 +243,7 @@ export default function ReadinessPage() {
                   <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
                     {checklist.unverified.length} claimed
                   </span>
-                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">
+                  <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
                     {checklist.verified.length} verified
                   </span>
                 </div>
@@ -269,7 +269,7 @@ export default function ReadinessPage() {
                           {item.description}
                         </p>
                         {item.verified ? (
-                          <p className="mt-1 text-xs text-emerald-700">
+                          <p className="mt-1 text-xs text-brand-700">
                             Verified
                             {item.verified_by
                               ? ` by ${item.verified_by}`
@@ -288,7 +288,7 @@ export default function ReadinessPage() {
                       </div>
                       <div className="shrink-0">
                         {item.verified ? (
-                          <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                          <span className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-medium text-brand-800">
                             Proof recorded
                           </span>
                         ) : (
@@ -298,8 +298,8 @@ export default function ReadinessPage() {
                             onClick={() => void toggleClaim(item)}
                             className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
                               item.claimed_available
-                                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
-                                : "border-emerald-600 text-emerald-700 hover:bg-emerald-50"
+                                ? "border-slate-300 text-slate-700 hover:bg-cream"
+                                : "border-brand-600 text-brand-700 hover:bg-brand-50"
                             }`}
                           >
                             {busyDoc === item.doc_type
@@ -314,7 +314,7 @@ export default function ReadinessPage() {
                   ))}
                 </ul>
 
-                <p className="mt-4 rounded-xl bg-slate-50 p-4 text-xs text-slate-500">
+                <p className="mt-4 rounded-xl bg-cream p-4 text-xs text-slate-500">
                   {checklist.disclaimer} Marking a document only records your
                   claim; verification is a separate admin step and is never
                   granted automatically.
@@ -353,7 +353,7 @@ export default function ReadinessPage() {
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-slate-100">
                       <div
-                        className="h-2 rounded-full bg-emerald-600"
+                        className="h-2 rounded-full bg-brand-600"
                         style={{ width: `${Math.min(100, component.score)}%` }}
                       />
                     </div>
@@ -362,7 +362,7 @@ export default function ReadinessPage() {
               </div>
 
               {readiness ? (
-                <div className="mt-5 rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
+                <div className="mt-5 rounded-xl bg-cream p-4 text-xs text-slate-600">
                   <p>
                     Profile completion:{" "}
                     <strong>{readiness.profile_completion}%</strong>
@@ -386,7 +386,7 @@ export default function ReadinessPage() {
                     onChange={(event) =>
                       setDeadlineAcknowledged(event.target.checked)
                     }
-                    className="mt-1 h-4 w-4 accent-emerald-700"
+                    className="mt-1 h-4 w-4 accent-brand-700"
                   />
                   <span>
                     I know the application deadline and have noted it.
@@ -399,7 +399,7 @@ export default function ReadinessPage() {
                     onChange={(event) =>
                       setApplicationPrepared(event.target.checked)
                     }
-                    className="mt-1 h-4 w-4 accent-emerald-700"
+                    className="mt-1 h-4 w-4 accent-brand-700"
                   />
                   <span>My application details are prepared.</span>
                 </label>
@@ -421,7 +421,7 @@ export default function ReadinessPage() {
                   What is holding you back
                 </h2>
                 {blockers.length === 0 ? (
-                  <p className="mt-2 text-sm text-emerald-700">
+                  <p className="mt-2 text-sm text-brand-700">
                     No blockers found for the answers you provided.
                   </p>
                 ) : (
@@ -479,7 +479,7 @@ export default function ReadinessPage() {
                           href={entry.official_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-2 inline-block text-xs font-medium text-emerald-700 hover:underline"
+                          className="mt-2 inline-block text-xs font-medium text-brand-700 hover:underline"
                         >
                           Confirm on the official portal ↗
                         </a>

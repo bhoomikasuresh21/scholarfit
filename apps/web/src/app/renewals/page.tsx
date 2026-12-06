@@ -163,7 +163,7 @@ export default function RenewalsPage() {
             type="button"
             onClick={openProfile}
             disabled={loading}
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
           >
             {loading ? "Loading…" : "Open renewals"}
           </button>
@@ -223,9 +223,9 @@ export default function RenewalsPage() {
             </button>
           </div>
         ) : profileId ? (
-          <p className="mt-5 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+          <p className="mt-5 rounded-lg bg-cream p-3 text-sm text-slate-600">
             No awarded applications yet. Mark a scheme approved or disbursed in
-            the <Link className="text-emerald-700 underline" href="/applications">application tracker</Link> first.
+            the <Link className="text-brand-700 underline" href="/applications">application tracker</Link> first.
           </p>
         ) : null}
       </section>
@@ -236,7 +236,7 @@ export default function RenewalsPage() {
         </p>
       ) : null}
       {message ? (
-        <p className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <p className="mt-5 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
           {message}
         </p>
       ) : null}
@@ -290,7 +290,7 @@ export default function RenewalsPage() {
                 </button>
                 <Link
                   href={`/checklists?profile=${encodeURIComponent(renewal.profile_id)}&slug=${encodeURIComponent(renewal.scholarship_slug)}`}
-                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-800"
+                  className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-800"
                 >
                   Documents needed →
                 </Link>
@@ -298,14 +298,14 @@ export default function RenewalsPage() {
                   href={renewal.official_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-medium text-emerald-700 underline"
+                  className="text-sm font-medium text-brand-700 underline"
                 >
                   Official source
                 </a>
               </div>
 
               {renewal.notes ? (
-                <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+                <p className="mt-4 rounded-lg bg-cream p-3 text-sm text-slate-700">
                   {renewal.notes}
                 </p>
               ) : null}

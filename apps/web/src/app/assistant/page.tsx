@@ -69,7 +69,7 @@ export default function AssistantPage() {
         explains; it never decides whether you are eligible.
       </p>
 
-      <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+      <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
         Grounded only in verified records. Every answer cites an official source
         when a record is used. If a scheme is not verified yet, the assistant will
         say so instead of guessing.
@@ -135,7 +135,7 @@ export default function AssistantPage() {
               type="button"
               disabled={!user}
               onClick={() => setQuestion(sample)}
-              className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 transition hover:border-emerald-400 hover:text-emerald-700"
+              className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 transition hover:border-brand-400 hover:text-brand-700"
             >
               {sample}
             </button>
@@ -151,7 +151,7 @@ export default function AssistantPage() {
         <button
           type="submit"
           disabled={busy || !user}
-          className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+          className="rounded-lg bg-brand-700 px-5 py-2 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
         >
           {busy ? "Thinking…" : "Ask the assistant"}
         </button>
@@ -164,7 +164,7 @@ export default function AssistantPage() {
               <span
                 className={`rounded-full px-3 py-1 font-medium ${
                   answer.grounded
-                    ? "bg-emerald-100 text-emerald-800"
+                    ? "bg-brand-100 text-brand-800"
                     : "bg-amber-100 text-amber-800"
                 }`}
               >
@@ -191,7 +191,7 @@ export default function AssistantPage() {
                       href={citation.official_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium text-emerald-700 underline"
+                      className="font-medium text-brand-700 underline"
                     >
                       {citation.title}
                     </a>

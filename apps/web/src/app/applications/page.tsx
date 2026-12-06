@@ -14,7 +14,7 @@ import {
 import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
 
 const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
 export default function ApplicationsPage() {
   const [profileId, setProfileId] = useState("");
@@ -162,14 +162,14 @@ export default function ApplicationsPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-4xl">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
 
         <header className="mt-6">
-          <span className="rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium text-emerald-800">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Step 4 of the flow
           </span>
           <h1 className="mt-3 text-3xl font-bold text-slate-900">
@@ -201,7 +201,7 @@ export default function ApplicationsPage() {
               type="button"
               onClick={() => void load(profileId)}
               disabled={loading}
-              className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {loading ? "Loading…" : "Load tracker"}
             </button>
@@ -218,7 +218,7 @@ export default function ApplicationsPage() {
           </div>
         ) : null}
         {notice ? (
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
             {notice}
           </div>
         ) : null}
@@ -238,7 +238,7 @@ export default function ApplicationsPage() {
                   ? `/scholarships?profile=${encodeURIComponent(profileId)}`
                   : "/scholarships"
               }
-              className="mt-4 inline-block rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+              className="mt-4 inline-block rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Find scholarships →
             </Link>
@@ -287,7 +287,7 @@ export default function ApplicationsPage() {
                   <span
                     className={
                       application.verification_status === "verified"
-                        ? "rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800"
+                        ? "rounded-full border border-brand-200 bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800"
                         : "rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800"
                     }
                   >
@@ -348,7 +348,7 @@ export default function ApplicationsPage() {
                       type="button"
                       onClick={() => void saveNotes(application)}
                       disabled={busy}
-                      className="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                      className="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-cream disabled:opacity-60"
                     >
                       Save note
                     </button>
@@ -360,7 +360,7 @@ export default function ApplicationsPage() {
                     href={application.official_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-emerald-700 hover:underline"
+                    className="font-medium text-brand-700 hover:underline"
                   >
                     Official portal ↗
                   </a>

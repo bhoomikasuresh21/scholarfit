@@ -138,7 +138,7 @@ export default function ChecklistsPage() {
           type="button"
           onClick={() => void loadChecklist()}
           disabled={loading}
-          className="mt-5 rounded-lg bg-emerald-700 px-5 py-2.5 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+          className="mt-5 rounded-lg bg-brand-700 px-5 py-2.5 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
         >
           {loading ? "Loading…" : "Show my checklist"}
         </button>
@@ -151,11 +151,11 @@ export default function ChecklistsPage() {
 
       {checklist ? (
         <section className="mt-8 space-y-4">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-            <h2 className="font-semibold text-emerald-900">
+          <div className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
+            <h2 className="font-semibold text-brand-900">
               {checklist.scholarship_title}
             </h2>
-            <p className="mt-1 text-sm text-emerald-800">
+            <p className="mt-1 text-sm text-brand-800">
               {checklist.explanation}
             </p>
           </div>
@@ -191,7 +191,7 @@ export default function ChecklistsPage() {
           <div className="flex flex-wrap gap-4 text-sm">
             <Link
               href={`/readiness?profile=${encodeURIComponent(profileId.trim())}`}
-              className="font-medium text-emerald-700 hover:underline"
+              className="font-medium text-brand-700 hover:underline"
             >
               Open full readiness checklist →
             </Link>

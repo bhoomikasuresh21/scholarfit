@@ -31,7 +31,7 @@ export const DEADLINE_LABELS: Record<DeadlineStatus, string> = {
 };
 
 export const DEADLINE_STYLES: Record<DeadlineStatus, string> = {
-  open: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  open: "bg-brand-100 text-brand-800 border-brand-200",
   due_soon: "bg-amber-100 text-amber-900 border-amber-200",
   expired: "bg-slate-200 text-slate-700 border-slate-300",
   unknown: "bg-slate-100 text-slate-600 border-slate-200",

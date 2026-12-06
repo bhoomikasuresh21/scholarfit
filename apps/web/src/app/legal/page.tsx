@@ -8,22 +8,14 @@ export const metadata = {
 
 export default function LegalPage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <article className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
         <h1 className="mt-6 text-3xl font-bold text-slate-900">
           Privacy, terms and contact
         </h1>
-
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p className="font-semibold">Placeholder notice for a college project.</p>
-          <p className="mt-1">
-            Replace the institution name, contact address and this notice through
-            environment variables and a reviewed policy before a public launch.
-          </p>
-        </div>
 
         <section className="mt-8 space-y-3 text-slate-700">
           <h2 className="text-xl font-semibold text-slate-900">What this app does</h2>
@@ -72,7 +64,7 @@ export default function LegalPage() {
             Email:{" "}
             <a
               href={`mailto:${siteConfig.contactEmail}`}
-              className="text-emerald-700 hover:underline"
+              className="text-brand-700 hover:underline"
             >
               {siteConfig.contactEmail}
             </a>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApiError, api } from "@/lib/api";
+import { CheckIcon } from "@/components/icons";
 import {
   forgetProfileId,
   rememberedProfileId,
@@ -91,7 +92,7 @@ const emptyForm: FormState = {
 };
 
 const fieldClass =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 const labelClass = "block text-sm font-medium text-slate-700";
 
 function toNumberOrNull(value: string): number | null {
@@ -128,7 +129,7 @@ function Section({
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-        <span className="text-xs font-medium uppercase tracking-wide text-emerald-700">
+        <span className="text-xs font-medium uppercase tracking-wide text-brand-700">
           {step}
         </span>
       </div>
@@ -412,14 +413,14 @@ export default function ProfilePage() {
   const progress = Math.round((answeredSections / 7) * 100);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
 
         <div className="mt-6">
-          <span className="rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium text-emerald-800">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Step 1 of the flow
           </span>
           <h1 className="mt-3 text-3xl font-bold text-slate-900">
@@ -440,7 +441,7 @@ export default function ProfilePage() {
             </div>
             <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
-                className="h-full rounded-full bg-emerald-600 transition-all"
+                className="h-full rounded-full bg-brand-600 transition-all"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -449,7 +450,7 @@ export default function ProfilePage() {
               evaluate more criteria instead of saying “missing information”.
             </p>
             {loadingProfile ? (
-              <p className="mt-2 text-xs font-medium text-emerald-700">
+              <p className="mt-2 text-xs font-medium text-brand-700">
                 Loading your saved profile…
               </p>
             ) : null}
@@ -902,7 +903,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={status === "saving"}
-              className="w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="w-full rounded-lg bg-brand-700 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               {status === "saving"
                 ? "Saving…"
@@ -914,45 +915,48 @@ export default function ProfilePage() {
 
           <aside className="space-y-4">
             {status === "success" && saved ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-                <h2 className="text-lg font-semibold text-emerald-900">
-                  Profile saved ✓
+              <div className="rounded-2xl border border-brand-200 bg-brand-50 p-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-900">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-700 text-white">
+                    <CheckIcon className="h-4 w-4" />
+                  </span>
+                  Profile saved
                 </h2>
-                <p className="mt-2 break-all text-sm text-emerald-800">
+                <p className="mt-2 break-all text-sm text-brand-800">
                   ID: {saved.id}
                 </p>
-                <p className="mt-1 text-sm text-emerald-800">
+                <p className="mt-1 text-sm text-brand-800">
                   {saved.full_name} — {saved.email}
                 </p>
                 <Link
                   href={`/scholarships?profile=${saved.id}`}
-                  className="mt-4 block rounded-lg bg-emerald-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+                  className="mt-4 block rounded-lg bg-brand-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-800"
                 >
                   Find my matches →
                 </Link>
                 <Link
                   href={`/readiness?profile=${saved.id}`}
-                  className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                  className="mt-3 block rounded-lg border border-brand-700 px-4 py-2 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
                 >
                   Check my readiness →
                 </Link>
                 <Link
                   href={`/applications?profile=${saved.id}`}
-                  className="mt-3 block rounded-lg border border-emerald-700 px-4 py-2 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+                  className="mt-3 block rounded-lg border border-brand-700 px-4 py-2 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
                 >
                   Track my applications →
                 </Link>
                 <button
                   type="button"
                   onClick={reloadProfile}
-                  className="mt-3 w-full rounded-lg border border-emerald-700 px-3 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
+                  className="mt-3 w-full rounded-lg border border-brand-700 px-3 py-2 text-sm font-medium text-brand-800 hover:bg-brand-100"
                 >
                   Load it again from the database
                 </button>
                 <button
                   type="button"
                   onClick={startNewProfile}
-                  className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-emerald-800 underline hover:bg-emerald-100"
+                  className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-brand-800 underline hover:bg-brand-100"
                 >
                   Start a new profile instead
                 </button>
@@ -999,7 +1003,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={status === "saving"}
-                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-cream disabled:opacity-60"
                 >
                   {status === "saving" ? "Opening…" : "Open profile"}
                 </button>
@@ -1010,7 +1014,7 @@ export default function ProfilePage() {
               Developer check:{" "}
               <a
                 href="/api/v1/health/db"
-                className="font-medium text-emerald-700 underline"
+                className="font-medium text-brand-700 underline"
               >
                 database health
               </a>

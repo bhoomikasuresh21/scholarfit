@@ -20,7 +20,7 @@ const ELIGIBILITY_LABELS: Record<string, string> = {
 };
 
 const ELIGIBILITY_STYLES: Record<string, string> = {
-  eligible: "bg-emerald-100 text-emerald-800",
+  eligible: "bg-brand-100 text-brand-800",
   possibly_eligible: "bg-amber-100 text-amber-800",
   not_eligible: "bg-rose-100 text-rose-800",
   missing_information: "bg-slate-200 text-slate-700",
@@ -89,7 +89,7 @@ export default function CombinationsPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
-      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
         Combination checker
       </p>
       <h1 className="mt-2 text-3xl font-bold text-slate-900">
@@ -128,7 +128,7 @@ export default function CombinationsPage() {
                 key={scholarship.id}
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
                   active
-                    ? "border-emerald-400 bg-emerald-50"
+                    ? "border-brand-400 bg-brand-50"
                     : "border-slate-200 hover:border-slate-300"
                 }`}
               >
@@ -161,7 +161,7 @@ export default function CombinationsPage() {
           type="button"
           onClick={() => void check()}
           disabled={busy}
-          className="mt-6 rounded-lg bg-emerald-700 px-5 py-2.5 font-medium text-white transition hover:bg-emerald-800 disabled:opacity-60"
+          className="mt-6 rounded-lg bg-brand-700 px-5 py-2.5 font-medium text-white transition hover:bg-brand-800 disabled:opacity-60"
         >
           {busy ? "Checking…" : "Check combinations"}
         </button>
@@ -217,7 +217,7 @@ export default function CombinationsPage() {
                   href={pair.source}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-block text-sm font-medium text-emerald-700 underline"
+                  className="mt-3 inline-block text-sm font-medium text-brand-700 underline"
                 >
                   Read the published source
                 </a>
@@ -231,7 +231,7 @@ export default function CombinationsPage() {
           </p>
           <Link
             href="/applications"
-            className="inline-block text-sm font-medium text-emerald-700 underline"
+            className="inline-block text-sm font-medium text-brand-700 underline"
           >
             Open my application tracker →
           </Link>
