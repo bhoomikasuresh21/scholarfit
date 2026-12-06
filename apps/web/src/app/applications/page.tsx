@@ -161,7 +161,7 @@ export default function ApplicationsPage() {
           <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Step 4 of the flow
           </span>
-          <h1 className="mt-3 text-3xl font-bold text-slate-900">
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
             My application tracker
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
@@ -212,9 +212,14 @@ export default function ApplicationsPage() {
         ) : null}
 
         {applications.length > 0 ? (
-          <p className="mt-6 text-sm text-slate-600">
-            {applications.length} tracked · {activeCount} still active
-          </p>
+          <div className="mt-6 flex flex-wrap gap-2 text-sm">
+            <span className="rounded-full bg-brand-100 px-3 py-1 font-medium text-brand-800">
+              {applications.length} tracked
+            </span>
+            <span className="rounded-full bg-white px-3 py-1 font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
+              {activeCount} still active
+            </span>
+          </div>
         ) : null}
 
         <div className="mt-3 space-y-4">
@@ -223,7 +228,7 @@ export default function ApplicationsPage() {
             return (
               <article
                 key={application.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -326,7 +331,7 @@ export default function ApplicationsPage() {
                     href={application.official_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-brand-700 hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
                   >
                     Official portal ↗
                   </a>

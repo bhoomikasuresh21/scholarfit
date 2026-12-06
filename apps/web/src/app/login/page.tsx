@@ -101,7 +101,10 @@ export default function LoginPage() {
 
         {wide ? (
           <>
-            <h1 className="mt-4 text-2xl font-bold text-slate-900">
+            <span className="mt-4 block w-fit rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+              Step 2 · Your details
+            </span>
+            <h1 className="display-heading mt-3 text-2xl font-bold text-slate-900">
               Tell us about yourself
             </h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -137,7 +140,10 @@ export default function LoginPage() {
           </>
         ) : (
           <>
-            <h1 className="mt-4 text-2xl font-bold text-slate-900">
+            <span className="mt-4 block w-fit rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+              {mode === "login" ? "Welcome back" : "Join ScholarFit"}
+            </span>
+            <h1 className="display-heading mt-3 text-2xl font-bold text-slate-900">
               {mode === "login" ? "Sign in" : "Create your account"}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -182,7 +188,7 @@ export default function LoginPage() {
                     minLength={2}
                     maxLength={200}
                     autoComplete="name"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                   />
                 </label>
               ) : null}
@@ -195,7 +201,7 @@ export default function LoginPage() {
                   onChange={(event) => setEmail(event.target.value)}
                   required
                   autoComplete="email"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                 />
               </label>
 
@@ -210,7 +216,7 @@ export default function LoginPage() {
                   autoComplete={
                     mode === "register" ? "new-password" : "current-password"
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-600"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                 />
                 {mode === "register" ? (
                   <span className="mt-1 block text-xs text-slate-500">

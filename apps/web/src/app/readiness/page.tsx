@@ -150,10 +150,10 @@ export default function ReadinessPage() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+            <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
               Stage 3
-            </p>
-            <h1 className="mt-1 text-4xl font-bold tracking-tight">
+            </span>
+            <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
               Documents & readiness
             </h1>
             <p className="mt-2 max-w-2xl text-slate-600">
@@ -412,7 +412,7 @@ export default function ReadinessPage() {
                 type="button"
                 disabled={!checklist || calculating}
                 onClick={() => void calculate()}
-                className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 w-full rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {calculating ? "Calculating…" : "Calculate readiness"}
               </button>

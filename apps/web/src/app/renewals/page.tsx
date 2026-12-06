@@ -127,15 +127,28 @@ export default function RenewalsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-        Renewal assistant
-      </h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
-        For scholarships already awarded to you. ScholarFit re-checks the
-        scheme&apos;s published rules against your saved profile and suggests
-        documents — it never decides an official renewal.
-      </p>
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link
+          href="/applications"
+          className="text-sm text-brand-700 hover:underline"
+        >
+          ← Back to tracker
+        </Link>
+
+        <header className="mt-6">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            Renewals
+          </span>
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
+            Renewal assistant
+          </h1>
+          <p className="mt-2 max-w-3xl text-slate-600">
+            For scholarships already awarded to you. ScholarFit re-checks the
+            scheme&apos;s published rules against your saved profile and suggests
+            documents — it never decides an official renewal.
+          </p>
+        </header>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="font-semibold text-slate-900">Start a renewal plan</h2>
@@ -159,7 +172,7 @@ export default function RenewalsPage() {
                 <select
                   value={scholarshipId}
                   onChange={(event) => setScholarshipId(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                 >
                   <option value="">Choose a scholarship</option>
                   {awardedApplications.map((item) => (
@@ -175,7 +188,7 @@ export default function RenewalsPage() {
                   value={academicYear}
                   onChange={(event) => setAcademicYear(event.target.value)}
                   placeholder="2026-27"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                 />
               </label>
             </div>
@@ -185,14 +198,14 @@ export default function RenewalsPage() {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 rows={2}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
               />
             </label>
             <button
               type="button"
               onClick={startRenewal}
               disabled={saving}
-              className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+              className="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"
             >
               {saving ? "Saving…" : "Create renewal plan"}
             </button>
@@ -222,7 +235,7 @@ export default function RenewalsPage() {
           return (
             <article
               key={renewal.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -357,11 +370,22 @@ export default function RenewalsPage() {
 
         {!loading && renewals.length === 0 && !noProfile ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
-            No renewal plans yet. Award a scheme in the tracker, then create a
-            plan above.
+            <h2 className="font-semibold text-slate-900">
+              No renewal plans yet
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm">
+              Award a scheme in the tracker, then create a plan above.
+            </p>
+            <Link
+              href="/applications"
+              className="mt-4 inline-block rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800"
+            >
+              Open my tracker →
+            </Link>
           </div>
         ) : null}
       </section>
+      </div>
     </main>
   );
 }

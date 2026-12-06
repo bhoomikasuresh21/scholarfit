@@ -118,15 +118,28 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter((item) => item.read_at === null).length;
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-        My reminders
-      </h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
-        Private, in-app reminders built from your application deadlines and the
-        documents you still need. ScholarFit never sends or publishes your
-        personal details.
-      </p>
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-4xl">
+        <Link
+          href="/scholarships"
+          className="text-sm text-brand-700 hover:underline"
+        >
+          ← Back to scholarships
+        </Link>
+
+        <header className="mt-6">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            Reminders
+          </span>
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
+            My reminders
+          </h1>
+          <p className="mt-2 max-w-3xl text-slate-600">
+            Private, in-app reminders built from your application deadlines and the
+            documents you still need. ScholarFit never sends or publishes your
+            personal details.
+          </p>
+        </header>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
@@ -146,7 +159,11 @@ export default function NotificationsPage() {
         </div>
       </section>
 
-      {status ? <p className="mt-5 text-sm text-brand-700">{status}</p> : null}
+      {status ? (
+        <p className="mt-5 inline-flex rounded-full bg-brand-100 px-3 py-1 text-sm font-medium text-brand-800">
+          {status}
+        </p>
+      ) : null}
       {error ? (
         <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           {error}
@@ -176,7 +193,7 @@ export default function NotificationsPage() {
             {notifications.map((item) => (
               <li
                 key={item.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <span
@@ -191,7 +208,7 @@ export default function NotificationsPage() {
                   {item.read_at ? (
                     <span className="text-xs text-slate-400">Read</span>
                   ) : (
-                    <span className="text-xs font-medium text-brand-700">
+                    <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-800">
                       New
                     </span>
                   )}
@@ -232,10 +249,13 @@ export default function NotificationsPage() {
       ) : null}
 
       {loaded && !busy && notifications.length === 0 && !error && !noProfile ? (
-        <p className="mt-8 rounded-xl border border-dashed border-slate-300 p-6 text-center text-slate-500">
-          No reminders yet. Click “Refresh reminders” to check your deadlines and
-          document checklist.
-        </p>
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <h2 className="font-semibold text-slate-900">No reminders yet</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+            Click “Refresh reminders” to check your deadlines and document
+            checklist.
+          </p>
+        </div>
       ) : null}
 
       <p className="mt-10 text-xs text-slate-500">
@@ -243,6 +263,7 @@ export default function NotificationsPage() {
         dates and requirements on the official scholarship portal. Email
         delivery can be added later without changing your saved reminders.
       </p>
+      </div>
     </main>
   );
 }

@@ -60,12 +60,27 @@ export default function AssistantPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <h1 className="text-3xl font-bold text-slate-900">ScholarFit assistant</h1>
-      <p className="mt-2 text-slate-600">
-        Ask about published rules in verified scholarship records. The assistant
-        explains; it never decides whether you are eligible.
-      </p>
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-4xl">
+        <Link
+          href="/scholarships"
+          className="text-sm text-brand-700 hover:underline"
+        >
+          ← Back to scholarships
+        </Link>
+
+        <header className="mt-6">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            Ask the assistant
+          </span>
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
+            ScholarFit assistant
+          </h1>
+          <p className="mt-2 max-w-3xl text-slate-600">
+            Ask about published rules in verified scholarship records. The
+            assistant explains; it never decides whether you are eligible.
+          </p>
+        </header>
 
       <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
         Grounded only in verified records. Every answer cites an official source
@@ -104,7 +119,7 @@ export default function AssistantPage() {
             disabled={!user}
             onChange={(event) => setQuestion(event.target.value)}
             rows={4}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
             placeholder="For example: What income limit is published for this scheme?"
           />
         </div>
@@ -186,6 +201,7 @@ export default function AssistantPage() {
           ) : null}
         </section>
       ) : null}
+      </div>
     </main>
   );
 }

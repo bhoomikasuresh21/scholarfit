@@ -82,18 +82,28 @@ export default function CombinationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-        Combination checker
-      </p>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">
-        Can I hold these scholarships together?
-      </h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
-        ScholarFit checks only published combination rules from official
-        sources. If no rule has been recorded, the answer is{" "}
-        <strong>unknown</strong> — never a guess.
-      </p>
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link
+          href="/scholarships"
+          className="text-sm text-brand-700 hover:underline"
+        >
+          ← Back to scholarships
+        </Link>
+
+        <header className="mt-6">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            Combination checker
+          </span>
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
+            Can I hold these scholarships together?
+          </h1>
+          <p className="mt-2 max-w-3xl text-slate-600">
+            ScholarFit checks only published combination rules from official
+            sources. If no rule has been recorded, the answer is{" "}
+            <strong>unknown</strong> — never a guess.
+          </p>
+        </header>
 
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p className="text-xs text-slate-500">
@@ -120,7 +130,7 @@ export default function CombinationsPage() {
                   type="checkbox"
                   checked={active}
                   onChange={() => toggle(scholarship.id)}
-                  className="mt-1"
+                  className="mt-1 h-4 w-4 accent-brand-700"
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-900">
@@ -150,7 +160,7 @@ export default function CombinationsPage() {
           {busy ? "Checking…" : "Check combinations"}
         </button>
         {error ? (
-          <p className="mt-4 whitespace-pre-line rounded-lg bg-rose-50 p-3 text-sm text-rose-800">
+          <p className="mt-4 whitespace-pre-line rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {error}
           </p>
         ) : null}
@@ -162,7 +172,7 @@ export default function CombinationsPage() {
           {result.results.map((pair) => (
             <article
               key={`${pair.scholarship_a_id}:${pair.scholarship_b_id}`}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -221,6 +231,7 @@ export default function CombinationsPage() {
           </Link>
         </section>
       ) : null}
+      </div>
     </main>
   );
 }

@@ -114,25 +114,28 @@ export default function ComparePage() {
     .filter((item): item is Scholarship => Boolean(item));
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <Link
+          href="/scholarships"
+          className="text-sm text-brand-700 hover:underline"
+        >
+          ← Back to scholarships
+        </Link>
+
+        <header className="mt-6">
+          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            Side by side
+          </span>
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
             Compare scholarships
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
+          <p className="mt-2 max-w-3xl text-slate-600">
             Choose up to four sourced schemes. We line up the published rules,
             deadlines, and your own explanation side by side — the decision
             always stays with the official portal.
           </p>
-        </div>
-        <Link
-          href="/scholarships"
-          className="text-sm font-medium text-brand-700 underline"
-        >
-          Browse all scholarships
-        </Link>
-      </div>
+        </header>
 
       {error ? (
         <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -214,9 +217,9 @@ export default function ComparePage() {
               return (
                 <div
                   key={scholarship.slug}
-                  className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4"
+                  className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
-                  <div>
+                  <div className="border-b border-slate-100 pb-3">
                     <h2 className="font-semibold text-slate-900">
                       {scholarship.title}
                     </h2>
@@ -251,7 +254,7 @@ export default function ComparePage() {
                     </span>
                   </div>
 
-                  <div>
+                  <div className="rounded-xl bg-cream p-3">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Your result
                     </p>
@@ -325,6 +328,7 @@ export default function ComparePage() {
         decision. Always confirm dates, eligibility, and documents on the
         official portal.
       </p>
+      </div>
     </main>
   );
 }

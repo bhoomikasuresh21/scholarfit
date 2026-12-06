@@ -13,7 +13,10 @@ export default function LegalPage() {
         <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
-        <h1 className="mt-6 text-3xl font-bold text-slate-900">
+        <span className="mt-6 block w-fit rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+          Privacy &amp; terms
+        </span>
+        <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
           Privacy, terms and contact
         </h1>
 

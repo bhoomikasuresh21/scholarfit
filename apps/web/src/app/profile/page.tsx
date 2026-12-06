@@ -86,7 +86,7 @@ export default function ProfilePage() {
           <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Step 1 of the flow
           </span>
-          <h1 className="mt-3 text-3xl font-bold text-slate-900">
+          <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
             Student profile
           </h1>
           <p className="mt-2 max-w-2xl text-slate-600">
@@ -175,16 +175,6 @@ export default function ProfilePage() {
                 <pre className="mt-2 whitespace-pre-wrap font-sans">{error}</pre>
               </div>
             ) : null}
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-xs text-slate-500 shadow-sm">
-              Developer check:{" "}
-              <a
-                href="/api/v1/health/db"
-                className="font-medium text-brand-700 underline"
-              >
-                database health
-              </a>
-            </div>
           </aside>
         </div>
       </div>

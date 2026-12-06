@@ -53,6 +53,12 @@ body {
   border-radius: 4px;
 }
 
+/* Brand-tinted text selection. */
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-brand-900);
+}
+
 /* Elegant display headings. */
 .display-heading {
   font-family: var(--font-display);

@@ -15,7 +15,10 @@ export default function AboutPage() {
         <Link href="/" className="text-sm text-brand-700 hover:underline">
           ← Back to home
         </Link>
-        <h1 className="display-heading mt-6 text-3xl font-bold text-slate-900 sm:text-4xl">
+        <span className="mt-6 block w-fit rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+          About ScholarFit
+        </span>
+        <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
           About ScholarFit
         </h1>
         <p className="mt-4 leading-relaxed text-slate-700">
