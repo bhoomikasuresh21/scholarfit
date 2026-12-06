@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
+import { portalUrlFor } from "@/lib/portal";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STYLES,
@@ -15,6 +16,86 @@ import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
 const fieldClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
+// ScholarFit cannot fetch a student's status from any official portal —
+// NSP, SSP Karnataka and AICTE offer no public API for that. So each card
+// shows a guided "check it yourself" step instead, using only the
+// official_url already recorded for the scheme. The steps come from the
+// portal's own published login flow; no URL is invented here.
+function portalGuide(officialUrl: string): { portal: string; steps: string[] } {
+  let host = "";
+  try {
+    host = new URL(officialUrl).hostname.toLowerCase();
+  } catch {
+    host = "";
+  }
+  if (host.includes("scholarships.gov.in")) {
+    return {
+      portal: "National Scholarship Portal (NSP)",
+      steps: [
+        "Open the link below and log in with your OTR ID and password.",
+        "Open “Check Your Status” on your dashboard.",
+        "Pick this scheme and read the stage shown — for example, pending at your institute, under verification, or approved.",
+        "To track payment, use the “Track Your Payment” link on NSP.",
+      ],
+    };
+  }
+  if (host.includes("ssp.karnataka.gov.in")) {
+    return {
+      portal: "SSP Karnataka",
+      steps: [
+        "Open the link below and log in with your SSP Student ID and password.",
+        "Open “Year Wise Student Status”.",
+        "Pick the academic year and select View.",
+        "Payment updates also appear in the DBT Karnataka app, linked from the portal.",
+      ],
+    };
+  }
+  if (host.includes("aicte-india.org")) {
+    return {
+      portal: "AICTE",
+      steps: [
+        "Open the official link below to read the scheme guidelines.",
+        "Most AICTE scholarships are applied for on the National Scholarship Portal (NSP).",
+        "Log in to NSP with your OTR ID and password, then open “Check Your Status”.",
+      ],
+    };
+  }
+  return {
+    portal: "official portal",
+    steps: [
+      "Open the official link below.",
+      "Log in with the account you used to apply.",
+      "Open the application status page and read the stage shown.",
+    ],
+  };
+}
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// Reminders live only in this browser (localStorage). There is no
+// server-side reminder — this just helps the student remember to check.
+const REMINDER_KEY = "scholarfit-status-reminders";
+
+function readReminders(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(REMINDER_KEY) ?? "{}") as Record<
+      string,
+      string
+    >;
+  } catch {
+    return {};
+  }
+}
+
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
@@ -24,9 +105,11 @@ export default function ApplicationsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [reminders, setReminders] = useState<Record<string, string>>({});
 
   useEffect(() => {
     void load();
+    setReminders(readReminders());
     // The tracker loads once for the signed-in student.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -146,6 +229,32 @@ export default function ApplicationsPage() {
     }
   }
 
+  function setReminder(applicationId: string) {
+    const date = new Date();
+    date.setDate(date.getDate() + 7);
+    const next = {
+      ...reminders,
+      [applicationId]: date.toISOString().slice(0, 10),
+    };
+    setReminders(next);
+    try {
+      localStorage.setItem(REMINDER_KEY, JSON.stringify(next));
+    } catch {
+      // Private browsing can block storage; the reminder is a nicety.
+    }
+  }
+
+  function clearReminder(applicationId: string) {
+    const next = { ...reminders };
+    delete next[applicationId];
+    setReminders(next);
+    try {
+      localStorage.setItem(REMINDER_KEY, JSON.stringify(next));
+    } catch {
+      // Private browsing can block storage; the reminder is a nicety.
+    }
+  }
+
   const activeCount = applications.filter(
     (row) => !["rejected", "withdrawn"].includes(row.status),
   ).length;
@@ -165,9 +274,9 @@ export default function ApplicationsPage() {
             My application tracker
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Keep your own progress in one place, from interested to applied and
-            decided. These are your notes, not an official status — always
-            confirm the real outcome on the official portal.
+            Keep your own notes for each scholarship you saved. The stages
+            here are what you entered. They are not the official status —
+            always check the real status on the official portal.
           </p>
         </header>
 
@@ -199,8 +308,8 @@ export default function ApplicationsPage() {
               No applications tracked yet
             </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-              Open a scholarship, check the eligibility reasons, then choose
-              “Save to tracker”. You can add a private note at every step.
+              Open a scholarship, check if you are eligible, then choose
+              “Save to tracker”. You can add a private note to each one.
             </p>
             <Link
               href="/scholarships"
@@ -225,6 +334,9 @@ export default function ApplicationsPage() {
         <div className="mt-3 space-y-4">
           {applications.map((application) => {
             const busy = busyId === application.id;
+            const guide = portalGuide(application.official_url);
+            const reminder = reminders[application.id];
+            const lastUpdated = formatDate(application.updated_at);
             return (
               <article
                 key={application.id}
@@ -268,73 +380,124 @@ export default function ApplicationsPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div>
-                    <label
-                      htmlFor={`status-${application.id}`}
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-                    >
-                      My stage
-                    </label>
-                    <select
-                      id={`status-${application.id}`}
-                      className={`${fieldClass} mt-1`}
-                      value={application.status}
-                      disabled={busy}
-                      onChange={(event) =>
-                        void changeStatus(
-                          application,
-                          event.target.value as ApplicationStatus,
-                        )
-                      }
-                    >
-                      {APPLICATION_STATUSES.map((status) => (
-                        <option key={status.value} value={status.value}>
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    My stage — your note
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {APPLICATION_STATUSES.map((status) => {
+                      const active = application.status === status.value;
+                      return (
+                        <button
+                          key={status.value}
+                          type="button"
+                          onClick={() =>
+                            void changeStatus(application, status.value)
+                          }
+                          disabled={busy || active}
+                          aria-pressed={active}
+                          className={
+                            active
+                              ? "rounded-full bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white"
+                              : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-400 hover:text-brand-800 disabled:opacity-60"
+                          }
+                        >
                           {status.label}
-                        </option>
-                      ))}
-                    </select>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div>
-                    <label
-                      htmlFor={`notes-${application.id}`}
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-                    >
-                      Private note
-                    </label>
-                    <textarea
-                      id={`notes-${application.id}`}
-                      className={`${fieldClass} mt-1 min-h-20`}
-                      value={notes[application.id] ?? ""}
-                      onChange={(event) =>
-                        setNotes((current) => ({
-                          ...current,
-                          [application.id]: event.target.value,
-                        }))
-                      }
-                      placeholder="e.g. application number, documents still pending, portal reminder"
-                      maxLength={2000}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void saveNotes(application)}
-                      disabled={busy}
-                      className="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-cream disabled:opacity-60"
-                    >
-                      Save note
-                    </button>
-                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {lastUpdated ? `Last updated ${lastUpdated}. ` : ""}
+                    This stage is your own note. ScholarFit does not fetch it
+                    from the portal.
+                  </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-                  <a
-                    href={application.official_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
+                <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50/60 p-4">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Check the official status on {guide.portal}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-600">
+                    ScholarFit cannot fetch your status from the portal. Only
+                    the official portal shows the real status.
+                  </p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
+                    {guide.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <a
+                      href={portalUrlFor(application.official_url)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
+                    >
+                      Open {guide.portal} ↗
+                    </a>
+                    {reminder ? (
+                      <span className="text-xs text-slate-600">
+                        Reminder set — check again by {formatDate(reminder)}.{" "}
+                        <button
+                          type="button"
+                          onClick={() => clearReminder(application.id)}
+                          className="font-medium text-brand-700 underline"
+                        >
+                          Clear
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setReminder(application.id)}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cream"
+                      >
+                        Remind me to check in 7 days
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Never share your portal password or OTP with anyone.
+                    {["interested", "preparing"].includes(application.status) &&
+                    application.application_deadline
+                      ? ` Applications close ${formatDate(application.application_deadline)} — apply before then.`
+                      : ""}
+                    {reminder ? " Reminder saved on this device only." : ""}
+                  </p>
+                </div>
+
+                <div className="mt-4">
+                  <label
+                    htmlFor={`notes-${application.id}`}
+                    className="text-xs font-semibold uppercase tracking-wide text-slate-500"
                   >
-                    Official portal ↗
-                  </a>
+                    Private note
+                  </label>
+                  <textarea
+                    id={`notes-${application.id}`}
+                    className={`${fieldClass} mt-1 min-h-20`}
+                    value={notes[application.id] ?? ""}
+                    onChange={(event) =>
+                      setNotes((current) => ({
+                        ...current,
+                        [application.id]: event.target.value,
+                      }))
+                    }
+                    placeholder="e.g. application number, documents still pending, portal reminder"
+                    maxLength={2000}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void saveNotes(application)}
+                    disabled={busy}
+                    className="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-cream disabled:opacity-60"
+                  >
+                    Save note
+                  </button>
+                </div>
+
+                <div className="mt-4">
                   <button
                     type="button"
                     onClick={() => void remove(application)}
@@ -350,9 +513,9 @@ export default function ApplicationsPage() {
         </div>
 
         <p className="mt-6 text-xs text-slate-500">
-          ScholarFit tracks what you report. It does not submit applications and
-          cannot confirm approval or payment. Remove a row at any time; this
-          never affects the official application.
+          ScholarFit only stores what you report. It does not apply for you,
+          and it cannot confirm approval or payment. Removing a row here never
+          affects your real application.
         </p>
       </div>
     </main>

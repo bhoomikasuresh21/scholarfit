@@ -44,6 +44,8 @@ export default function ComparePage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     api
@@ -113,6 +115,14 @@ export default function ComparePage() {
     .map((slug) => scholarships.find((item) => item.slug === slug))
     .filter((item): item is Scholarship => Boolean(item));
 
+  const trimmedQuery = query.trim().toLowerCase();
+  const suggestions =
+    trimmedQuery === ""
+      ? []
+      : scholarships.filter((scholarship) =>
+          scholarship.title.toLowerCase().includes(trimmedQuery),
+        );
+
   return (
     <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-7xl">
@@ -131,9 +141,9 @@ export default function ComparePage() {
             Compare scholarships
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Choose up to four sourced schemes. We line up the published rules,
-            deadlines, and your own explanation side by side — the decision
-            always stays with the official portal.
+            Pick up to four scholarships. We show their rules, deadlines and
+            your result side by side. Always check the official portal before
+            you decide.
           </p>
         </header>
 
@@ -146,8 +156,7 @@ export default function ComparePage() {
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <p className="text-sm text-slate-600">
-            Eligibility is checked against your own saved profile — no profile
-            ID needed.
+            We check eligibility using your saved profile.
           </p>
           <button
             type="button"
@@ -160,48 +169,143 @@ export default function ComparePage() {
         </div>
 
         <div className="mt-6">
-          <p className="text-sm font-medium text-slate-700">
-            Select scholarships ({selected.length}/{MAX_SELECTED})
-          </p>
-          {loading ? (
-            <p className="mt-3 text-sm text-slate-500">Loading schemes…</p>
-          ) : scholarships.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
-              No sourced scholarships are available yet. Staff must add a record
-              with an official URL before comparison can be useful.
+          <label
+            htmlFor="scholarship-search"
+            className="text-sm font-medium text-slate-700"
+          >
+            Search scholarships by name
+          </label>
+          <div className="relative mt-2">
+            <input
+              id="scholarship-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Type a scholarship name…"
+              autoComplete="off"
+              className={fieldClass}
+            />
+            {trimmedQuery !== "" ? (
+              <div className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+                {suggestions.length === 0 ? (
+                  <p className="px-3 py-2 text-sm text-slate-500">
+                    No scholarships match “{query.trim()}”.
+                  </p>
+                ) : (
+                  suggestions.map((scholarship) => {
+                    const active = selected.includes(scholarship.slug);
+                    return (
+                      <button
+                        key={scholarship.slug}
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => {
+                          toggle(scholarship.slug);
+                          setQuery("");
+                        }}
+                        className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-brand-50"
+                      >
+                        <span>
+                          <span className="block font-medium text-slate-900">
+                            {scholarship.title}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-slate-500">
+                            {scholarship.source_name}
+                          </span>
+                        </span>
+                        {active ? (
+                          <span className="shrink-0 font-medium text-brand-700">
+                            ✓ Selected
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            ) : null}
+          </div>
+          {selected.length >= MAX_SELECTED ? (
+            <p className="mt-2 text-xs text-slate-500">
+              You can compare up to {MAX_SELECTED} scholarships. Remove one to
+              add another.
             </p>
-          ) : (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {scholarships.map((scholarship) => {
-                const active = selected.includes(scholarship.slug);
-                return (
-                  <label
+          ) : null}
+
+          {chosen.length > 0 ? (
+            <div className="mt-4">
+              <p className="text-sm font-medium text-slate-700">
+                Selected ({selected.length}/{MAX_SELECTED})
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {chosen.map((scholarship) => (
+                  <span
                     key={scholarship.slug}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
-                      active
-                        ? "border-brand-400 bg-brand-50"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
+                    className="inline-flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-sm text-brand-900"
                   >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      onChange={() => toggle(scholarship.slug)}
-                      className="mt-0.5 h-4 w-4 accent-brand-700"
-                    />
-                    <span>
-                      <span className="block font-medium text-slate-900">
-                        {scholarship.title}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-slate-500">
-                        {scholarship.source_name} · {scholarship.slug}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
+                    {scholarship.title}
+                    <button
+                      type="button"
+                      onClick={() => toggle(scholarship.slug)}
+                      aria-label={`Remove ${scholarship.title}`}
+                      className="text-base font-bold leading-none text-brand-700 hover:text-brand-900"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
             </div>
-          )}
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => setShowAll((current) => !current)}
+            className="mt-4 text-sm font-medium text-brand-700 hover:underline"
+          >
+            {showAll ? "Hide all scholarships ↑" : "See All Scholarships ↓"}
+          </button>
+
+          {showAll ? (
+            loading ? (
+              <p className="mt-3 text-sm text-slate-500">Loading schemes…</p>
+            ) : scholarships.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-500">
+                No scholarships are available to compare yet.
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {scholarships.map((scholarship) => {
+                  const active = selected.includes(scholarship.slug);
+                  return (
+                    <label
+                      key={scholarship.slug}
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                        active
+                          ? "border-brand-400 bg-brand-50"
+                          : "border-slate-200 bg-white hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={active}
+                        onChange={() => toggle(scholarship.slug)}
+                        className="mt-0.5 h-4 w-4 accent-brand-700"
+                      />
+                      <span>
+                        <span className="block font-medium text-slate-900">
+                          {scholarship.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-slate-500">
+                          {scholarship.source_name} · {scholarship.slug}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )
+          ) : null}
         </div>
       </section>
 
@@ -273,7 +377,7 @@ export default function ComparePage() {
                       </>
                     ) : (
                       <p className="mt-1 text-sm text-slate-500">
-                        Press Compare selected to see your explanation.
+                        Press “Compare selected” to see your result.
                       </p>
                     )}
                   </div>
@@ -324,9 +428,8 @@ export default function ComparePage() {
       )}
 
       <p className="mt-6 text-center text-xs text-slate-500">
-        ScholarFit comparison is an independent readiness aid, not an official
-        decision. Always confirm dates, eligibility, and documents on the
-        official portal.
+        This comparison is only a guide, not an official decision. Always
+        confirm dates, eligibility and documents on the official portal.
       </p>
       </div>
     </main>

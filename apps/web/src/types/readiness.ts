@@ -50,8 +50,13 @@ export const COMPONENT_LABELS: Record<string, string> = {
 };
 
 export const STATUS_LABELS: Record<ChecklistStatus, string> = {
-  missing: "Missing",
-  claimed: "Claimed, not verified",
+  // The API only ever returns these three values. "missing" means the
+  // student has not answered yet — it does not mean they said they do
+  // not have the document, so it must never be labelled "Do Not Have It".
+  // "claimed" means the student says they have it; only a reviewer can
+  // make it "verified", so a claimed document must never show Verified.
+  missing: "Not Answered",
+  claimed: "Have It",
   verified: "Verified",
 };
 

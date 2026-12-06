@@ -1,7 +1,9 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
+
+from app.core.short_id import short_id_for_profile
 
 
 class AdvancedProfileFields(BaseModel):
@@ -80,3 +82,9 @@ class StudentProfileRead(AdvancedProfileFields):
     education_level: str | None
     graduation_year: int | None
     created_at: datetime
+
+    @computed_field
+    @property
+    def short_id(self) -> str:
+        """Short student-facing ID, derived from the UUID (no stored column)."""
+        return short_id_for_profile(self.id)

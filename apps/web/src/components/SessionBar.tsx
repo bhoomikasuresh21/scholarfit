@@ -16,17 +16,18 @@ import { currentUser, loginHref } from "@/lib/session";
 import type { AuthUser } from "@/types/auth";
 
 const primaryLinks = [
+  { href: "/", label: "Home" },
   { href: "/profile", label: "Profile" },
+  { href: "/readiness", label: "Readiness" },
   { href: "/scholarships", label: "Scholarships" },
-  { href: "/compare", label: "Compare" },
-  { href: "/assistant", label: "Assistant" },
+  { href: "/compare", label: "Comparison" },
+  { href: "/applications", label: "Application Tracker" },
 ];
 
 const moreLinks = [
+  { href: "/assistant", label: "Assistant" },
   { href: "/checklists", label: "Checklists" },
   { href: "/combinations", label: "Combinations" },
-  { href: "/readiness", label: "Readiness" },
-  { href: "/applications", label: "Applications" },
   { href: "/renewals", label: "Renewals" },
   { href: "/notifications", label: "Reminders" },
 ];

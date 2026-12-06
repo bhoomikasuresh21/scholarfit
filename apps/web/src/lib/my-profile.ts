@@ -5,6 +5,8 @@ import { ApiError, api } from "@/lib/api";
 /** The signed-in student's own profile, as the API returns it. */
 export type MyProfile = {
   id: string;
+  /** Short public ID, e.g. "SF3F9A2B1C" — the only ID ever shown to students. */
+  short_id?: string;
   full_name: string;
   email: string;
   created_at: string;
@@ -14,10 +16,11 @@ export type MyProfile = {
 let cached: Promise<MyProfile | null> | null = null;
 
 /**
- * The caller's own profile, resolved from the session — the frontend never
- * needs to know, store or display a profile id. Returns null when the
- * signed-in student has no profile yet. The result is cached per page load;
- * call invalidateMyProfile() after creating or updating the profile.
+ * The caller's own profile, resolved from the session. The full profile id
+ * (a UUID) is never shown to students — only the short_id ("SF" + 8
+ * characters) is displayed, where the API provides it. Returns null when
+ * the signed-in student has no profile yet. The result is cached per page
+ * load; call invalidateMyProfile() after creating or updating the profile.
  */
 export function fetchMyProfile(): Promise<MyProfile | null> {
   if (!cached) {

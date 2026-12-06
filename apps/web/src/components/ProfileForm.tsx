@@ -91,7 +91,7 @@ const labelClass = "block text-sm font-medium text-slate-700";
  * field here ("B.Tech 2nd year") never matched any of them, so real
  * students were wrongly marked not eligible.
  */
-const EDUCATION_LEVEL_OPTIONS = [
+export const EDUCATION_LEVEL_OPTIONS = [
   { value: "pre_matric", label: "Pre-matric — Classes 1 to 10" },
   { value: "post_matric", label: "Post-matric — Class 11, 12 / PUC" },
   { value: "undergraduate", label: "Undergraduate (UG degree)" },
@@ -205,9 +205,22 @@ function Section({
           {step}
         </span>
       </div>
-      <p className="mt-1 text-xs text-slate-500">{why}</p>
+      <Note>{why}</Note>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
+  );
+}
+
+/**
+ * A small, clearly visible note box for important explanatory sentences.
+ * Plain grey text is easy to miss, so explanations that affect what a
+ * student should do go in one of these instead.
+ */
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+      {children}
+    </p>
   );
 }
 
@@ -237,7 +250,7 @@ function TriState({
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
-        <option value="">Not answered</option>
+        <option value="">Optional</option>
         <option value="true">{yes}</option>
         <option value="false">{no}</option>
       </select>
@@ -270,6 +283,25 @@ export function ProfileForm({
   function update(field: keyof ProfileFormValues, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
+
+  /**
+   * SSLC (pre-matric) and PUC (post-matric) students have no course or
+   * branch, so those fields are hidden for them — and any values left
+   * over from an earlier level are cleared, so nothing stale is saved.
+   */
+  function updateEducationLevel(value: string) {
+    const schoolLevel = value === "pre_matric" || value === "post_matric";
+    setForm((current) => ({
+      ...current,
+      education_level: value,
+      course: schoolLevel ? "" : current.course,
+      branch: schoolLevel ? "" : current.branch,
+    }));
+  }
+
+  const hideCourseBranch =
+    form.education_level === "pre_matric" ||
+    form.education_level === "post_matric";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -309,10 +341,11 @@ export function ProfileForm({
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="mt-1 text-xs text-slate-500">
-          Completeness is not eligibility. More answers simply let ScholarFit
-          evaluate more criteria instead of saying “missing information”.
-        </p>
+        <Note>
+          A complete profile is not the same as being eligible. More answers
+          only let ScholarFit check more rules, instead of showing “missing
+          information”.
+        </Note>
       </div>
 
       <Section
@@ -415,7 +448,7 @@ export function ProfileForm({
             className={fieldClass}
             value={form.education_level}
             onChange={(event) =>
-              update("education_level", event.target.value)
+              updateEducationLevel(event.target.value)
             }
           >
             <option value="">Select your education level</option>
@@ -436,11 +469,16 @@ export function ProfileForm({
               </option>
             ) : null}
           </select>
-          <p className="mt-1 text-xs text-slate-500">
-            Pick the level that matches your current course — scholarship
+          <Note>
+            Pick the level that matches your current studies. Scholarship
             rules compare this exactly.
-          </p>
+          </Note>
         </div>
+        {hideCourseBranch ? (
+          <Note>
+            SSLC and PUC students do not need a course or branch.
+          </Note>
+        ) : null}
         <div>
           <label className={labelClass} htmlFor="graduation_year">
             Graduation year
@@ -458,30 +496,34 @@ export function ProfileForm({
             placeholder="e.g. 2028"
           />
         </div>
-        <div>
-          <label className={labelClass} htmlFor="course">
-            Course
-          </label>
-          <input
-            id="course"
-            className={fieldClass}
-            value={form.course}
-            onChange={(event) => update("course", event.target.value)}
-            placeholder="e.g. Computer Science"
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="branch">
-            Branch / specialisation
-          </label>
-          <input
-            id="branch"
-            className={fieldClass}
-            value={form.branch}
-            onChange={(event) => update("branch", event.target.value)}
-            placeholder="e.g. AI & Machine Learning"
-          />
-        </div>
+        {!hideCourseBranch ? (
+          <>
+            <div>
+              <label className={labelClass} htmlFor="course">
+                Course
+              </label>
+              <input
+                id="course"
+                className={fieldClass}
+                value={form.course}
+                onChange={(event) => update("course", event.target.value)}
+                placeholder="e.g. Computer Science"
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="branch">
+                Branch / specialisation
+              </label>
+              <input
+                id="branch"
+                className={fieldClass}
+                value={form.branch}
+                onChange={(event) => update("branch", event.target.value)}
+                placeholder="e.g. AI & Machine Learning"
+              />
+            </div>
+          </>
+        ) : null}
         <div>
           <label className={labelClass} htmlFor="institution">
             Institution
@@ -525,14 +567,14 @@ export function ProfileForm({
           />
           {form.marks_cgpa !== "" &&
           Number.isNaN(Number(form.marks_cgpa)) ? (
-            <p className="mt-1 text-xs text-amber-700">
+            <Note>
               Previously entered “{form.marks_cgpa}” — please re-enter your
               marks as a percentage (0–100).
-            </p>
+            </Note>
           ) : (
-            <p className="mt-1 text-xs text-slate-500">
+            <Note>
               Percentage marks only, 0–100. Some schemes need at least 50%.
-            </p>
+            </Note>
           )}
         </div>
       </Section>
@@ -540,7 +582,7 @@ export function ProfileForm({
       <Section
         title="Financial"
         step="3 · Financial"
-        why="Most schemes publish an income ceiling. An income certificate is a claim here — it is not proof."
+        why="Most schemes have a maximum income limit. Saying you have a certificate is only a claim here — it is not proof."
       >
         <div>
           <label className={labelClass} htmlFor="annual_family_income">
@@ -588,7 +630,7 @@ export function ProfileForm({
       <Section
         title="Social category"
         step="4 · Social"
-        why="Reservation and welfare schemes use published category definitions. You can leave any answer blank."
+        why="Some schemes are only for certain categories. You can leave any answer blank."
       >
         <div>
           <label className={labelClass} htmlFor="category">
@@ -641,7 +683,7 @@ export function ProfileForm({
       <Section
         title="Disability"
         step="5 · Disability"
-        why="Optional. Only asked so schemes with disability criteria can be checked. No medical documents are stored."
+        why="Optional. This helps check schemes for students with disabilities. We do not store medical documents."
       >
         <TriState
           id="pwd_status"
@@ -692,7 +734,7 @@ export function ProfileForm({
       <Section
         title="Family circumstances"
         step="6 · Family"
-        why="All optional. These are separate questions on purpose: single child, only girl child, and single parent are different criteria in published schemes. Leave blank if you prefer — blank only means a scheme that requires that condition will show “missing information”."
+        why="All optional. Each question is separate, because schemes treat them differently. You can leave any blank. A blank answer only means a scheme that needs that detail will show “missing information”."
       >
         <TriState
           id="is_orphan"
@@ -768,7 +810,7 @@ export function ProfileForm({
       <Section
         title="Additional context"
         step="7 · Additional"
-        why="Free text for circumstances that published rules may mention. Scheme-specific wording is checked against the official source."
+        why="Use this space for anything else a scheme may ask about. We check scheme wording against the official source."
       >
         <div className="sm:col-span-2">
           <label

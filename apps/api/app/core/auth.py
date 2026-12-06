@@ -5,10 +5,11 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import String, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import SESSION_COOKIE_NAME, hash_session_token
+from app.core.short_id import parse_short_id
 from app.db.models import AuditEvent, StudentProfile, User, UserSession
 from app.db.session import get_db
 
@@ -53,6 +54,20 @@ async def get_current_user(
     if user is None or not user.is_active:
         raise unauthorized()
     return user
+
+
+async def get_optional_user(
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User | None:
+    """Like get_current_user, but returns None instead of 401 when there is
+    no valid session. Used by endpoints that are open to everyone (e.g. the
+    assistant answering general questions) and only personalise when the
+    student is signed in."""
+    try:
+        return await get_current_user(request, db)
+    except HTTPException:
+        return None
 
 
 async def require_admin(
@@ -107,17 +122,33 @@ async def resolve_profile(
 ) -> StudentProfile:
     """Resolve a profile reference from the session.
 
-    "me" means the caller's own profile. A real UUID still works for the
+    "me" means the caller's own profile. A full UUID still works for the
     ownership-checked lookup, so admins can keep reviewing other profiles
-    by id. Anything else is a 404, same as a missing profile.
+    by id. A short ID ("SF" + the first 8 hex characters of the UUID,
+    case-insensitive, e.g. "SF3F9A2B1C") resolves by matching the UUID
+    prefix in the database; an ambiguous prefix is a 404 rather than a
+    guess. Anything else is a 404, same as a missing profile — never a
+    UUID validation error, so a mistyped short ID is a clean "not found".
     """
     if raw == "me":
         return await get_my_profile(db, user)
     try:
         profile_id = UUID(raw)
-    except (ValueError, AttributeError) as exc:
-        raise HTTPException(status_code=404, detail="Profile not found") from exc
-    return await get_profile_for_user(db, profile_id, user)
+    except (ValueError, AttributeError, TypeError):
+        profile_id = None
+    if profile_id is not None:
+        return await get_profile_for_user(db, profile_id, user)
+    hex_prefix = parse_short_id(raw)
+    if hex_prefix is not None:
+        rows = await db.scalars(
+            select(StudentProfile).where(
+                cast(StudentProfile.id, String).like(f"{hex_prefix}%")
+            )
+        )
+        matches = list(rows)
+        if len(matches) == 1:
+            return await get_profile_for_user(db, matches[0].id, user)
+    raise HTTPException(status_code=404, detail="Profile not found")
 
 
 def record_audit(

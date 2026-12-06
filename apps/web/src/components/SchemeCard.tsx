@@ -8,6 +8,7 @@ import {
   ShieldCheckIcon,
 } from "@/components/icons";
 import { DEADLINE_STYLES, formatDeadline } from "@/types/deadline";
+import { portalNameFor, portalUrlFor } from "@/lib/portal";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -65,7 +66,29 @@ export function SchemeCard({
             {scholarship.title}
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            {scholarship.source_name}
+            Official Portal:{" "}
+            <a
+              href={portalUrlFor(scholarship.official_url)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-brand-700 hover:underline"
+            >
+              {portalNameFor(scholarship.official_url)}
+            </a>
+            {scholarship.official_url !==
+            portalUrlFor(scholarship.official_url) ? (
+              <>
+                {" · "}
+                <a
+                  href={scholarship.official_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-brand-700 hover:underline"
+                >
+                  Guidelines
+                </a>
+              </>
+            ) : null}
             {scholarship.source_reference
               ? ` · ${scholarship.source_reference}`
               : ""}
@@ -165,7 +188,7 @@ export function SchemeCard({
 
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4 text-sm">
         <a
-          href={scholarship.official_url}
+          href={portalUrlFor(scholarship.official_url)}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
@@ -182,12 +205,6 @@ export function SchemeCard({
             Documents needed
           </Link>
         ) : null}
-        <Link
-          href={`/compare?slug=${encodeURIComponent(scholarship.slug)}`}
-          className="font-medium text-brand-700 hover:underline"
-        >
-          Compare
-        </Link>
         {!compact && onTrack ? (
           <button
             type="button"

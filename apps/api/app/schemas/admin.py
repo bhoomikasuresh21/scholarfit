@@ -3,7 +3,9 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
+
+from app.core.short_id import short_id_for_profile
 
 
 class AdminProfileSummary(BaseModel):
@@ -17,3 +19,9 @@ class AdminProfileSummary(BaseModel):
     state: str
     district: str | None
     created_at: datetime
+
+    @computed_field
+    @property
+    def short_id(self) -> str:
+        """Short student-facing ID, derived from the UUID (no stored column)."""
+        return short_id_for_profile(self.id)

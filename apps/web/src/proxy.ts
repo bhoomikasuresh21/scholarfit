@@ -38,14 +38,16 @@ function demoPasswordGate(request: NextRequest): NextResponse | null {
 }
 
 // ScholarFit is login-first: a student who is not signed in lands on the
-// login page, whatever URL they opened. Only the login page itself and the
-// public information pages stay open. The check here is only whether a
-// session cookie is present; the API still validates the session itself,
-// so a stale or forged cookie simply leads back to login on the first
-// API call (the API client redirects on 401). API routes are never
-// redirected — the client handles their 401s.
+// login page, whatever URL they opened. Only the login page itself, the
+// public information pages, and the assistant stay open — the assistant
+// answers general questions and troubleshooting without sign-in, and only
+// asks the student to sign in when an answer needs their profile. The
+// check here is only whether a session cookie is present; the API still
+// validates the session itself, so a stale or forged cookie simply leads
+// back to login on the first API call (the API client redirects on 401).
+// API routes are never redirected — the client handles their 401s.
 const SESSION_COOKIE = "scholarfit_session";
-const PUBLIC_PATHS = new Set(["/login", "/about", "/legal"]);
+const PUBLIC_PATHS = new Set(["/login", "/about", "/legal", "/assistant"]);
 
 export function proxy(request: NextRequest) {
   const demoResponse = demoPasswordGate(request);

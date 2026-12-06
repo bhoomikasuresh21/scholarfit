@@ -1,6 +1,5 @@
 from datetime import UTC, datetime
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -8,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
     get_current_user,
-    get_profile_for_user,
     record_audit,
     require_admin,
     resolve_profile,
@@ -127,20 +125,24 @@ async def update_document(
     status_code=status.HTTP_200_OK,
 )
 async def verify_document(
-    profile_id: UUID,
+    profile_id: str,
     doc_type: str,
     payload: DocumentVerification,
     db: DbSession,
     admin: AdminUser,
 ) -> ChecklistItem:
-    """Admin-only verification of a document the student already claims."""
+    """Admin-only verification of a document the student already claims.
+
+    Accepts a full UUID or a short ID (e.g. "SF3F9A2B1C") like every other
+    profile reference; a short ID no longer fails UUID validation.
+    """
     _document_type_or_422(doc_type)
-    profile = await get_profile_for_user(db, profile_id, admin)
+    profile = await resolve_profile(db, admin, profile_id)
     await _checklist_item(db, profile, doc_type)
 
     row = await db.scalar(
         select(StudentDocumentRecord).where(
-            StudentDocumentRecord.profile_id == profile_id,
+            StudentDocumentRecord.profile_id == profile.id,
             StudentDocumentRecord.doc_type == doc_type,
         )
     )

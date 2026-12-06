@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { SchemeCard } from "@/components/SchemeCard";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -8,37 +7,16 @@ import {
   DocumentIcon,
   ShieldCheckIcon,
 } from "@/components/icons";
-import type { Scholarship } from "@/types/scholarship";
-
-const apiTarget = (process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000").replace(
-  /\/$/,
-  "",
-);
-
-async function loadPreviewSchemes(): Promise<Scholarship[]> {
-  try {
-    const response = await fetch(`${apiTarget}/api/v1/scholarships`, {
-      next: { revalidate: 60 },
-    });
-    if (!response.ok) return [];
-    const data = (await response.json()) as Scholarship[];
-    const withDeadline = data.filter((item) => item.application_deadline);
-    const withoutDeadline = data.filter((item) => !item.application_deadline);
-    return [...withDeadline, ...withoutDeadline].slice(0, 3);
-  } catch {
-    return [];
-  }
-}
 
 const trustPoints = [
   {
     icon: ShieldCheckIcon,
-    title: "Deterministic rule engine",
-    text: "Every result is decided by published rules — never an AI guess.",
+    title: "Checked against published rules",
+    text: "Every result follows the published rules — no guessing.",
   },
   {
     icon: DocumentIcon,
-    title: "Official .gov.in sources only",
+    title: "Official government portals",
     text: "Each scheme links to the government portal it came from.",
   },
   {
@@ -48,62 +26,40 @@ const trustPoints = [
   },
 ];
 
-const steps = [
-  {
-    step: "Step 1",
-    title: "Create your profile",
-    text: "Answer a few optional questions about your education, income and category. Only your name, email and date of birth are required.",
-    href: "/profile",
-  },
-  {
-    step: "Step 2",
-    title: "See what you qualify for",
-    text: "ScholarFit checks every published rule against your profile and explains the reason behind each result.",
-    href: "/scholarships",
-  },
-  {
-    step: "Step 3",
-    title: "Apply on the official portal",
-    text: "Each eligible scheme shows its documents checklist and an Apply Now link straight to the government portal.",
-    href: "/scholarships",
-  },
-];
-
 const toolCards = [
   {
     href: "/assistant",
     title: "AI assistant",
-    text: "Ask about verified rules and get official citations — never an AI eligibility verdict.",
+    text: "Ask about a scheme's rules. Answers link to the official source.",
   },
   {
     href: "/combinations",
     title: "Can schemes be combined?",
-    text: "Check pairs using only published rules — no guessing when a rule is missing.",
+    text: "Check if two schemes can be taken together, using published rules.",
   },
   {
     href: "/compare",
     title: "Compare schemes",
-    text: "Line up deadlines, published criteria and your explanations side by side.",
+    text: "See deadlines and rules for schemes side by side.",
   },
   {
     href: "/readiness",
     title: "Documents & readiness",
-    text: "Build the checklist, separate claims from proof, and see what is missing.",
+    text: "See which documents you have and which are still missing.",
   },
   {
     href: "/applications",
     title: "Application tracker",
-    text: "Follow each scheme from interested to applied and decided, with private notes.",
+    text: "Track each application, from interested to applied.",
   },
   {
     href: "/renewals",
     title: "Renewal assistant",
-    text: "Re-check published criteria for schemes you already received.",
+    text: "Check the rules again for schemes you already get.",
   },
 ];
 
 export default async function Home() {
-  const previewSchemes = await loadPreviewSchemes();
   // 31 Jan 2027 is the verified SSP deadline for the SC Post Matric scheme
   // (see data/scholarships/karnataka-india-2026-01.json); days left is
   // computed from today so the sample card never goes stale.
@@ -215,92 +171,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-          How it works
-        </p>
-        <h2 className="display-heading mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-          Three steps to a confident application
-        </h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {steps.map((item, index) => (
-            <Link
-              key={item.title}
-              href={item.href}
-              className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white">
-                {index + 1}
-              </span>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-brand-700">
-                {item.step}
-              </p>
-              <h3 className="mt-1 text-lg font-semibold text-slate-900">
-                {item.title}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                {item.text}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Verified opportunities */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-              Current verified opportunities
-            </p>
-            <h2 className="display-heading mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-              Sourced directly from official portals
-            </h2>
-          </div>
-          <Link
-            href="/scholarships"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
-          >
-            View all schemes
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {previewSchemes.length > 0 ? (
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            {previewSchemes.map((scheme) => (
-              <SchemeCard
-                key={scheme.id}
-                scholarship={scheme}
-                compact
-                showDocuments={false}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <h3 className="font-semibold text-slate-900">
-              The live list is on the scholarships page
-            </h3>
-            <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-              ScholarFit never invents scholarship records. Browse the full
-              list of verified schemes, filter by category, and check your
-              eligibility against your saved profile.
-            </p>
-            <Link
-              href="/scholarships"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800"
-            >
-              Browse scholarships
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
-        )}
-      </section>
-
       {/* Everything in one place */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
           Everything in one place
         </p>
@@ -322,9 +194,8 @@ export default async function Home() {
           ))}
         </div>
         <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-500">
-          Eligibility is decided by published rules, never by an AI guess.
-          ScholarFit is an independent readiness layer — it is not an official
-          government portal and does not guarantee any benefit.
+          ScholarFit checks published rules. It is not a government portal
+          and cannot guarantee any benefit.
         </p>
       </section>
     </main>

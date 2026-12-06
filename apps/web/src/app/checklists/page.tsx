@@ -96,8 +96,8 @@ export default function ChecklistsPage() {
             Scholarship document checklist
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
-            ScholarFit suggests documents from a scheme&apos;s published rules.
-            It is guidance only — always confirm the exact list on the official
+            These documents come from the scheme&apos;s published rules. This
+            is only a guide — always check the exact list on the official
             portal.
           </p>
         </header>
@@ -155,8 +155,7 @@ export default function ChecklistsPage() {
             No checklist open yet
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-            Choose a scholarship above and press “Show my checklist” to see
-            the documents its published rules usually need.
+            Choose a scholarship above, then press “Show my checklist”.
           </p>
         </div>
       ) : null}
@@ -172,10 +171,10 @@ export default function ChecklistsPage() {
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
               <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">
-                {checklist.missing.length} missing
+                {checklist.missing.length} not answered
               </span>
               <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
-                {checklist.unverified.length} claimed
+                {checklist.unverified.length} have it
               </span>
               <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
                 {checklist.verified.length} verified
@@ -185,8 +184,8 @@ export default function ChecklistsPage() {
 
           {checklist.checklist.length === 0 ? (
             <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
-              No document types could be derived from this record&apos;s
-              published rules. Check the official source for the real checklist.
+              No documents could be worked out from this scheme&apos;s
+              published rules. Check the official portal for the real list.
             </p>
           ) : null}
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 
 import { SessionBar } from "@/components/SessionBar";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SparkIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: {
@@ -31,6 +33,18 @@ export default function RootLayout({
         <SessionBar />
         {children}
         <SiteFooter />
+        {/* Bottom space so the floating button never covers the footer. */}
+        <div aria-hidden className="h-16" />
+        {/* The one floating button in the app. It opens the assistant,
+            which works without sign-in for general questions. */}
+        <Link
+          href="/assistant"
+          aria-label="Ask AI"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-brand-700 px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+        >
+          <SparkIcon className="h-5 w-5" />
+          Ask AI
+        </Link>
       </body>
     </html>
   );

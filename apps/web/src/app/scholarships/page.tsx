@@ -27,6 +27,32 @@ const emptySelected: Record<Dimension, string[]> = {
   course_field: [],
 };
 
+// Education levels shown in the filter, mapped to the coded values the
+// eligibility engine uses. SSLC is school level up to Class 10, so it
+// covers the same schemes as Pre-Matric; PUC is Class 11–12, so it covers
+// the same schemes as Post-Matric. Postgraduate is left out on purpose:
+// no scheme in the current data matches it.
+const EDUCATION_LEVEL_OPTIONS: {
+  label: string;
+  codes: string[];
+  note?: string;
+}[] = [
+  { label: "Pre-Matric", codes: ["pre_matric"] },
+  { label: "Post-Matric", codes: ["post_matric"] },
+  {
+    label: "SSLC",
+    codes: ["pre_matric"],
+    note: "Class 10 and below — same schemes as Pre-Matric",
+  },
+  {
+    label: "PUC",
+    codes: ["post_matric"],
+    note: "Class 11–12 — same schemes as Post-Matric",
+  },
+  { label: "Diploma", codes: ["diploma"] },
+  { label: "Undergraduate", codes: ["undergraduate"] },
+];
+
 const fieldClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
@@ -52,12 +78,12 @@ export default function ScholarshipsPage() {
   const [trackingId, setTrackingId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [openFilters, setOpenFilters] = useState<Record<Dimension, boolean>>({
-    education_level: true,
-    scholarship_type: true,
-    student_group: true,
-    geographic_coverage: true,
-    provider: true,
-    course_field: true,
+    education_level: false,
+    scholarship_type: false,
+    student_group: false,
+    geographic_coverage: false,
+    provider: false,
+    course_field: false,
   });
   const autoCheckedRef = useRef(false);
 
@@ -126,6 +152,24 @@ export default function ScholarshipsPage() {
         [dimension]: values.includes(code)
           ? values.filter((value) => value !== code)
           : [...values, code],
+      };
+    });
+  }
+
+  function toggleEducationLevel(option: (typeof EDUCATION_LEVEL_OPTIONS)[number]) {
+    setSelected((current) => {
+      const chosen = option.codes.every((code) =>
+        current.education_level.includes(code),
+      );
+      return {
+        ...current,
+        education_level: chosen
+          ? current.education_level.filter(
+              (code) => !option.codes.includes(code),
+            )
+          : Array.from(
+              new Set([...current.education_level, ...option.codes]),
+            ),
       };
     });
   }
@@ -243,24 +287,19 @@ export default function ScholarshipsPage() {
         </Link>
 
         <header className="mt-6">
-          <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
-            Step 2 of the flow
-          </span>
           <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-            Find scholarships and schemes
+            Scholarships
           </h1>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Save your profile once, and ScholarFit checks every published rule
-            against it — then shows you the schemes you are eligible for, with
-            the documents each one needs and an Apply Now link to its official
-            portal. Status is decided by rules, never by an AI guess.
+            Save your profile once. ScholarFit shows the schemes you can
+            apply for, the documents each one needs, and a link to apply on
+            the official portal.
           </p>
         </header>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[290px_1fr]">
           <aside className="space-y-4">
-            {!(matchesChecked && eligibleOnly) ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <h2 className="font-semibold text-slate-900">Filters</h2>
                   {activeFilterCount > 0 ? (
@@ -282,10 +321,14 @@ export default function ScholarshipsPage() {
                 />
 
                 {DIMENSIONS.map((dimension) => {
-                  const options = categories.filter(
-                    (category) => category.dimension === dimension.key,
-                  );
-                  if (options.length === 0) return null;
+                  const isEducationLevel =
+                    dimension.key === "education_level";
+                  const options = isEducationLevel
+                    ? []
+                    : categories.filter(
+                        (category) => category.dimension === dimension.key,
+                      );
+                  if (!isEducationLevel && options.length === 0) return null;
                   const open = openFilters[dimension.key];
                   const chosen = selected[dimension.key].length;
                   return (
@@ -310,31 +353,66 @@ export default function ScholarshipsPage() {
                       </button>
                       {open ? (
                         <div className="mt-2 space-y-1">
-                          {options.map((category) => (
-                            <label
-                              key={category.id}
-                              className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
-                            >
-                              <input
-                                type="checkbox"
-                                className="mt-0.5 accent-brand-700"
-                                checked={selected[dimension.key].includes(
-                                  category.code,
-                                )}
-                                onChange={() =>
-                                  toggle(dimension.key, category.code)
-                                }
-                              />
-                              <span>{category.label}</span>
-                            </label>
-                          ))}
+                          {isEducationLevel ? (
+                            <>
+                              {EDUCATION_LEVEL_OPTIONS.map((option) => {
+                                const checked = option.codes.every((code) =>
+                                  selected.education_level.includes(code),
+                                );
+                                return (
+                                  <label
+                                    key={option.label}
+                                    className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      className="mt-0.5 accent-brand-700"
+                                      checked={checked}
+                                      onChange={() =>
+                                        toggleEducationLevel(option)
+                                      }
+                                    />
+                                    <span>
+                                      {option.label}
+                                      {option.note ? (
+                                        <span className="block text-xs text-slate-500">
+                                          {option.note}
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                              <p className="px-1 pt-1 text-xs leading-relaxed text-slate-500">
+                                No postgraduate schemes are listed yet.
+                              </p>
+                            </>
+                          ) : (
+                            options.map((category) => (
+                              <label
+                                key={category.id}
+                                className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="mt-0.5 accent-brand-700"
+                                  checked={selected[dimension.key].includes(
+                                    category.code,
+                                  )}
+                                  onChange={() =>
+                                    toggle(dimension.key, category.code)
+                                  }
+                                />
+                                <span>{category.label}</span>
+                              </label>
+                            ))
+                          )}
                         </div>
                       ) : null}
                     </div>
                   );
                 })}
               </div>
-            ) : null}
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="font-semibold text-slate-900">
@@ -343,8 +421,8 @@ export default function ScholarshipsPage() {
               {hasProfile ? (
                 <>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    Checked against your saved profile — matches use every
-                    published rule.
+                    We check your saved profile against each scheme&apos;s
+                    rules.
                   </p>
                   <button
                     type="button"
@@ -376,8 +454,7 @@ export default function ScholarshipsPage() {
                 <>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     No profile saved yet. Create one first — it takes about
-                    two minutes — then come back here to see the schemes you
-                    are eligible for.
+                    two minutes.
                   </p>
                   <Link
                     href="/profile"
@@ -459,13 +536,10 @@ export default function ScholarshipsPage() {
                 ) : (
                   <>
                     <h2 className="font-semibold text-slate-900">
-                      No verified records here yet
+                      No schemes match
                     </h2>
                     <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
-                      ScholarFit never invents scholarship records. Every
-                      record needs verification metadata and an official URL,
-                      so the database starts empty. Add one through the admin
-                      page or relax your filters.
+                      Try clearing your filters or changing your search.
                     </p>
                   </>
                 )}

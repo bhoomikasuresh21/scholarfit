@@ -16,7 +16,7 @@ import {
 } from "@/types/renewal";
 
 function formatValue(value: unknown): string {
-  if (value === null || value === undefined || value === "") return "Not answered";
+  if (value === null || value === undefined || value === "") return "Optional";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number") return String(value);
   if (Array.isArray(value)) return value.join(", ");

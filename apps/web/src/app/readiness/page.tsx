@@ -145,6 +145,17 @@ export default function ReadinessPage() {
     checklist?.checklist,
   );
 
+  // The document checklist on this page already shows every document and
+  // its status. Listing each document again here would repeat that whole
+  // list, so document blockers are folded into one short line and the
+  // section keeps only the other things holding the student back.
+  const documentBlockers = blockers.filter((blocker) =>
+    /document/i.test(blocker),
+  );
+  const otherBlockers = blockers.filter(
+    (blocker) => !/document/i.test(blocker),
+  );
+
   return (
     <main className="min-h-screen bg-cream px-6 py-12 text-slate-900">
       <div className="mx-auto max-w-6xl">
@@ -157,9 +168,8 @@ export default function ReadinessPage() {
               Documents & readiness
             </h1>
             <p className="mt-2 max-w-2xl text-slate-600">
-              A claim is not proof. Mark what you have, and ScholarFit keeps
-              claimed documents separate from verified ones while calculating
-              your readiness.
+              Mark the documents you have. ScholarFit keeps them separate from
+              verified documents when it works out your readiness score.
             </p>
           </div>
           <Link
@@ -223,28 +233,27 @@ export default function ReadinessPage() {
             <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
               <p className="font-semibold">No document uploads — on purpose</p>
               <p className="mt-1">
-                ScholarFit records only <em>your claim</em> that you have a
-                document. It does not ask for certificate photos or files, and
-                there is no upload box. “Verified” means a reviewer checked the
-                original document later; it does not mean you uploaded it here.
-                Please do not photograph or upload certificates for this demo.
+                You do not need to upload any photos of your documents. This
+                checklist only keeps track of which documents you have — just
+                tap “I have this” next to a document you have. “Verified”
+                means a reviewer has checked your real document. It does not
+                mean you uploaded it here.
               </p>
             </div>
 
             {!checklist ? (
               <p className="mt-4 text-sm text-slate-500">
-                Load a profile to see which documents your situation usually
-                needs. The list changes with your category, disability, orphan,
-                single-parent and other answers.
+                The list is based on your profile answers, such as your
+                category.
               </p>
             ) : (
               <>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
                   <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">
-                    {checklist.missing.length} missing
+                    {checklist.missing.length} not answered
                   </span>
                   <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
-                    {checklist.unverified.length} claimed
+                    {checklist.unverified.length} have it
                   </span>
                   <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
                     {checklist.verified.length} verified
@@ -308,7 +317,7 @@ export default function ReadinessPage() {
                             {busyDoc === item.doc_type
                               ? "Saving…"
                               : item.claimed_available
-                                ? "Withdraw claim"
+                                ? "Clear answer"
                                 : "I have this"}
                           </button>
                         )}
@@ -318,9 +327,9 @@ export default function ReadinessPage() {
                 </ul>
 
                 <p className="mt-4 rounded-xl bg-cream p-4 text-xs text-slate-500">
-                  {checklist.disclaimer} Marking a document only records your
-                  claim; verification is a separate admin step and is never
-                  granted automatically.
+                  {checklist.disclaimer} Tapping “I have this” only records
+                  what you say. A reviewer checks it separately — this never
+                  happens on its own.
                 </p>
               </>
             )}
@@ -423,18 +432,29 @@ export default function ReadinessPage() {
                 <h2 className="font-semibold text-slate-900">
                   What is holding you back
                 </h2>
-                {blockers.length === 0 ? (
+                {otherBlockers.length === 0 &&
+                documentBlockers.length === 0 ? (
                   <p className="mt-2 text-sm text-brand-700">
-                    No blockers found for the answers you provided.
+                    Nothing is holding you back right now.
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                    {blockers.map((blocker) => (
+                    {otherBlockers.map((blocker) => (
                       <li key={blocker} className="flex gap-2">
                         <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
                         <span>{blocker}</span>
                       </li>
                     ))}
+                    {documentBlockers.length > 0 ? (
+                      <li className="flex gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                        <span>
+                          {documentBlockers.length === 1
+                            ? "One document still needs attention — see your checklist."
+                            : `${documentBlockers.length} documents still need attention — see your checklist.`}
+                        </span>
+                      </li>
+                    ) : null}
                   </ul>
                 )}
                 <p className="mt-4 text-xs text-slate-500">
@@ -450,9 +470,8 @@ export default function ReadinessPage() {
                 </h2>
                 {deadlines.entries.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-600">
-                    No published application deadlines are recorded for your
-                    matched scholarships yet. Check each official portal before
-                    planning.
+                    No deadlines are listed for your matched scholarships yet.
+                    Check each official portal before you plan.
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-3">
