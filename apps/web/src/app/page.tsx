@@ -270,7 +270,12 @@ export default async function Home() {
         {previewSchemes.length > 0 ? (
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {previewSchemes.map((scheme) => (
-              <SchemeCard key={scheme.id} scholarship={scheme} compact />
+              <SchemeCard
+                key={scheme.id}
+                scholarship={scheme}
+                compact
+                showDocuments={false}
+              />
             ))}
           </div>
         ) : (

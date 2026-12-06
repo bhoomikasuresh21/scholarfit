@@ -257,80 +257,82 @@ export default function ScholarshipsPage() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[290px_1fr]">
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-slate-900">Filters</h2>
-                {activeFilterCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="text-xs font-medium text-brand-700 hover:underline"
-                  >
-                    Clear ({activeFilterCount})
-                  </button>
-                ) : null}
-              </div>
-              <input
-                className={`${fieldClass} mt-4`}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search title or description"
-                aria-label="Search scholarships"
-              />
-
-              {DIMENSIONS.map((dimension) => {
-                const options = categories.filter(
-                  (category) => category.dimension === dimension.key,
-                );
-                if (options.length === 0) return null;
-                const open = openFilters[dimension.key];
-                const chosen = selected[dimension.key].length;
-                return (
-                  <div key={dimension.key} className="mt-5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+            {!(matchesChecked && eligibleOnly) ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-semibold text-slate-900">Filters</h2>
+                  {activeFilterCount > 0 ? (
                     <button
                       type="button"
-                      onClick={() => toggleFilterSection(dimension.key)}
-                      aria-expanded={open}
-                      className="flex w-full items-center justify-between text-left"
+                      onClick={clearFilters}
+                      className="text-xs font-medium text-brand-700 hover:underline"
                     >
-                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {dimension.label}
-                        {chosen > 0 ? (
-                          <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-800">
-                            {chosen}
-                          </span>
-                        ) : null}
-                      </span>
-                      <ChevronDownIcon
-                        className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
-                      />
+                      Clear ({activeFilterCount})
                     </button>
-                    {open ? (
-                      <div className="mt-2 space-y-1">
-                        {options.map((category) => (
-                          <label
-                            key={category.id}
-                            className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
-                          >
-                            <input
-                              type="checkbox"
-                              className="mt-0.5 accent-brand-700"
-                              checked={selected[dimension.key].includes(
-                                category.code,
-                              )}
-                              onChange={() =>
-                                toggle(dimension.key, category.code)
-                              }
-                            />
-                            <span>{category.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
+                  ) : null}
+                </div>
+                <input
+                  className={`${fieldClass} mt-4`}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search title or description"
+                  aria-label="Search scholarships"
+                />
+
+                {DIMENSIONS.map((dimension) => {
+                  const options = categories.filter(
+                    (category) => category.dimension === dimension.key,
+                  );
+                  if (options.length === 0) return null;
+                  const open = openFilters[dimension.key];
+                  const chosen = selected[dimension.key].length;
+                  return (
+                    <div key={dimension.key} className="mt-5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleFilterSection(dimension.key)}
+                        aria-expanded={open}
+                        className="flex w-full items-center justify-between text-left"
+                      >
+                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          {dimension.label}
+                          {chosen > 0 ? (
+                            <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-800">
+                              {chosen}
+                            </span>
+                          ) : null}
+                        </span>
+                        <ChevronDownIcon
+                          className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                      {open ? (
+                        <div className="mt-2 space-y-1">
+                          {options.map((category) => (
+                            <label
+                              key={category.id}
+                              className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 text-sm text-slate-700 hover:bg-cream"
+                            >
+                              <input
+                                type="checkbox"
+                                className="mt-0.5 accent-brand-700"
+                                checked={selected[dimension.key].includes(
+                                  category.code,
+                                )}
+                                onChange={() =>
+                                  toggle(dimension.key, category.code)
+                                }
+                              />
+                              <span>{category.label}</span>
+                            </label>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="font-semibold text-slate-900">
@@ -511,6 +513,7 @@ export default function ScholarshipsPage() {
                 onTrack={(item) => void trackScholarship(item)}
                 tracking={trackingId === scholarship.id}
                 trackedLabel={tracked[scholarship.id] ?? null}
+                showDocuments={matchesChecked}
               />
             ))}
           </section>

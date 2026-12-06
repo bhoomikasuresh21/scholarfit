@@ -29,6 +29,12 @@ export type SchemeCardProps = {
   trackedLabel?: string | null;
   /** Compact preview (homepage): hides the match block and tracker actions. */
   compact?: boolean;
+  /**
+   * Show the "Documents needed" link. False by default: documents are only
+   * shown once the student has given their information and the eligibility
+   * check has run.
+   */
+  showDocuments?: boolean;
 };
 
 function formatVerifiedAt(value: string | null): string | null {
@@ -50,6 +56,7 @@ export function SchemeCard({
   tracking = false,
   trackedLabel,
   compact = false,
+  showDocuments = false,
 }: SchemeCardProps) {
   const verifiedAt = formatVerifiedAt(scholarship.verified_at);
 
@@ -169,13 +176,15 @@ export function SchemeCard({
           Apply Now
           <ArrowRightIcon className="h-4 w-4" />
         </a>
-        <Link
-          href={`/checklists?profile=${encodeURIComponent(profileId)}&slug=${encodeURIComponent(scholarship.slug)}`}
-          className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline"
-        >
-          <DocumentIcon className="h-4 w-4" />
-          Documents needed
-        </Link>
+        {showDocuments ? (
+          <Link
+            href={`/checklists?profile=${encodeURIComponent(profileId)}&slug=${encodeURIComponent(scholarship.slug)}`}
+            className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline"
+          >
+            <DocumentIcon className="h-4 w-4" />
+            Documents needed
+          </Link>
+        ) : null}
         <Link
           href={`/compare?slug=${encodeURIComponent(scholarship.slug)}`}
           className="font-medium text-brand-700 hover:underline"
