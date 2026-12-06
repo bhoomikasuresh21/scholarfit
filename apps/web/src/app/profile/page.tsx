@@ -81,25 +81,15 @@ function DetailsSection({
 }
 
 /**
- * Read-only view of the saved profile. Shows the short ScholarFit Student
- * ID when the API provides it — never the full profile id (UUID).
+ * Read-only view of the saved profile. No profile ID of any kind is shown
+ * to students — not the UUID and not the short ID. The owner's rule, kept
+ * since the login-first round: IDs look like a waste website.
  */
 function SavedProfileDetails({ profile }: { profile: MyProfile }) {
-  const shortId = text(profile.short_id);
   return (
     <div className="space-y-5">
       <DetailsSection title="Your details">
         <Row label="Name" value={text(profile.full_name)} />
-        {shortId ? (
-          <div className="flex flex-col gap-0.5 border-b border-slate-100 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <dt className="text-sm text-slate-500">
-              ScholarFit Student ID
-            </dt>
-            <dd className="rounded-md bg-brand-100 px-2 py-0.5 font-mono text-sm font-semibold tracking-wide text-brand-800 sm:text-right">
-              {shortId}
-            </dd>
-          </div>
-        ) : null}
         <Row label="Email" value={text(profile.email)} />
         <Row label="Date of birth" value={text(profile.date_of_birth)} />
         <Row label="State" value={text(profile.state)} />
