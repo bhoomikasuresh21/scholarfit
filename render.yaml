@@ -24,7 +24,7 @@ services:
       - key: SUPABASE_URL
         value: https://rxgjgcvqyeerwmebbkcc.supabase.co
       - key: SUPABASE_ANON_KEY
-        value: sb_publishable_XUyWICA7GgBX1qpT_Tt7Ug_LmF_o5gk
+        sync: false
       - key: OLLAMA_BASE_URL
         value: http://127.0.0.1:11434
       - key: OLLAMA_MODEL
