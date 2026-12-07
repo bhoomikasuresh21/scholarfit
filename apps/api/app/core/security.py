@@ -31,8 +31,14 @@ def hash_password(password: str) -> str:
     return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${derived.hex()}"
 
 
-def verify_password(password: str, stored: str) -> bool:
-    """Check a password against a stored hash without leaking timing."""
+def verify_password(password: str, stored: str | None) -> bool:
+    """Check a password against a stored hash without leaking timing.
+
+    A None hash (a Google/OAuth account, which has no password) never
+    matches, instead of raising.
+    """
+    if stored is None:
+        return False
     try:
         algorithm, n, r, p, salt_hex, expected_hex = stored.split("$")
         if algorithm != "scrypt":

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import CreateProfileCta from "@/components/CreateProfileCta";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = {
@@ -29,6 +30,8 @@ export default function AboutPage() {
           sends the student to the official portal to apply. It is not a
           scholarship provider, and it never makes an official decision.
         </p>
+
+        <CreateProfileCta />
 
         <section className="mt-8 space-y-3 text-slate-700">
           <h2 className="text-xl font-semibold text-slate-900">
@@ -118,12 +121,6 @@ export default function AboutPage() {
         </section>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            href="/profile"
-            className="rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800"
-          >
-            Create your profile →
-          </Link>
           <Link
             href="/scholarships"
             className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand-400 hover:text-brand-800"

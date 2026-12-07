@@ -20,14 +20,24 @@ from app.db.base import Base
 
 
 class User(Base):
-    """A ScholarFit account. Passwords are stored only as a scrypt hash."""
+    """A ScholarFit account. Passwords are stored only as a scrypt hash.
+
+    Google (OAuth) accounts have no password: ``password_hash`` is None and
+    ``auth_provider`` records how the account was created. An account created
+    with a password keeps provider "password" even after its owner also
+    signs in with Google (the Google identity is linked via ``google_sub``).
+    """
 
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     full_name: Mapped[str] = mapped_column(String(200))
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    auth_provider: Mapped[str] = mapped_column(String(20), default="password")
+    google_sub: Mapped[str | None] = mapped_column(
+        String(255), unique=True, nullable=True
+    )
     role: Mapped[str] = mapped_column(String(20), default="student")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     last_login_at: Mapped[datetime | None] = mapped_column(

@@ -1,9 +1,11 @@
 """Registration, login, logout and current-account endpoints."""
 
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,6 +28,8 @@ from app.db.models import StudentProfile, User, UserSession
 from app.db.session import get_db
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserRead
 from app.schemas.student import StudentProfileCreate
+from app.services import google_oauth
+from app.services.google_oauth import GoogleOAuthError
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 DbSession = Annotated[AsyncSession, Depends(get_db)]
@@ -190,3 +194,157 @@ async def logout(request: Request, response: Response, db: DbSession) -> None:
 @router.get("/me", response_model=UserRead)
 async def me(user: CurrentUser) -> User:
     return user
+
+
+# --- Google sign-in (OAuth 2.0) -------------------------------------------
+#
+# The flow is browser redirects only, so failures also redirect — back to
+# the web login page with a short ?error= code the page turns into a
+# friendly message. A successful callback ends exactly like a password
+# login: a ScholarFit session row plus the HttpOnly session cookie, here
+# set on the redirect response that sends the browser into the app.
+
+GOOGLE_STATE_COOKIE_NAME = "google_oauth_state"
+GOOGLE_STATE_TTL_SECONDS = 600
+
+
+def _safe_next_path(value: str | None) -> str:
+    """Only local paths may be a post-login destination (open-redirect guard)."""
+    if value and value.startswith("/") and not value.startswith("//"):
+        return value
+    return "/scholarships"
+
+
+def _google_error_redirect(error: str) -> RedirectResponse:
+    base = settings.public_app_url.rstrip("/")
+    response = RedirectResponse(
+        url=f"{base}/login?error={error}",
+        status_code=status.HTTP_302_FOUND,
+    )
+    response.delete_cookie(GOOGLE_STATE_COOKIE_NAME, path="/")
+    return response
+
+
+@router.get("/google")
+async def google_sign_in(next: str = "/scholarships") -> RedirectResponse:
+    """Start Google sign-in: remember state + destination, go to Google."""
+    if not google_oauth.google_configured():
+        return _google_error_redirect("google_not_configured")
+    next_path = _safe_next_path(next)
+    state = secrets.token_urlsafe(32)
+    response = RedirectResponse(
+        url=google_oauth.build_authorize_url(state, next_path),
+        status_code=status.HTTP_302_FOUND,
+    )
+    response.set_cookie(
+        key=GOOGLE_STATE_COOKIE_NAME,
+        value=f"{state}|{next_path}",
+        max_age=GOOGLE_STATE_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=settings.environment == "production",
+        path="/",
+    )
+    return response
+
+
+@router.get("/google/callback")
+async def google_callback(
+    request: Request,
+    db: DbSession,
+    code: str | None = None,
+    state: str | None = None,
+) -> RedirectResponse:
+    """Finish Google sign-in and redirect into the app with a session."""
+    saved = request.cookies.get(GOOGLE_STATE_COOKIE_NAME) or ""
+    saved_state, _, saved_next = saved.partition("|")
+    if (
+        not state
+        or not saved_state
+        or not secrets.compare_digest(state, saved_state)
+    ):
+        return _google_error_redirect("google_state")
+    next_path = _safe_next_path(saved_next)
+
+    if not code:
+        return _google_error_redirect("google_failed")
+    try:
+        identity = google_oauth.exchange_code_for_identity(code)
+    except GoogleOAuthError:
+        return _google_error_redirect("google_failed")
+
+    email = identity["email"]
+    user = await db.scalar(select(User).where(User.email == email))
+    created = False
+    if user is None:
+        user = User(
+            email=email,
+            full_name=identity["full_name"] or email.split("@", 1)[0],
+            password_hash=None,
+            auth_provider="google",
+            google_sub=identity["google_sub"],
+            role="student",
+        )
+        db.add(user)
+        created = True
+        try:
+            await db.flush()
+        except IntegrityError:
+            await db.rollback()
+            return _google_error_redirect("google_conflict")
+    else:
+        if user.google_sub and user.google_sub != identity["google_sub"]:
+            return _google_error_redirect("google_conflict")
+        if not user.google_sub:
+            # Link this Google identity to the existing account. The
+            # original auth_provider stays: a password account that gains
+            # a Google link can still sign in with its password.
+            user.google_sub = identity["google_sub"]
+    if not user.is_active:
+        return _google_error_redirect("account_disabled")
+
+    # Adopt a profile that predates accounts (same email, no owner yet).
+    # No profile is created here — a brand-new Google user completes
+    # theirs inside the app, like the register flow's step 2 but later.
+    orphan = await db.scalar(
+        select(StudentProfile).where(
+            StudentProfile.email == email,
+            StudentProfile.user_id.is_(None),
+        )
+    )
+    if orphan is not None:
+        orphan.user_id = user.id
+
+    user.last_login_at = datetime.now(UTC)
+    token, _ = await _start_session(db, user, request)
+    if created:
+        record_audit(
+            db,
+            actor=user,
+            action="auth.register",
+            entity_type="user",
+            entity_id=user.id,
+            detail={"provider": "google"},
+        )
+    record_audit(
+        db,
+        actor=user,
+        action="auth.login",
+        entity_type="user",
+        entity_id=user.id,
+        detail={"provider": "google"},
+    )
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        return _google_error_redirect("google_conflict")
+
+    base = settings.public_app_url.rstrip("/")
+    response = RedirectResponse(
+        url=f"{base}{next_path}",
+        status_code=status.HTTP_302_FOUND,
+    )
+    _set_session_cookie(response, token)
+    response.delete_cookie(GOOGLE_STATE_COOKIE_NAME, path="/")
+    return response

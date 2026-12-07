@@ -27,5 +27,14 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     public_app_url: str = "http://localhost:3000"
 
+    # Google sign-in (OAuth 2.0). Empty client id/secret disables the
+    # /auth/google endpoints (they redirect back to login with an error).
+    # The client secret lives only in the real .env, never in source control.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    # Google redirects to the browser-facing app origin; Next.js proxies this
+    # path to the API so the session cookie remains on the public origin.
+    google_redirect_uri: str = "http://localhost:3000/api/v1/auth/google/callback"
+
 
 settings = Settings()

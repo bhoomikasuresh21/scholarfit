@@ -1,203 +1,134 @@
 import Link from "next/link";
 
-import {
-  ArrowRightIcon,
-  CalendarIcon,
-  CheckIcon,
-  DocumentIcon,
-  ShieldCheckIcon,
-} from "@/components/icons";
+import CreateProfileCta from "@/components/CreateProfileCta";
+import { siteConfig } from "@/lib/site-config";
 
-const trustPoints = [
-  {
-    icon: ShieldCheckIcon,
-    title: "Checked against published rules",
-    text: "Every result follows the published rules — no guessing.",
-  },
-  {
-    icon: DocumentIcon,
-    title: "Official government portals",
-    text: "Each scheme links to the government portal it came from.",
-  },
-  {
-    icon: CheckIcon,
-    title: "No Aadhaar or banking data",
-    text: "We never ask for Aadhaar numbers, bank details or certificate files.",
-  },
-];
+export const metadata = {
+  title: "About",
+  description:
+    "What ScholarFit is, who runs it, and how every scholarship record is verified against an official portal.",
+};
 
-const toolCards = [
-  {
-    href: "/assistant",
-    title: "AI assistant",
-    text: "Ask about a scheme's rules. Answers link to the official source.",
-  },
-  {
-    href: "/combinations",
-    title: "Can schemes be combined?",
-    text: "Check if two schemes can be taken together, using published rules.",
-  },
-  {
-    href: "/compare",
-    title: "Compare schemes",
-    text: "See deadlines and rules for schemes side by side.",
-  },
-  {
-    href: "/readiness",
-    title: "Documents & readiness",
-    text: "See which documents you have and which are still missing.",
-  },
-  {
-    href: "/applications",
-    title: "Application tracker",
-    text: "Track each application, from interested to applied.",
-  },
-  {
-    href: "/renewals",
-    title: "Renewal assistant",
-    text: "Check the rules again for schemes you already get.",
-  },
-];
-
-export default async function Home() {
-  // 31 Jan 2027 is the verified SSP deadline for the SC Post Matric scheme
-  // (see data/scholarships/karnataka-india-2026-01.json); days left is
-  // computed from today so the sample card never goes stale.
-  const daysLeft = Math.max(
-    0,
-    Math.ceil(
-      (new Date("2027-01-31T00:00:00Z").getTime() - Date.now()) /
-        (1000 * 60 * 60 * 24),
-    ),
-  );
-
+export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-cream">
-      {/* Hero */}
-      <section className="border-b border-sand bg-cream">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:py-16">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
-              <ShieldCheckIcon className="h-4 w-4" />
-              Verified State &amp; Central Portals · FY 2026–27
-            </span>
-            <h1 className="display-heading mt-5 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-              Find the scholarships you actually qualify for.
-            </h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">
-              ScholarFit checks published government rules against your
-              profile, explains every result, and points you to the official
-              portal to apply. No guesswork, no Aadhaar, no bank details.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href="/profile"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
-              >
-                Create your profile
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/scholarships"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-400 hover:text-brand-800"
-              >
-                Browse all schemes
-              </Link>
-            </div>
-            <dl className="mt-8 grid max-w-xl gap-4 sm:grid-cols-3">
-              {trustPoints.map((point) => (
-                <div key={point.title} className="flex gap-2.5">
-                  <point.icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-                  <div>
-                    <dt className="text-sm font-semibold text-slate-900">
-                      {point.title}
-                    </dt>
-                    <dd className="mt-0.5 text-xs leading-relaxed text-slate-600">
-                      {point.text}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Dashboard preview — a real eligibility result, rendered as a card. */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-                    Your matches · sample
-                  </p>
-                  <h2 className="mt-1 text-lg font-semibold leading-snug text-slate-900">
-                    SC Post Matric Scholarship (GoI) — Karnataka
-                  </h2>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800">
-                  <CheckIcon className="h-3.5 w-3.5" />
-                  Eligible
-                </span>
-              </div>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
-                <li className="flex items-start gap-2">
-                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-                  Category SC — matches the published criterion.
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-                  Family income ₹2,00,000 — below the ₹2.5 lakh ceiling.
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-                  Studying in Karnataka — matches the state rule.
-                </li>
-              </ul>
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white">
-                  Apply Now
-                  <ArrowRightIcon className="h-4 w-4" />
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700">
-                  <DocumentIcon className="h-4 w-4" />
-                  Documents needed
-                </span>
-              </div>
-            </div>
-            <div className="absolute -bottom-4 -right-2 flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 shadow-md sm:-right-4">
-              <CalendarIcon className="h-4 w-4" />
-              Closes 31 Jan 2027 · {daysLeft} days left
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Everything in one place */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-          Everything in one place
+    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6">
+      <article className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <Link href="/" className="text-sm text-brand-700 hover:underline">
+          ← Back to home
+        </Link>
+        <span className="mt-6 block w-fit rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+          About ScholarFit
+        </span>
+        <h1 className="display-heading mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
+          About ScholarFit
+        </h1>
+        <p className="mt-4 leading-relaxed text-slate-700">
+          ScholarFit is an independent, student-built eligibility and
+          readiness helper for scholarships and government schemes. It sits
+          above official portals: it explains what a student may qualify for
+          and why, which documents each scheme needs, and when to apply — then
+          sends the student to the official portal to apply. It is not a
+          scholarship provider, and it never makes an official decision.
         </p>
-        <h2 className="display-heading mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-          More than a list of schemes
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {toolCards.map((card) => (
-            <Link
-              key={card.href}
-              href={card.href}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+
+        <CreateProfileCta />
+
+        <section className="mt-8 space-y-3 text-slate-700">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Who runs it
+          </h2>
+          <p>
+            ScholarFit is an independent student project. It is not run by,
+            affiliated with, or endorsed by any government department or
+            scholarship authority. Questions about a scheme itself should
+            always go to the authority named on that scheme&apos;s official
+            page.
+          </p>
+          <p>
+            Contact:{" "}
+            <a
+              href={`mailto:${siteConfig.contactEmail}`}
+              className="font-medium text-brand-700 hover:underline"
             >
-              <h3 className="font-semibold text-slate-900">{card.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                {card.text}
-              </p>
-            </Link>
-          ))}
+              {siteConfig.contactEmail}
+            </a>
+          </p>
+        </section>
+
+        <section className="mt-8 space-y-3 text-slate-700">
+          <h2 className="text-xl font-semibold text-slate-900">
+            How verification works
+          </h2>
+          <p>
+            Every scholarship record on ScholarFit needs three things before
+            it can be shown:
+          </p>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>
+              An official source — a government portal page or published
+              notification, linked on the scheme card as “Apply Now”.
+            </li>
+            <li>
+              Published criteria written as rules — income ceilings, category,
+              education level and similar conditions, each quoted from the
+              source.
+            </li>
+            <li>
+              A verification check by a reviewer, who confirms the record
+              against the official source before it is marked verified.
+            </li>
+          </ol>
+          <p>
+            Records without a verified source are never shown as verified, and
+            ScholarFit never invents a scheme, a deadline or an income limit.
+            Where an official page publishes no closing date, the card says so
+            plainly instead of guessing one.
+          </p>
+        </section>
+
+        <section className="mt-8 space-y-3 text-slate-700">
+          <h2 className="text-xl font-semibold text-slate-900">
+            How eligibility is decided
+          </h2>
+          <p>
+            Eligibility is decided only by the published rules stored as data.
+            Your profile answers are compared against each rule, and every
+            result shows the reason — matched, not matched, or missing
+            information. No AI model decides eligibility, and no AI answer is
+            presented as an official verdict.
+          </p>
+          <p>
+            A “matched” result is guidance, not a guarantee: the official
+            portal and the awarding authority make the final decision, and
+            their criteria and dates always win over anything shown here.
+          </p>
+        </section>
+
+        <section className="mt-8 space-y-3 text-slate-700">
+          <h2 className="text-xl font-semibold text-slate-900">
+            What we never ask for
+          </h2>
+          <p>
+            ScholarFit never asks for Aadhaar numbers, bank details or
+            certificate files. Profile questions are claims, not proof — a
+            document claim only means you say you have it, and only a reviewer
+            can mark it verified. See{" "}
+            <Link href="/legal" className="font-medium text-brand-700 hover:underline">
+              Privacy &amp; terms
+            </Link>{" "}
+            for what is stored and why.
+          </p>
+        </section>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link
+            href="/scholarships"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand-400 hover:text-brand-800"
+          >
+            Browse schemes
+          </Link>
         </div>
-        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-500">
-          ScholarFit checks published rules. It is not a government portal
-          and cannot guarantee any benefit.
-        </p>
-      </section>
+      </article>
     </main>
   );
 }

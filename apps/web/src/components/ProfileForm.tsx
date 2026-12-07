@@ -3,10 +3,11 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
 /**
- * The student-details form, shared by the profile page (create / edit) and
- * the signup flow (step 2, right after the account itself). The same fields,
- * the same validation, the same payload shape — collected once, never asked
- * for again afterwards.
+ * The student-details form, used by the profile page (create / edit) —
+ * creating an account no longer collects these details; the student adds
+ * them on the profile page afterwards. The same fields, the same
+ * validation, the same payload shape — collected once, never asked for
+ * again afterwards.
  */
 
 export type ProfileFormValues = {
@@ -270,10 +271,7 @@ export function ProfileForm({
   submitLabel: string;
   busy?: boolean;
   onSubmit: (values: ProfileFormValues) => void;
-  /**
-   * Signup step 2: name and email come from the account just created, so
-   * they are shown but not editable here.
-   */
+  /** Keep account identity fields fixed when the form is used during signup. */
   lockIdentity?: boolean;
 }) {
   const [form, setForm] = useState<ProfileFormValues>(
@@ -368,11 +366,6 @@ export function ProfileForm({
             onChange={(event) => update("full_name", event.target.value)}
             placeholder="e.g. Ananya Rao"
           />
-          {lockIdentity ? (
-            <p className="mt-1 text-xs text-slate-500">
-              From your account — change it there, not here.
-            </p>
-          ) : null}
         </div>
         <div>
           <label className={labelClass} htmlFor="email">
@@ -388,11 +381,6 @@ export function ProfileForm({
             onChange={(event) => update("email", event.target.value)}
             placeholder="you@example.com"
           />
-          {lockIdentity ? (
-            <p className="mt-1 text-xs text-slate-500">
-              From your account — change it there, not here.
-            </p>
-          ) : null}
         </div>
         <div>
           <label className={labelClass} htmlFor="date_of_birth">

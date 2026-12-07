@@ -15,6 +15,20 @@ import type { AuthResponse } from "@/types/auth";
 
 type Mode = "login" | "register";
 
+/** Friendly text for the ?error= codes the API redirects back with. */
+const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
+  google_not_configured:
+    "Google sign-in is not set up on the server yet. Use your email and password, or ask the admin to configure Google sign-in.",
+  google_state:
+    "That Google sign-in attempt expired or did not match. Please try Continue with Google again.",
+  google_failed:
+    "Google sign-in did not complete. Please try again, or use your email and password.",
+  google_conflict:
+    "This email is already linked to a different Google account. Use the Google account you signed in with before, or your password.",
+  account_disabled:
+    "This account is inactive. Please contact the ScholarFit team for help.",
+};
+
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [step, setStep] = useState<1 | 2>(1);
@@ -29,6 +43,12 @@ export default function LoginPage() {
     const query = new URLSearchParams(window.location.search);
     const target = safeNextPath(query.get("next"));
     setNextPath(target);
+    if (query.get("mode") === "register") {
+      setMode("register");
+      if (query.get("step") === "2") setStep(2);
+    }
+    const googleError = GOOGLE_ERROR_MESSAGES[query.get("error") ?? ""];
+    if (googleError) setError(googleError);
     // Already signed in? Skip the login page entirely.
     void currentUser().then((account) => {
       if (account) window.location.href = target;
@@ -39,9 +59,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
     if (mode === "register") {
-      // Step 1 only collects the account; the profile details follow in
-      // step 2 of this same signup, before anything is created.
-      setStep(2);
+      window.location.href = "/about";
       return;
     }
     setBusy(true);
@@ -153,6 +171,28 @@ export default function LoginPage() {
                 ? "Your profile, documents and applications stay linked to your account."
                 : "One account keeps your saved profile private to you. Your details are collected right here, during signup."}
             </p>
+
+            {/* Google sign-in is a full-page redirect into the API's
+                OAuth flow (not a fetch), so a plain anchor is correct
+                here — the API sets the session cookie and redirects
+                back into the app. */}
+            <a
+              href={`/api/v1/auth/google?next=${encodeURIComponent(nextPath)}`}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <span aria-hidden="true" className="text-lg font-bold leading-none text-brand-700">
+                G
+              </span>
+              Continue with Google
+            </a>
+
+            <div className="mt-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-slate-200" />
+              <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                or
+              </span>
+              <span className="h-px flex-1 bg-slate-200" />
+            </div>
 
             <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
               <button
