@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     public_app_url: str = "http://localhost:3000"
 
+    # Supabase Auth is the OAuth provider. The publishable/anon key is safe
+    # for this server-to-server user lookup; never put a service-role key here.
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+
     # Google sign-in (OAuth 2.0). Empty client id/secret disables the
     # /auth/google endpoints (they redirect back to login with an error).
     # The client secret lives only in the real .env, never in source control.

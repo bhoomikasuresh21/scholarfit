@@ -4,6 +4,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
@@ -194,6 +195,85 @@ async def logout(request: Request, response: Response, db: DbSession) -> None:
 @router.get("/me", response_model=UserRead)
 async def me(user: CurrentUser) -> User:
     return user
+
+
+@router.post("/supabase", response_model=TokenResponse)
+async def sign_in_with_supabase(
+    request: Request,
+    response: Response,
+    db: DbSession,
+) -> TokenResponse:
+    """Exchange a verified Supabase Auth session for a ScholarFit session.
+
+    Supabase handles Google OAuth. The API only asks Supabase's Auth endpoint
+    who the bearer token belongs to, then creates the existing HttpOnly
+    ScholarFit session used by the rest of the application.
+    """
+    authorization = request.headers.get("Authorization", "")
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    if not settings.supabase_url or not settings.supabase_anon_key:
+        raise HTTPException(status_code=503, detail="Supabase Auth is not configured")
+
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            auth_response = await client.get(
+                f"{settings.supabase_url.rstrip('/')}/auth/v1/user",
+                headers={
+                    "apikey": settings.supabase_anon_key,
+                    "Authorization": f"Bearer {token.strip()}",
+                },
+            )
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=503, detail="Could not reach Supabase Auth") from exc
+    if auth_response.status_code != 200:
+        raise HTTPException(status_code=401, detail="Invalid Supabase session")
+
+    identity = auth_response.json()
+    email = str(identity.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Google did not provide an email address")
+    metadata = identity.get("user_metadata") or {}
+    full_name = str(
+        metadata.get("full_name")
+        or metadata.get("name")
+        or email.split("@", 1)[0]
+    ).strip()[:200]
+    user = await db.scalar(select(User).where(User.email == email))
+    created = user is None
+    if user is None:
+        user = User(
+            email=email,
+            full_name=full_name,
+            password_hash=None,
+            auth_provider="google",
+            google_sub=str(identity.get("id") or "") or None,
+            role="student",
+        )
+        db.add(user)
+        try:
+            await db.flush()
+        except IntegrityError as exc:
+            await db.rollback()
+            raise HTTPException(status_code=409, detail="An account with this email already exists") from exc
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="This account is inactive")
+
+    user.last_login_at = datetime.now(UTC)
+    token_value, _ = await _start_session(db, user, request)
+    record_audit(
+        db,
+        actor=user,
+        action="auth.login" if not created else "auth.register",
+        entity_type="user",
+        entity_id=user.id,
+        detail={"provider": "supabase_google"},
+    )
+    await db.commit()
+    await db.refresh(user)
+    _set_session_cookie(response, token_value)
+    return TokenResponse(access_token=token_value, user=UserRead.model_validate(user))
 
 
 # --- Google sign-in (OAuth 2.0) -------------------------------------------

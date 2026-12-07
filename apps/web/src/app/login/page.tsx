@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/lib/api";
 import { currentUser, safeNextPath } from "@/lib/session";
+import { getSupabase } from "@/lib/supabase";
 import {
   ProfileForm,
   buildProfileCreatePayload,
@@ -97,6 +98,24 @@ export default function LoginPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    setError(null);
+    setBusy(true);
+    try {
+      const callback = new URL("/auth/callback", window.location.origin);
+      callback.searchParams.set("next", nextPath);
+      const { error: googleError } = await getSupabase().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callback.toString() },
+      });
+      if (googleError) setError(googleError.message);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Google sign-in is unavailable.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function switchMode(next: Mode) {
     setMode(next);
     setStep(1);
@@ -172,19 +191,17 @@ export default function LoginPage() {
                 : "One account keeps your saved profile private to you. Your details are collected right here, during signup."}
             </p>
 
-            {/* Google sign-in is a full-page redirect into the API's
-                OAuth flow (not a fetch), so a plain anchor is correct
-                here — the API sets the session cookie and redirects
-                back into the app. */}
-            <a
-              href={`/api/v1/auth/google?next=${encodeURIComponent(nextPath)}`}
+            <button
+              type="button"
+              onClick={() => void signInWithGoogle()}
+              disabled={busy}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <span aria-hidden="true" className="text-lg font-bold leading-none text-brand-700">
                 G
               </span>
               Continue with Google
-            </a>
+            </button>
 
             <div className="mt-5 flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1 bg-slate-200" />

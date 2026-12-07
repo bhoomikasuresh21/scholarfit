@@ -21,11 +21,9 @@ services:
         sync: false
       - key: PUBLIC_APP_URL
         sync: false
-      - key: GOOGLE_CLIENT_ID
-        sync: false
-      - key: GOOGLE_CLIENT_SECRET
-        sync: false
-      - key: GOOGLE_REDIRECT_URI
+      - key: SUPABASE_URL
+        value: https://rxgjgcvqyeerwmebbkcc.supabase.co
+      - key: SUPABASE_ANON_KEY
         sync: false
       - key: OLLAMA_BASE_URL
         value: http://127.0.0.1:11434
