@@ -82,8 +82,8 @@ export default function LoginPage() {
     setBusy(true);
     try {
       await api.post<AuthResponse>("/api/v1/auth/register", {
-        full_name: fullName,
-        email,
+        full_name: values.full_name.trim(),
+        email: values.email.trim(),
         password,
         profile: buildProfileCreatePayload(values),
       });
@@ -173,7 +173,6 @@ export default function LoginPage() {
                 submitLabel="Create my account"
                 busy={busy}
                 onSubmit={(values) => void submitSignup(values)}
-                lockIdentity
               />
             </div>
           </>

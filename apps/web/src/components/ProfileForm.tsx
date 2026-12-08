@@ -161,7 +161,7 @@ export function buildProfileCreatePayload(form: ProfileFormValues) {
   };
 }
 
-/** Update payload for PATCH /profiles/me (identity fields are not editable). */
+/** Update payload for PATCH /profiles/me (identity fields are ignored by the API). */
 export function buildProfileUpdatePayload(form: ProfileFormValues) {
   const create = buildProfileCreatePayload(form);
   const {
@@ -264,15 +264,12 @@ export function ProfileForm({
   submitLabel,
   busy = false,
   onSubmit,
-  lockIdentity = false,
 }: {
   /** Starting values; null starts from an empty form. */
   initial: ProfileFormValues | null;
   submitLabel: string;
   busy?: boolean;
   onSubmit: (values: ProfileFormValues) => void;
-  /** Keep account identity fields fixed when the form is used during signup. */
-  lockIdentity?: boolean;
 }) {
   const [form, setForm] = useState<ProfileFormValues>(
     initial ?? emptyProfileForm,
@@ -361,7 +358,6 @@ export function ProfileForm({
             required
             minLength={2}
             maxLength={200}
-            disabled={lockIdentity}
             value={form.full_name}
             onChange={(event) => update("full_name", event.target.value)}
             placeholder="e.g. Ananya Rao"
@@ -376,7 +372,6 @@ export function ProfileForm({
             type="email"
             className={fieldClass}
             required
-            disabled={lockIdentity}
             value={form.email}
             onChange={(event) => update("email", event.target.value)}
             placeholder="you@example.com"
