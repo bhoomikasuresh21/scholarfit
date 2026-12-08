@@ -79,6 +79,10 @@ export default function LoginPage() {
 
   async function submitSignup(values: ProfileFormValues) {
     setError(null);
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
     setBusy(true);
     try {
       await api.post<AuthResponse>("/api/v1/auth/register", {
@@ -164,6 +168,21 @@ export default function LoginPage() {
               </p>
             ) : null}
             <div className="mt-6">
+              <label className="mb-4 block text-sm">
+                <span className="font-medium text-slate-700">Password</span>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                />
+                <span className="mt-1 block text-xs text-slate-500">
+                  At least 8 characters.
+                </span>
+              </label>
               <ProfileForm
                 initial={{
                   ...emptyProfileForm,
