@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-function readDetail(data: unknown): string {
+export function readDetail(data: unknown): string {
   if (data && typeof data === "object" && "detail" in data) {
     const detail = (data as { detail: unknown }).detail;
     if (typeof detail === "string") return detail;

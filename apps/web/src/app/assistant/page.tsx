@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 
+import { readDetail } from "@/lib/api";
 import { currentUser } from "@/lib/session";
 import type { AuthUser } from "@/types/auth";
 import type { AssistantAnswer, Citation } from "@/types/assistant";
@@ -164,11 +165,11 @@ export default function AssistantPage() {
         return;
       }
       if (!response.ok || !data || typeof data !== "object") {
-        const detail =
-          data && typeof data === "object" && "detail" in data
-            ? String((data as { detail: unknown }).detail)
-            : "Could not get an answer. Please try again.";
-        setError(detail);
+        setError(
+          data && typeof data === "object"
+            ? readDetail(data)
+            : "Could not get an answer. Please try again.",
+        );
         return;
       }
       const reply = data as AssistantReply;
