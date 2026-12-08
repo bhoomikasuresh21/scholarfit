@@ -346,8 +346,13 @@ def generate_with_ollama(question: str, context: str) -> tuple[str, str]:
     payload = {
         "model": settings.ollama_model,
         "stream": False,
-        "system": SYSTEM_PROMPT,
-        "prompt": f"Student question: {question}\n\n{context}",
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": f"Student question: {question}\n\n{context}",
+            },
+        ],
     }
     request = Request(
         url,

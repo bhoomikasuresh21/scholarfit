@@ -1,5 +1,6 @@
 """Tests for grounded, cited AI assistant answers."""
 
+import json
 from uuid import uuid4
 
 import pytest
@@ -207,3 +208,44 @@ def test_extractive_answer_reads_like_an_answer() -> None:
     assert answer.startswith("Here is what the verified records say")
     assert "Income Scheme" in answer
     assert "annual_family_income" in answer
+
+
+def test_ollama_chat_request_uses_messages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requests: list[object] = []
+
+    class FakeResponse:
+        def __enter__(self) -> "FakeResponse":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return b'{"message":{"content":"A grounded answer."}}'
+
+    def fake_urlopen(request: object, timeout: float) -> FakeResponse:
+        requests.append(request)
+        assert timeout == assistant.settings.ollama_timeout_seconds
+        return FakeResponse()
+
+    monkeypatch.setattr(assistant, "urlopen", fake_urlopen)
+
+    answer, model = assistant.generate_with_ollama(
+        "What documents are needed?", "Verified context"
+    )
+
+    request = requests[0]
+    payload = json.loads(request.data.decode("utf-8"))  # type: ignore[union-attr]
+    assert payload["messages"][0] == {
+        "role": "system",
+        "content": assistant.SYSTEM_PROMPT,
+    }
+    assert payload["messages"][1] == {
+        "role": "user",
+        "content": "Student question: What documents are needed?\n\nVerified context",
+    }
+    assert "prompt" not in payload
+    assert answer == "A grounded answer."
+    assert model == assistant.settings.ollama_model
