@@ -51,6 +51,28 @@ def test_register_creates_session_and_returns_current_user(client: TestClient) -
     assert me.json()["email"] == email
 
 
+def test_register_saves_profile_in_the_same_request(client: TestClient) -> None:
+    client.cookies.clear()
+    client.headers.pop("Authorization", None)
+    email = f"signup-profile-{uuid4()}@example.com"
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Profile Student",
+            "email": email,
+            "password": "StudentPass123!",
+            "profile": _profile_payload(email),
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    profile = client.get("/api/v1/profiles/me")
+    assert profile.status_code == 200, profile.text
+    assert profile.json()["full_name"] == "Test Student"
+    assert profile.json()["email"] == email
+
+
 def test_duplicate_account_email_is_rejected(client: TestClient) -> None:
     client.cookies.clear()
     client.headers.pop("Authorization", None)

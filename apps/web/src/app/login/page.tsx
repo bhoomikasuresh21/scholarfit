@@ -60,7 +60,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
     if (mode === "register") {
-      window.location.href = "/about";
+      setStep(2);
       return;
     }
     setBusy(true);
