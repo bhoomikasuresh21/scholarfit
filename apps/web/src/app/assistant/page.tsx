@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 
 import { readDetail } from "@/lib/api";
-import { currentUser } from "@/lib/session";
-import type { AuthUser } from "@/types/auth";
 import type { AssistantAnswer, Citation } from "@/types/assistant";
 
 // Starter questions shown with the welcome message. Tapping one sends it.
@@ -58,13 +56,8 @@ export default function AssistantPage() {
   const [image, setImage] = useState<AttachedImage | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [user, setUser] = useState<AuthUser | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    void currentUser().then((account) => setUser(account));
-  }, []);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -112,6 +105,10 @@ export default function AssistantPage() {
       );
       return;
     }
+    if (trimmed.length < 3) {
+      setError("Please enter at least 3 characters in your question.");
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: nextId++,
@@ -131,7 +128,6 @@ export default function AssistantPage() {
     // students. A 401 or a "profile needed" reply becomes a short inline
     // note with a sign-in link instead of a redirect.
     const body: Record<string, unknown> = { question: trimmed };
-    if (user) body.profile_id = "me";
     if (attached) {
       body.image_data = attached.base64;
       body.image_name = attached.name;
