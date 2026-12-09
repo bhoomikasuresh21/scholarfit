@@ -25,7 +25,7 @@ let cached: Promise<MyProfile | null> | null = null;
 export function fetchMyProfile(): Promise<MyProfile | null> {
   if (!cached) {
     cached = api
-      .get<MyProfile>("/api/v1/profiles/me")
+      .get<MyProfile>("/api/v1/profiles/me/current")
       .catch((problem: unknown) => {
         if (problem instanceof ApiError && problem.status === 404) return null;
         throw problem;

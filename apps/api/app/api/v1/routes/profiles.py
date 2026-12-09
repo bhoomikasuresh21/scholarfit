@@ -32,6 +32,14 @@ async def get_my_profile_route(
     return await get_my_profile(db, user)
 
 
+@router.get("/me/current", response_model=StudentProfileRead)
+async def get_current_profile_route(
+    db: DbSession, user: CurrentUser
+) -> StudentProfile:
+    """Canonical endpoint for the signed-in student's current profile."""
+    return await get_my_profile(db, user)
+
+
 @router.post("", response_model=StudentProfileRead, status_code=status.HTTP_201_CREATED)
 async def create_profile(
     payload: StudentProfileCreate, db: DbSession, user: CurrentUser
@@ -55,23 +63,12 @@ async def create_profile(
     return profile
 
 
-@router.get("/{profile_id}", response_model=StudentProfileRead)
-async def get_profile(
-    profile_id: str, db: DbSession, user: CurrentUser
-) -> StudentProfile:
-    # "me" resolves to the caller's own profile; a real id still works for
-    # the ownership-checked lookup (admins reviewing another profile).
-    return await resolve_profile(db, user, profile_id)
-
-
-@router.patch("/{profile_id}", response_model=StudentProfileRead)
-async def update_profile(
-    profile_id: str,
+async def _update_profile(
+    profile: StudentProfile,
     payload: StudentProfileUpdate,
-    db: DbSession,
-    user: CurrentUser,
+    db: AsyncSession,
+    user: User,
 ) -> StudentProfile:
-    profile = await resolve_profile(db, user, profile_id)
     changed = sorted(payload.model_dump(exclude_unset=True))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(profile, field, value)
@@ -90,3 +87,31 @@ async def update_profile(
         raise HTTPException(status_code=409, detail="Email already registered") from exc
     await db.refresh(profile)
     return profile
+
+
+@router.patch("/me/current", response_model=StudentProfileRead)
+async def update_current_profile_route(
+    payload: StudentProfileUpdate, db: DbSession, user: CurrentUser
+) -> StudentProfile:
+    profile = await get_my_profile(db, user)
+    return await _update_profile(profile, payload, db, user)
+
+
+@router.get("/{profile_id}", response_model=StudentProfileRead)
+async def get_profile(
+    profile_id: str, db: DbSession, user: CurrentUser
+) -> StudentProfile:
+    # "me" resolves to the caller's own profile; a real id still works for
+    # the ownership-checked lookup (admins reviewing another profile).
+    return await resolve_profile(db, user, profile_id)
+
+
+@router.patch("/{profile_id}", response_model=StudentProfileRead)
+async def update_profile(
+    profile_id: str,
+    payload: StudentProfileUpdate,
+    db: DbSession,
+    user: CurrentUser,
+) -> StudentProfile:
+    profile = await resolve_profile(db, user, profile_id)
+    return await _update_profile(profile, payload, db, user)

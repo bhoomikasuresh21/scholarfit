@@ -51,3 +51,20 @@ def test_get_profile_returns_created_profile(
 
     assert response.status_code == 200
     assert response.json() == created
+
+
+def test_current_profile_can_be_reloaded_and_updated(
+    student_client: TestClient, profile_payload: dict[str, object]
+) -> None:
+    created = student_client.post("/api/v1/profiles", json=profile_payload)
+    assert created.status_code == 201, created.text
+
+    loaded = student_client.get("/api/v1/profiles/me/current")
+    assert loaded.status_code == 200, loaded.text
+    assert loaded.json()["id"] == created.json()["id"]
+
+    updated = student_client.patch(
+        "/api/v1/profiles/me/current", json={"district": "Mysuru"}
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["district"] == "Mysuru"

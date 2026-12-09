@@ -219,7 +219,7 @@ export default function ProfilePage() {
     try {
       const data = current
         ? await api.patch<MyProfile>(
-            "/api/v1/profiles/me",
+            "/api/v1/profiles/me/current",
             buildProfileUpdatePayload(values),
           )
         : await api.post<MyProfile>(
