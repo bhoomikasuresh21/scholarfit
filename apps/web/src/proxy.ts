@@ -47,12 +47,18 @@ function demoPasswordGate(request: NextRequest): NextResponse | null {
 // back to login on the first API call (the API client redirects on 401).
 // API routes are never redirected — the client handles their 401s.
 const SESSION_COOKIE = "scholarfit_session";
-const PUBLIC_PATHS = new Set([
-  "/login",
-  "/about",
-  "/legal",
-  "/assistant",
-  "/auth/callback",
+const PROTECTED_PATHS = new Set([
+  "/",
+  "/profile",
+  "/readiness",
+  "/scholarships",
+  "/compare",
+  "/applications",
+  "/checklists",
+  "/combinations",
+  "/renewals",
+  "/reminders",
+  "/notifications",
 ]);
 
 export function proxy(request: NextRequest) {
@@ -61,7 +67,9 @@ export function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) return NextResponse.next();
-  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/legal/")) {
+  const isProtected =
+    PROTECTED_PATHS.has(pathname) || pathname.startsWith("/admin/");
+  if (!isProtected) {
     return NextResponse.next();
   }
   if (!request.cookies.has(SESSION_COOKIE)) {

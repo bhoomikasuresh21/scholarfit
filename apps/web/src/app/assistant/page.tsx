@@ -60,7 +60,8 @@ export default function AssistantPage() {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length === 0 && !busy) return;
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, busy]);
 
   function readImageFile(file: File) {
@@ -213,7 +214,7 @@ export default function AssistantPage() {
           ← Back to scholarships
         </Link>
 
-        <header className="mt-6">
+        <div className="mt-6">
           <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
             Ask the assistant
           </span>
@@ -225,7 +226,7 @@ export default function AssistantPage() {
             assistant explains in simple words. It never decides if you are
             eligible.
           </p>
-        </header>
+        </div>
 
         <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
           Answers come only from verified records. Every answer cites an
@@ -302,7 +303,9 @@ export default function AssistantPage() {
                         {message.grounded
                           ? "Grounded in verified records"
                           : "No verified records yet"}
-                        {message.model ? ` · Model: ${message.model}` : ""}
+                        {message.model && message.model !== "offline-extractive"
+                          ? ` · Model: ${message.model}`
+                          : ""}
                         {" · Eligibility: not decided by AI"}
                       </p>
                     ) : null}

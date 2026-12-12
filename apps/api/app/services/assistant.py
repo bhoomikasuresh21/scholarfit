@@ -289,6 +289,10 @@ def conversational_answer(question: str) -> str | None:
             "how is it decided",
             "how does matching work",
             "how do matches work",
+            "how do i check",
+            "how to check",
+            "check if i am eligible",
+            "check my eligibility",
         )
     ):
         return _ELIGIBILITY_HOW_ANSWER
@@ -368,6 +372,53 @@ def generate_with_ollama(question: str, context: str) -> tuple[str, str]:
     return text, settings.ollama_model
 
 
+_FIELD_LABELS = {
+    "annual_family_income": "Annual family income",
+    "pwd_status": "Person with disability (PwD) status",
+    "education_level": "Education level",
+    "caste_category": "Category",
+    "state": "State",
+    "gender": "Gender",
+    "minority_status": "Minority status",
+    "percentage": "Academic percentage",
+    "cgpa": "CGPA",
+}
+
+_OPERATOR_LABELS = {
+    "equals": "is",
+    "not_equals": "is not",
+    "less_than_or_equal": "is at most",
+    "less_than": "is less than",
+    "greater_than_or_equal": "is at least",
+    "greater_than": "is more than",
+    "in": "is one of",
+    "not_in": "is not one of",
+}
+
+
+def _format_rule_value(value: object) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if isinstance(value, list):
+        return ", ".join(str(v).replace("_", " ") for v in value)
+    if isinstance(value, int):
+        return f"{value:,}"
+    return str(value).replace("_", " ")
+
+
+def _format_rule_plain_english(rule: object) -> str:
+    field_raw = getattr(rule, "field", "")
+    op_raw = getattr(rule, "operator", "")
+    val_raw = getattr(rule, "value_json", None)
+
+    field = _FIELD_LABELS.get(field_raw, field_raw.replace("_", " ").capitalize())
+    op = _OPERATOR_LABELS.get(op_raw, op_raw.replace("_", " "))
+    val = _format_rule_value(val_raw)
+    return f"{field} {op} {val}".strip()
+
+
 def extractive_answer(question: str, sources: tuple[SourceRecord, ...]) -> str:
     """Build a deterministic answer when no language model is available."""
 
@@ -383,8 +434,7 @@ def extractive_answer(question: str, sources: tuple[SourceRecord, ...]) -> str:
         lines.append(f"- {source.title}:")
         if source.rules:
             for rule in source.rules[:3]:
-                value = rule.value_json if rule.value_json is not None else ""
-                lines.append(f"    {rule.field} {rule.operator} {value}".strip())
+                lines.append(f"    • {_format_rule_plain_english(rule)}")
         else:
             lines.append("    No published rules are recorded for this scheme.")
         lines.append(f"    Official source: {source.official_url}")

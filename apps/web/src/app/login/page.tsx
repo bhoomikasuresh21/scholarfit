@@ -46,7 +46,6 @@ export default function LoginPage() {
     setNextPath(target);
     if (query.get("mode") === "register") {
       setMode("register");
-      if (query.get("step") === "2") setStep(2);
     }
     const googleError = GOOGLE_ERROR_MESSAGES[query.get("error") ?? ""];
     if (googleError) setError(googleError);
@@ -60,6 +59,18 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
     if (mode === "register") {
+      if (!fullName.trim()) {
+        setError("Please enter your full name.");
+        return;
+      }
+      if (!email.trim()) {
+        setError("Please enter your email address.");
+        return;
+      }
+      if (password.length < 8) {
+        setError("Password must be at least 8 characters.");
+        return;
+      }
       setStep(2);
       return;
     }
@@ -151,8 +162,10 @@ export default function LoginPage() {
               Tell us about yourself
             </h1>
             <p className="mt-2 text-sm text-slate-600">
-              Your account is almost ready, {fullName || "student"}. These
-              details decide which scholarships you qualify for — give them
+              {fullName
+                ? `Your account is almost ready, ${fullName}. `
+                : "Your account is almost ready. "}
+              These details decide which scholarships you qualify for — give them
               now and you will not be asked again afterwards.
             </p>
             <button
@@ -168,21 +181,6 @@ export default function LoginPage() {
               </p>
             ) : null}
             <div className="mt-6">
-              <label className="mb-4 block text-sm">
-                <span className="font-medium text-slate-700">Password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-                />
-                <span className="mt-1 block text-xs text-slate-500">
-                  At least 8 characters.
-                </span>
-              </label>
               <ProfileForm
                 initial={{
                   ...emptyProfileForm,
